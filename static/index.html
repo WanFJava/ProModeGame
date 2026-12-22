@@ -556,11 +556,25 @@
       </div>
 
       <div id="adm-plans" class="card" style="display:none;">
-        <div class="tbl-wrap">
+        <div class="tbl-wrap" style="margin-bottom:22px;">
           <table>
             <thead><tr><th>Gói</th><th>Thời hạn</th><th>Giá (VNĐ)</th><th>Miễn phí lần đầu</th><th>Lưu</th></tr></thead>
             <tbody id="admPlansBody"></tbody>
           </table>
+        </div>
+        <div style="border-top:1px solid var(--border);padding-top:18px;">
+          <h3 style="font-size:16px;margin-bottom:10px;">🚀 Phát thông báo Cập nhật App Android (OTA)</h3>
+          <div style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">Tăng <b>Version Code</b> lớn hơn bản hiện tại trên máy khách (hiện tại: <b>5</b>) → mọi app đang cài sẽ tự hiện popup tải bản mới!</div>
+          <div class="grid-3" style="margin-bottom:10px;">
+            <div class="field"><label>Version Code (số nguyên)</label><input id="admUpdCode" class="input mono" type="number" /></div>
+            <div class="field"><label>Tên phiên bản (VD: 3.2)</label><input id="admUpdVer" class="input" /></div>
+            <div class="field" style="display:flex;align-items:flex-end;gap:8px;padding-bottom:8px;">
+              <input id="admUpdForce" type="checkbox" style="width:18px;height:18px;" />
+              <label for="admUpdForce" style="margin:0;cursor:pointer;">Bắt buộc cập nhật (không cho bỏ qua)</label>
+            </div>
+          </div>
+          <div class="field"><label>Nội dung cập nhật (Changelog)</label><input id="admUpdLog" class="input" placeholder="VD: Tối ưu RAM mạnh hơn, sửa lỗi..." /></div>
+          <button class="btn btn-primary btn-sm" onclick="admSaveAppUpdate()">Lưu &amp; Phát thông báo Update</button>
         </div>
       </div>
 
@@ -916,6 +930,10 @@
       document.getElementById("admBankAcc").value = s.bank_account || "";
       document.getElementById("admBankOwner").value = s.bank_owner || "";
       document.getElementById("admWebhookSecret").value = s.webhook_secret || "";
+      document.getElementById("admUpdCode").value = s.android_version_code || "5";
+      document.getElementById("admUpdVer").value = s.android_version || "3.1";
+      document.getElementById("admUpdLog").value = s.android_changelog || "";
+      document.getElementById("admUpdForce").checked = (s.android_force_update === "1");
       const origin = location.origin;
       document.getElementById("admWebhookUrls").innerHTML = `
         <div><b>SePay:</b> ${origin}/api/webhook/sepay &nbsp; (Header: Authorization: Apikey ${s.webhook_secret || "..."})</div>
@@ -976,6 +994,20 @@
       showToast("Đã lưu cấu hình gói!");
       loadAdminData();
     }
+    async function admSaveAppUpdate() {
+      await admApi("/api/admin/app-update", {
+        method: "PUT",
+        body: JSON.stringify({
+          version_code: parseInt(document.getElementById("admUpdCode").value, 10) || 5,
+          version_name: document.getElementById("admUpdVer").value.trim(),
+          changelog: document.getElementById("admUpdLog").value.trim(),
+          force_update: document.getElementById("admUpdForce").checked
+        })
+      });
+      showToast("Đã cập nhật thông báo phiên bản mới cho App Android!");
+      loadAdminData();
+    }
+
     async function admSaveSettings() {
       await admApi("/api/admin/settings", {
         method: "PUT",

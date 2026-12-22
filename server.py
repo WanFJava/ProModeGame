@@ -268,7 +268,10 @@ def init_db() -> None:
         "bank_account": "",
         "bank_owner": "",
         "webhook_secret": "GM_WEBHOOK_SECRET_2026",
-        "android_version": "3.0 (Commercial)",
+        "android_version": "3.1",
+        "android_version_code": "5",
+        "android_changelog": "Tự động kiểm tra & thông báo khi có bản cập nhật mới!",
+        "android_force_update": "0",
     }
     for k, v in default_settings.items():
         if db.is_pg:
@@ -435,6 +438,13 @@ class UpdateSettingsReq(BaseModel):
     webhook_secret: str
 
 
+class UpdateAppReleaseReq(BaseModel):
+    version_code: int
+    version_name: str
+    changelog: str
+    force_update: bool = False
+
+
 # ---------------- Customer Auth API ----------------
 
 @app.post("/api/auth/register")
@@ -591,12 +601,31 @@ def public_info():
     }
 
 
+@app.get("/api/app-update")
+def check_app_update(platform: str = "android"):
+    db = get_db()
+    st = get_settings(db)
+    db.close()
+    try:
+        vcode = int(st.get("android_version_code", "5"))
+    except ValueError:
+        vcode = 5
+    return {
+        "platform": platform,
+        "version_code": vcode,
+        "version_name": st.get("android_version", "3.1"),
+        "changelog": st.get("android_changelog", "Cải thiện hiệu năng & sửa lỗi."),
+        "force_update": st.get("android_force_update", "0") == "1",
+        "download_url": "/download/android",
+    }
+
+
 @app.get("/download/android")
 def download_android_apk():
     apk_path = DOWNLOADS_DIR / "GameMode-Android.apk"
     if not apk_path.exists():
         raise HTTPException(status_code=404, detail="Chưa có file APK Android trên server")
-    return FileResponse(apk_path, media_type="application/vnd.android.package-archive", filename="GameMode-Pro-v3.0.apk")
+    return FileResponse(apk_path, media_type="application/vnd.android.package-archive", filename="GameMode-Pro-latest.apk")
 
 
 @app.get("/download/shizuku")
@@ -1130,6 +1159,21 @@ def admin_save_settings(req: UpdateSettingsReq):
         "bank_account": req.bank_account.strip(),
         "bank_owner": req.bank_owner.strip().upper(),
         "webhook_secret": req.webhook_secret.strip(),
+    }.items():
+        upsert_setting(db, k, v)
+    db.commit()
+    db.close()
+    return {"ok": True}
+
+
+@app.put("/api/admin/app-update", dependencies=[Depends(require_admin)])
+def admin_save_app_update(req: UpdateAppReleaseReq):
+    db = get_db()
+    for k, v in {
+        "android_version_code": str(max(1, req.version_code)),
+        "android_version": req.version_name.strip() or "3.1",
+        "android_changelog": req.changelog.strip() or "Cập nhật mới",
+        "android_force_update": "1" if req.force_update else "0",
     }.items():
         upsert_setting(db, k, v)
     db.commit()
