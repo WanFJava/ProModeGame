@@ -804,6 +804,35 @@ def create_order(req: CreateOrderReq, authorization: Optional[str] = Header(defa
         db.close()
 
 
+@app.get("/api/lookup")
+def lookup_orders_or_device(q: str):
+    raw = (q or "").strip()
+    if len(raw) < 4:
+        raise HTTPException(status_code=400, detail="Vui lòng nhập Mã đơn hàng (ORD...) hoặc Mã thiết bị (GMA-... / GM-...)")
+    clean_upper = raw.upper()
+    clean_nodash = clean_upper.replace("-", "")
+    db = get_db()
+    rows = db.fetchall(
+        """
+        SELECT o.order_code, o.plan_id, p.name AS plan_name, o.device_id, o.customer_name,
+               o.amount_vnd, o.is_free_trial, o.status, o.key_code, o.created_at,
+               k.status AS key_status, k.expires_at AS key_expires_at
+        FROM orders o
+        LEFT JOIN plans p ON p.id = o.plan_id
+        LEFT JOIN license_keys k ON k.key_code = o.key_code AND o.key_code <> ''
+        WHERE REPLACE(UPPER(o.order_code), '-', '') = ?
+           OR UPPER(o.device_id) = ?
+           OR REPLACE(UPPER(o.device_id), '-', '') = ?
+        ORDER BY o.id DESC LIMIT 20
+        """,
+        (clean_nodash, clean_upper, clean_nodash),
+    )
+    db.close()
+    if not rows:
+        raise HTTPException(status_code=404, detail="Không tìm thấy đơn hàng hoặc Key nào cho mã này!")
+    return {"query": raw, "results": rows}
+
+
 @app.get("/api/orders/{order_code}")
 def check_order(order_code: str):
     code_clean = order_code.strip().upper().replace("-", "")

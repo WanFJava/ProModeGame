@@ -378,8 +378,19 @@
 
     <!-- PAGE 3: PRICING -->
     <section id="page-pricing" class="page">
-      <div class="sec-title">Bảng Giá &amp; Mua Key Tự Động 24/7</div>
-      <div class="sec-sub">Thanh toán VietQR duyệt tự động trong 3 giây • Miễn phí lần đầu cho Gói Ngày và Gói Tháng</div>
+      <div class="sec-title">Bảng Giá &amp; Mua Key</div>
+      <div class="sec-sub">Thanh toán VietQR nhanh chóng • Miễn phí lần đầu cho Gói Ngày và Gói Tháng</div>
+
+      <!-- Lookup Card moved to TOP -->
+      <div class="card" style="margin-bottom:20px;border-color:rgba(99,102,241,0.35);background:linear-gradient(135deg, rgba(99,102,241,0.08), var(--surface));">
+        <div style="font-weight:800;font-size:15px;margin-bottom:4px;">🔍 Tra cứu nhanh Đơn hàng &amp; Key đã tạo</div>
+        <div style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">Nhập <b>Mã thiết bị (GMA-... / GM-...)</b> hoặc <b>Mã đơn hàng (ORD...)</b> để lấy lại Key bất cứ lúc nào</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <input id="lookupCode" class="input mono" style="flex:1;min-width:220px;" placeholder="Nhập Mã thiết bị (VD: GMA-XXXX-XXXX-XXXX) hoặc Mã đơn (ORD...)" onkeydown="if(event.key==='Enter')lookupOrder()" />
+          <button class="btn btn-primary" onclick="lookupOrder()">Tra cứu ngay</button>
+        </div>
+        <div id="lookupResults" style="display:none;margin-top:14px;"></div>
+      </div>
 
       <div class="card" style="margin-bottom:20px;">
         <div class="grid-3">
@@ -400,14 +411,6 @@
       </div>
 
       <div id="plansGrid" class="grid-3" style="margin-bottom:22px;"></div>
-
-      <div class="card">
-        <div style="font-weight:700;font-size:15px;margin-bottom:10px;">Tra cứu nhanh đơn hàng đã tạo</div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;">
-          <input id="lookupCode" class="input mono" style="flex:1;min-width:200px;" placeholder="Nhập mã đơn hàng (VD: ORDAB12CD)" />
-          <button class="btn btn-ghost" onclick="lookupOrder()">Kiểm tra đơn</button>
-        </div>
-      </div>
     </section>
 
     <!-- PAGE 4: ACCOUNT -->
@@ -1196,19 +1199,38 @@
     }
 
     async function lookupOrder() {
-      const code = document.getElementById("lookupCode").value.trim();
-      if (!code) return showToast("Vui lòng nhập mã đơn hàng!", true);
-      const res = await fetch("/api/orders/" + encodeURIComponent(code));
+      const q = document.getElementById("lookupCode").value.trim();
+      const box = document.getElementById("lookupResults");
+      if (!q) return showToast("Vui lòng nhập Mã thiết bị hoặc Mã đơn hàng!", true);
+      const res = await fetch("/api/lookup?q=" + encodeURIComponent(q));
       const d = await res.json();
-      if (!res.ok) return showToast(d.detail || "Không tìm thấy đơn hàng!", true);
-      if (d.status === "approved") {
-        openModal("Đơn hàng đã duyệt", `Gói: <b>${d.plan_name}</b> • Thiết bị: <b class="mono">${d.device_id}</b>`, null, d.key_code);
-      } else if (d.status === "pending") {
-        openModal("Đang chờ thanh toán", `Mã đơn: <b class="mono">${d.order_code}</b> • Số tiền: <b>${fmtVND(d.amount_vnd)}</b>`, null, "");
-        startPolling(d.order_code);
-      } else {
-        openModal("Đơn hàng đã hủy", `Mã đơn: <b class="mono">${d.order_code}</b>`, null, "");
+      if (!res.ok) {
+        box.style.display = "none";
+        return showToast(d.detail || "Không tìm thấy đơn hàng hoặc Key nào!", true);
       }
+      const list = d.results || [];
+      const tagCls = st => st === "active" || st === "approved" ? "pill-green" : st === "pending" ? "pill-amber" : st === "unused" ? "pill-blue" : "pill-red";
+      box.style.display = "block";
+      box.innerHTML = `
+        <div class="tbl-wrap" style="background:#090c14;border:1px solid var(--border);border-radius:12px;padding:6px 10px;">
+          <table>
+            <thead><tr><th>Mã đơn</th><th>Gói</th><th>Trạng thái</th><th>Key bản quyền</th><th>Hạn dùng</th><th>Thao tác</th></tr></thead>
+            <tbody>
+              ${list.map(o => `
+                <tr>
+                  <td class="mono"><b>${o.order_code}</b><br/><span style="font-size:11px;color:var(--muted);">${fmtTime(o.created_at)}</span></td>
+                  <td>${o.plan_name || o.plan_id}<br/><span class="mono" style="font-size:11px;color:#93c5fd;">${o.device_id}</span></td>
+                  <td><span class="pill ${tagCls(o.status)}" style="margin:0;">${o.status === "approved" ? "Đã duyệt" : o.status === "pending" ? "Chờ duyệt" : "Đã hủy"}</span></td>
+                  <td class="mono" style="color:#34d399;font-weight:800;">${o.key_code || "—"}</td>
+                  <td style="font-size:12px;">${o.key_expires_at ? fmtTime(o.key_expires_at) : (o.key_code ? "Chưa kích hoạt" : "—")}</td>
+                  <td>${o.key_code ? `<button class="btn btn-primary btn-sm" onclick="copyText('${o.key_code}','Đã copy Key!')">Copy Key</button>` : (o.status === "pending" ? `<button class="btn btn-ghost btn-sm" onclick="startPolling('${o.order_code}');openModal('Đang chờ duyệt','Mã đơn <b class=mono>${o.order_code}</b> • Số tiền: <b>${fmtVND(o.amount_vnd)}</b>',null,'')">Theo dõi</button>` : "—")}</td>
+                </tr>
+              `).join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+      showToast("Tìm thấy " + list.length + " kết quả!");
     }
 
     loadInit();
