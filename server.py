@@ -365,8 +365,8 @@ SEPAY_FREE_MONTHLY_LIMIT = 50
 def count_monthly_auto_approvals(db: DBConn) -> int:
     month_prefix = now_utc().strftime("%Y-%m")
     return db.fetchval(
-        "SELECT COUNT(*) FROM webhook_logs WHERE result LIKE 'APPROVED%' AND created_at LIKE ?",
-        (month_prefix + "%",),
+        "SELECT COUNT(*) FROM webhook_logs WHERE result LIKE ? AND created_at LIKE ?",
+        ("APPROVED%", month_prefix + "%"),
     ) or 0
 
 
