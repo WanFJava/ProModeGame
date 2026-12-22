@@ -268,9 +268,9 @@ def init_db() -> None:
         "bank_account": "",
         "bank_owner": "",
         "webhook_secret": "GM_WEBHOOK_SECRET_2026",
-        "android_version": "4.1 (All-in-One)",
-        "android_version_code": "7",
-        "android_changelog": "Sửa lỗi tự kết nối ADB sau khi ghép đôi (hỗ trợ cả tự dò mDNS lẫn nhập cổng trực tiếp).",
+        "android_version": "4.2 (All-in-One)",
+        "android_version_code": "8",
+        "android_changelog": "Chỉ cần nhập duy nhất Mã 6 số (tự động dò cổng ghép đôi & kết nối)!",
         "android_force_update": "0",
     }
     for k, v in default_settings.items():
