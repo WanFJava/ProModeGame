@@ -216,6 +216,7 @@ def init_db() -> None:
     ]
     for st in statements:
         db.execute(st)
+    db.commit()
 
     # Safe migration for existing orders & users tables
     try:
@@ -229,8 +230,9 @@ def init_db() -> None:
             ucols = [r["name"] for r in db.fetchall("PRAGMA table_info(users)")]
             if "role" not in ucols:
                 db.execute("ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'user'")
+        db.commit()
     except Exception:
-        pass
+        db.conn.rollback()
 
     # Ensure built-in Admin user exists and stays synced with ADMIN_PASSWORD env var
     adm = db.fetchone("SELECT id, password_hash, role FROM users WHERE username=?", (ADMIN_USERNAME,))
