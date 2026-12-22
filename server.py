@@ -664,6 +664,22 @@ def download_shizuku_apk():
     return FileResponse(apk_path, media_type="application/vnd.android.package-archive", filename="Shizuku-v13.6.0.apk")
 
 
+@app.get("/download/dns-cloudflare.mobileconfig")
+def download_dns_cloudflare():
+    cfg = DOWNLOADS_DIR / "dns-cloudflare.mobileconfig"
+    if not cfg.exists():
+        raise HTTPException(status_code=404, detail="Chưa có profile DNS Cloudflare")
+    return FileResponse(cfg, media_type="application/x-apple-aspen-config", filename="GameMode-DNS-Cloudflare.mobileconfig")
+
+
+@app.get("/download/dns-google.mobileconfig")
+def download_dns_google():
+    cfg = DOWNLOADS_DIR / "dns-google.mobileconfig"
+    if not cfg.exists():
+        raise HTTPException(status_code=404, detail="Chưa có profile DNS Google")
+    return FileResponse(cfg, media_type="application/x-apple-aspen-config", filename="GameMode-DNS-Google.mobileconfig")
+
+
 @app.get("/api/plans")
 def list_plans():
     db = get_db()
