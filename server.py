@@ -32,6 +32,7 @@ USE_PG = DATABASE_URL.startswith("postgres://") or DATABASE_URL.startswith("post
 if USE_PG and DATABASE_URL.startswith("postgres://"):
     DATABASE_URL = "postgresql://" + DATABASE_URL[len("postgres://"):]
 
+ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "admin").strip().lower()
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "admin123")
 LICENSE_HMAC_SECRET = os.environ.get("LICENSE_HMAC_SECRET", "GM_COMMERCIAL_HMAC_SECRET_2026_V3_LOCKED")
 ADMIN_TOKENS = set()
@@ -167,6 +168,7 @@ def init_db() -> None:
             display_name TEXT NOT NULL,
             contact TEXT DEFAULT '',
             default_device_id TEXT DEFAULT '',
+            role TEXT NOT NULL DEFAULT 'user',
             created_at TEXT NOT NULL
         )
         """,
@@ -215,16 +217,34 @@ def init_db() -> None:
     for st in statements:
         db.execute(st)
 
-    # Safe migration for existing orders table without user_id column
+    # Safe migration for existing orders & users tables
     try:
         if db.is_pg:
             db.execute("ALTER TABLE orders ADD COLUMN IF NOT EXISTS user_id INTEGER DEFAULT NULL")
+            db.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS role TEXT NOT NULL DEFAULT 'user'")
         else:
             cols = [r["name"] for r in db.fetchall("PRAGMA table_info(orders)")]
             if "user_id" not in cols:
                 db.execute("ALTER TABLE orders ADD COLUMN user_id INTEGER DEFAULT NULL")
+            ucols = [r["name"] for r in db.fetchall("PRAGMA table_info(users)")]
+            if "role" not in ucols:
+                db.execute("ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'user'")
     except Exception:
         pass
+
+    # Ensure built-in Admin user exists and stays synced with ADMIN_PASSWORD env var
+    adm = db.fetchone("SELECT id, password_hash, role FROM users WHERE username=?", (ADMIN_USERNAME,))
+    if not adm:
+        db.execute(
+            "INSERT INTO users (username, password_hash, display_name, contact, default_device_id, role, created_at) VALUES (?, ?, ?, '', '', 'admin', ?)",
+            (ADMIN_USERNAME, hash_password(ADMIN_PASSWORD), "Quản Trị Viên", iso_now()),
+        )
+    else:
+        if adm.get("role") != "admin" or not verify_password(ADMIN_PASSWORD, adm["password_hash"]):
+            db.execute(
+                "UPDATE users SET role='admin', password_hash=? WHERE id=?",
+                (hash_password(ADMIN_PASSWORD), adm["id"]),
+            )
 
     default_plans = [
         ("day", "Gói Ngày (24 giờ)", "Trải nghiệm tối ưu sâu Shizuku & Anti-Ban trong 24 giờ", 24, 15000, 1),
@@ -298,9 +318,21 @@ def extract_order_code(text: str) -> Optional[str]:
     return m.group(1) if m else None
 
 
-def require_admin(x_admin_token: Optional[str] = Header(default=None)):
-    if not x_admin_token or x_admin_token not in ADMIN_TOKENS:
-        raise HTTPException(status_code=401, detail="Chưa đăng nhập Admin hoặc phiên đã hết hạn")
+def require_admin(
+    x_admin_token: Optional[str] = Header(default=None),
+    authorization: Optional[str] = Header(default=None),
+):
+    if x_admin_token and x_admin_token in ADMIN_TOKENS:
+        return
+    if authorization and authorization.startswith("Bearer "):
+        db = get_db()
+        try:
+            u = get_optional_user(db, authorization)
+            if u and u.get("role") == "admin":
+                return
+        finally:
+            db.close()
+    raise HTTPException(status_code=403, detail="Bạn không có quyền Quản trị (Admin) hoặc phiên đã hết hạn")
 
 
 def get_optional_user(db: DBConn, authorization: Optional[str]) -> Optional[Dict[str, Any]]:
@@ -311,7 +343,7 @@ def get_optional_user(db: DBConn, authorization: Optional[str]) -> Optional[Dict
         return None
     return db.fetchone(
         """
-        SELECT u.id, u.username, u.display_name, u.contact, u.default_device_id, u.created_at
+        SELECT u.id, u.username, u.display_name, u.contact, u.default_device_id, u.role, u.created_at
         FROM user_sessions s
         JOIN users u ON u.id = s.user_id
         WHERE s.token = ?
@@ -426,7 +458,7 @@ def auth_register(req: RegisterReq):
             "INSERT INTO users (username, password_hash, display_name, contact, default_device_id, created_at) VALUES (?, ?, ?, ?, ?, ?)",
             (uname, pw_hash, display, (req.contact or "").strip(), (req.default_device_id or "").strip(), now),
         )
-        user = db.fetchone("SELECT id, username, display_name, contact, default_device_id, created_at FROM users WHERE username=?", (uname,))
+        user = db.fetchone("SELECT id, username, display_name, contact, default_device_id, role, created_at FROM users WHERE username=?", (uname,))
         token = secrets.token_hex(24)
         db.execute("INSERT INTO user_sessions (token, user_id, created_at) VALUES (?, ?, ?)", (token, user["id"], now))
         db.commit()
@@ -446,7 +478,7 @@ def auth_login(req: LoginReq):
         token = secrets.token_hex(24)
         db.execute("INSERT INTO user_sessions (token, user_id, created_at) VALUES (?, ?, ?)", (token, row["id"], iso_now()))
         db.commit()
-        user = {k: row[k] for k in ("id", "username", "display_name", "contact", "default_device_id", "created_at")}
+        user = {k: row[k] for k in ("id", "username", "display_name", "contact", "default_device_id", "role", "created_at")}
         return {"token": token, "user": user}
     finally:
         db.close()
@@ -527,7 +559,7 @@ def auth_update_profile(req: UpdateProfileReq, authorization: Optional[str] = He
             (req.display_name.strip() or user["username"], (req.contact or "").strip(), (req.default_device_id or "").strip(), user["id"]),
         )
         db.commit()
-        updated = db.fetchone("SELECT id, username, display_name, contact, default_device_id, created_at FROM users WHERE id=?", (user["id"],))
+        updated = db.fetchone("SELECT id, username, display_name, contact, default_device_id, role, created_at FROM users WHERE id=?", (user["id"],))
         return {"ok": True, "user": updated}
     finally:
         db.close()
@@ -1076,6 +1108,14 @@ def admin_save_settings(req: UpdateSettingsReq):
     return {"ok": True}
 
 
+@app.get("/api/admin/users", dependencies=[Depends(require_admin)])
+def admin_list_users():
+    db = get_db()
+    rows = db.fetchall("SELECT id, username, display_name, contact, default_device_id, role, created_at FROM users ORDER BY id DESC LIMIT 200")
+    db.close()
+    return rows
+
+
 # ---------------- Web UI Routes ----------------
 
 @app.get("/")
@@ -1085,7 +1125,7 @@ def serve_store():
 
 @app.get("/admin")
 def serve_admin():
-    return FileResponse(STATIC_DIR / "admin.html")
+    return FileResponse(STATIC_DIR / "index.html")
 
 
 app.mount("/static", StaticFiles(directory=STATIC_DIR), name="static")

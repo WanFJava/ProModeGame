@@ -267,6 +267,7 @@
         <button class="nav-btn" data-page="download" onclick="goPage('download')">Tải App</button>
         <button class="nav-btn" data-page="pricing" onclick="goPage('pricing')">Gói &amp; Mua Key</button>
         <button class="nav-btn" data-page="account" onclick="goPage('account')">Tài khoản</button>
+        <button id="navAdminBtn" class="nav-btn" data-page="admin" style="display:none;color:#c084fc;" onclick="goPage('admin')">⚙ Quản trị</button>
       </div>
 
       <div class="nav-auth" id="navAuthArea"></div>
@@ -348,7 +349,10 @@
       </div>
 
       <div class="card" style="margin-bottom:18px;">
-        <h3 style="font-size:17px;margin-bottom:14px;">Hướng dẫn cài đặt &amp; bật Shizuku trong 1 phút</h3>
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+          <h3 style="font-size:17px;">Hướng dẫn nhanh cài đặt &amp; bật Shizuku (3 bước)</h3>
+          <button class="btn btn-primary btn-sm" onclick="openGuideModal()">📖 Xem hướng dẫn chi tiết nhất (từng dòng máy)</button>
+        </div>
         <div class="grid-3">
           <div style="background:var(--surface-2);padding:16px;border-radius:12px;">
             <div style="font-weight:700;margin-bottom:8px;"><span class="step-num">1</span>Cài đặt &amp; Bật Gỡ lỗi Wi-Fi</div>
@@ -476,21 +480,166 @@
         </div>
       </div>
     </section>
+
+    <!-- PAGE 5: ADMIN (ROLE = ADMIN ONLY) -->
+    <section id="page-admin" class="page">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px;">
+        <div>
+          <div class="sec-title">Bảng Điều Khiển Quản Trị (Admin)</div>
+          <div class="sec-sub" style="margin-bottom:0;">Quản lý doanh thu, đơn hàng, Key bản quyền, thanh toán VietQR &amp; tài khoản</div>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="loadAdminData()">↻ Làm mới dữ liệu</button>
+      </div>
+
+      <div id="adminStatsGrid" class="stat-strip"></div>
+
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
+        <button class="btn btn-primary btn-sm adm-tab" data-admtab="orders" onclick="switchAdminTab('orders', this)">Đơn hàng</button>
+        <button class="btn btn-ghost btn-sm adm-tab" data-admtab="keys" onclick="switchAdminTab('keys', this)">Quản lý Key</button>
+        <button class="btn btn-ghost btn-sm adm-tab" data-admtab="payment" onclick="switchAdminTab('payment', this)">Thanh toán &amp; Webhook</button>
+        <button class="btn btn-ghost btn-sm adm-tab" data-admtab="plans" onclick="switchAdminTab('plans', this)">Gói &amp; Giá</button>
+        <button class="btn btn-ghost btn-sm adm-tab" data-admtab="users" onclick="switchAdminTab('users', this)">Tài khoản</button>
+      </div>
+
+      <div id="adm-orders" class="card">
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Mã đơn</th><th>Khách / Thiết bị</th><th>Gói</th><th>Giá</th><th>Trạng thái</th><th>Key</th><th>Thao tác</th></tr></thead>
+            <tbody id="admOrdersBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="adm-keys" class="card" style="display:none;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center;">
+          <select id="admGenPlan" class="input" style="width:auto;">
+            <option value="day">Gói Ngày (24h)</option>
+            <option value="month" selected>Gói Tháng (30 ngày)</option>
+            <option value="year">Gói Năm (365 ngày)</option>
+          </select>
+          <input id="admGenQty" class="input" type="number" min="1" max="50" value="1" style="width:84px;" />
+          <input id="admGenNote" class="input" placeholder="Ghi chú (tùy chọn)" style="flex:1;min-width:160px;" />
+          <button class="btn btn-primary btn-sm" onclick="admGenerateKeys()">+ Tạo Key Mới</button>
+        </div>
+        <div id="admGenResult" style="margin-bottom:12px;font-size:13px;color:#34d399;"></div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Key</th><th>Gói</th><th>Trạng thái</th><th>Thiết bị</th><th>Hết hạn</th><th>Ghi chú</th><th>Thao tác</th></tr></thead>
+            <tbody id="admKeysBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="adm-payment" class="card" style="display:none;">
+        <h3 style="font-size:16px;margin-bottom:14px;">Cấu hình Ngân hàng (VietQR) &amp; Webhook Tự Động 24/7</h3>
+        <div class="grid-4" style="margin-bottom:12px;">
+          <div class="field"><label>Mã Ngân hàng (VCB, MB, TCB...)</label><input id="admBankId" class="input" /></div>
+          <div class="field"><label>Số tài khoản</label><input id="admBankAcc" class="input mono" /></div>
+          <div class="field"><label>Chủ tài khoản (Không dấu)</label><input id="admBankOwner" class="input" /></div>
+          <div class="field"><label>Webhook Secret / API Key</label><input id="admWebhookSecret" class="input mono" /></div>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="admSaveSettings()">Lưu cấu hình Thanh toán</button>
+
+        <h4 style="margin:20px 0 8px;font-size:14px;">URL Webhook để dán vào SePay / Casso / PayOS:</h4>
+        <div id="admWebhookUrls" class="mono" style="background:#090c14;border:1px solid var(--border);padding:12px;border-radius:10px;font-size:12.5px;line-height:1.8;color:#93c5fd;"></div>
+
+        <h4 style="margin:20px 0 8px;font-size:14px;">Lịch sử Webhook tiền về (30 giao dịch gần nhất):</h4>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Thời gian</th><th>Cổng</th><th>Mã đơn</th><th>Số tiền</th><th>Nội dung CK</th><th>Kết quả</th></tr></thead>
+            <tbody id="admWebhookLogsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="adm-plans" class="card" style="display:none;">
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Gói</th><th>Thời hạn</th><th>Giá (VNĐ)</th><th>Miễn phí lần đầu</th><th>Lưu</th></tr></thead>
+            <tbody id="admPlansBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="adm-users" class="card" style="display:none;">
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Username</th><th>Tên hiển thị</th><th>Role</th><th>Zalo / SĐT</th><th>Device ID mặc định</th><th>Ngày tạo</th></tr></thead>
+            <tbody id="admUsersBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
   </main>
 
   <footer>
     <div>© 2026 <b>Game Mode Pro</b> — Hệ thống tối ưu game &amp; bản quyền tự động 24/7</div>
-    <div style="display:flex;gap:14px;">
-      <a href="/admin" style="color:var(--muted);">Quản trị (Admin)</a>
-    </div>
+    <div style="color:var(--muted);">Hỗ trợ Android 11+ • Thanh toán VietQR tự động 3 giây</div>
   </footer>
 
   <!-- Mobile Bottom Navigation -->
-  <div class="mobile-nav">
+  <div id="mobileNav" class="mobile-nav">
     <button class="active" data-page="home" onclick="goPage('home')"><span>🏠</span><span>Trang chủ</span></button>
     <button data-page="download" onclick="goPage('download')"><span>⬇</span><span>Tải App</span></button>
     <button data-page="pricing" onclick="goPage('pricing')"><span>🔑</span><span>Mua Key</span></button>
     <button data-page="account" onclick="goPage('account')"><span>👤</span><span>Tài khoản</span></button>
+    <button id="mobAdminBtn" data-page="admin" style="display:none;color:#c084fc;" onclick="goPage('admin')"><span>⚙</span><span>Quản trị</span></button>
+  </div>
+
+  <!-- Detailed Shizuku Guide Modal -->
+  <div id="guideModal" class="modal-backdrop">
+    <div class="modal" style="max-width:680px;">
+      <button class="modal-close" onclick="closeGuideModal()">✕</button>
+      <div style="font-size:19px;font-weight:900;margin-bottom:6px;padding-right:36px;">📖 Hướng Dẫn Cài Đặt &amp; Bật Shizuku Chi Tiết Nhất</div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:16px;">Áp dụng cho mọi máy Android 11, 12, 13, 14, 15 — Không cần Root, không cần máy tính!</div>
+
+      <div style="display:flex;flex-direction:column;gap:14px;font-size:13.5px;line-height:1.65;color:#e2e8f0;">
+        <div style="background:var(--surface-2);padding:14px;border-radius:12px;border:1px solid var(--border);">
+          <div style="font-weight:800;color:#34d399;margin-bottom:6px;">BƯỚC 1: Tải và cài đặt 2 file APK</div>
+          <div>• Bấm tải <b>GameMode-Pro-v3.0.apk</b> và <b>Shizuku-v13.6.0.apk</b> ở trang Tải App.</div>
+          <div>• Mở file vừa tải → nếu máy hỏi <i>"Cho phép cài đặt ứng dụng không rõ nguồn gốc"</i> từ Chrome/Tệp → bấm <b>Cho phép</b> rồi bấm <b>Cài đặt</b>.</div>
+        </div>
+
+        <div style="background:var(--surface-2);padding:14px;border-radius:12px;border:1px solid var(--border);">
+          <div style="font-weight:800;color:#34d399;margin-bottom:6px;">BƯỚC 2: Bật "Tùy chọn nhà phát triển" (theo từng hãng máy)</div>
+          <div>• <b>Samsung:</b> Cài đặt → Thông tin điện thoại → Thông tin phần mềm → chạm liên tục <b>7 lần</b> vào <b>Số hiệu bản tạo (Build number)</b>.</div>
+          <div>• <b>Xiaomi / Redmi / Poco (MIUI / HyperOS):</b> Cài đặt → Giới thiệu điện thoại → chạm <b>7 lần</b> vào <b>Phiên bản MIUI / HyperOS</b>.</div>
+          <div>• <b>Oppo / Realme / OnePlus:</b> Cài đặt → Giới thiệu về thiết bị → Phiên bản → chạm <b>7 lần</b> vào <b>Số bản dựng</b>.</div>
+          <div>• <b>Vivo / iQOO / Pixel:</b> Cài đặt → Giới thiệu về điện thoại → Thông tin phần mềm → chạm <b>7 lần</b> vào <b>Số bản dựng</b>.</div>
+        </div>
+
+        <div style="background:var(--surface-2);padding:14px;border-radius:12px;border:1px solid var(--border);">
+          <div style="font-weight:800;color:#34d399;margin-bottom:6px;">BƯỚC 3: Bật "Gỡ lỗi không dây" (Bắt buộc kết nối Wi-Fi)</div>
+          <div>• Mở <b>Cài đặt → Tùy chọn nhà phát triển</b> (trên Xiaomi/Oppo nằm trong <i>Cài đặt bổ sung</i>).</div>
+          <div>• Tìm mục <b>Gỡ lỗi không dây (Wireless Debugging)</b> → gạt <b>BẬT</b> → chọn <b>Cho phép</b>.</div>
+          <div>• <b style="color:#fbbf24;">Lưu ý riêng cho Xiaomi / Redmi / Poco:</b> Hãy bật thêm <b>Gỡ lỗi USB</b> và <b>Gỡ lỗi USB (Cài đặt bảo mật)</b> ngay phía trên; đồng thời bật thông báo của app Shizuku để thấy ô nhập mã 6 số!</div>
+        </div>
+
+        <div style="background:var(--surface-2);padding:14px;border-radius:12px;border:1px solid var(--border);">
+          <div style="font-weight:800;color:#34d399;margin-bottom:6px;">BƯỚC 4: Ghép đôi (Pairing) Shizuku bằng mẹo Chia đôi màn hình</div>
+          <div>1. Mở app <b>Shizuku</b> → ở mục <i>Khởi động qua Gỡ lỗi không dây</i> bấm <b>Ghép đôi (Pairing)</b> → bấm <b>Tùy chọn thông báo</b> nếu app hỏi quyền thông báo (phải cho phép!).</div>
+          <div>2. Bấm <b>Tùy chọn nhà phát triển</b> → vào <b>Gỡ lỗi không dây</b> → bấm <b>Ghép nối thiết bị bằng mã ghép nối</b> (sẽ hiện <b>mã 6 số</b>).</div>
+          <div>3. <b>Vuốt thanh thông báo xuống</b> → thấy thông báo <i>"Đã tìm thấy dịch vụ ghép đôi"</i> của Shizuku → bấm <b>Nhập mã ghép nối</b> → gõ đúng 6 số vừa hiện → bấm gửi!</div>
+          <div>4. Quay lại app <b>Shizuku</b> → bấm nút <b>Khởi động (Start)</b> → đợi 3 giây thấy dòng xanh <b>"Shizuku đang chạy"</b> là thành công!</div>
+        </div>
+
+        <div style="background:var(--surface-2);padding:14px;border-radius:12px;border:1px solid var(--border);">
+          <div style="font-weight:800;color:#34d399;margin-bottom:6px;">BƯỚC 5: Cấp quyền &amp; Kích hoạt Key trong Game Mode Pro</div>
+          <div>1. Mở <b>Game Mode Pro</b> → bấm <b>Copy Mã thiết bị (GMA-...)</b>.</div>
+          <div>2. Bấm <b>Nhận Miễn Phí Lần Đầu (Gói Ngày / Tháng)</b> ngay trong app hoặc mua gói trên web → dán Key vào bấm <b>Kích hoạt</b>.</div>
+          <div>3. Khi vào màn hình chính: bấm <b>Cấp quyền Shizuku (Cho phép mọi lúc)</b> và <b>Cấp quyền Không làm phiền</b> → chọn Liên Quân / Roblox → bấm <b>TỐI ƯU &amp; VÀO GAME</b>!</div>
+        </div>
+
+        <div style="background:rgba(245,158,11,0.1);padding:12px;border-radius:12px;border:1px solid rgba(245,158,11,0.3);font-size:12.5px;">
+          <b>⚠️ Lỗi hay gặp &amp; cách xử lý nhanh:</b><br/>
+          • <i>Không thấy ô nhập mã 6 số trên thanh thông báo?</i> → Trên Xiaomi vào Cài đặt → Thông báo &amp; Trung tâm điều khiển → Kiểu thông báo → đổi từ <b>MIUI</b> sang <b>Android</b>.<br/>
+          • <i>Khởi động lại điện thoại bị mất Shizuku?</i> → Chỉ cần mở Shizuku bấm <b>Khởi động (Start)</b> lại (không cần ghép đôi lại từ đầu).<br/>
+          • <i>Máy đã Root (Magisk/KernelSU)?</i> → Mở Shizuku chọn mục <b>Khởi động (Root)</b> là xong trong 1 giây!
+        </div>
+      </div>
+
+      <button class="btn btn-primary btn-block" style="margin-top:16px;" onclick="closeGuideModal()">Đã hiểu — Đóng hướng dẫn</button>
+    </div>
   </div>
 
   <!-- Payment / Result Modal -->
@@ -551,7 +700,16 @@
       showToast(msg || "Đã copy!");
     }
 
+    function openGuideModal() { document.getElementById("guideModal").classList.add("open"); }
+    function closeGuideModal() { document.getElementById("guideModal").classList.remove("open"); }
+
+    function isAdmin() { return currentUser && currentUser.role === "admin"; }
+
     function goPage(page) {
+      if (page === "admin" && !isAdmin()) {
+        page = "account";
+        showToast("Bạn cần đăng nhập tài khoản Quản trị (Admin)!", true);
+      }
       document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
       const target = document.getElementById("page-" + page);
       if (target) target.classList.add("active");
@@ -560,6 +718,7 @@
       });
       window.scrollTo({ top: 0, behavior: "smooth" });
       if (page === "account" && userToken) loadAccountData();
+      if (page === "admin" && isAdmin()) loadAdminData();
     }
 
     function switchAuthMode(mode) {
@@ -572,12 +731,23 @@
     function renderNavbarAuth() {
       const el = document.getElementById("navAuthArea");
       const hint = document.getElementById("pricingLoginHint");
+      const admNav = document.getElementById("navAdminBtn");
+      const mobAdm = document.getElementById("mobAdminBtn");
+      const mobWrap = document.getElementById("mobileNav");
+
+      const showAdm = isAdmin();
+      if (admNav) admNav.style.display = showAdm ? "inline-block" : "none";
+      if (mobAdm) mobAdm.style.display = showAdm ? "flex" : "none";
+      if (mobWrap) mobWrap.style.gridTemplateColumns = showAdm ? "repeat(5, 1fr)" : "repeat(4, 1fr)";
+
       if (currentUser) {
         const ch = (currentUser.display_name || currentUser.username || "U")[0].toUpperCase();
+        const roleTag = showAdm ? '<span class="pill pill-blue" style="margin:0;padding:2px 7px;font-size:10px;">ADMIN</span>' : '';
         el.innerHTML = `
-          <div class="user-pill" onclick="goPage('account')">
+          <div class="user-pill" onclick="goPage('${showAdm ? "admin" : "account"}')">
             <div class="user-avatar">${ch}</div>
             <span>${currentUser.display_name || currentUser.username}</span>
+            ${roleTag}
           </div>
           <button class="btn btn-danger btn-sm" onclick="doLogout()">Đăng xuất</button>
         `;
@@ -608,8 +778,13 @@
       currentUser = d.user;
       localStorage.setItem("gm_user_token", userToken);
       renderNavbarAuth();
-      loadAccountData();
-      showToast("Đăng nhập thành công!");
+      if (isAdmin()) {
+        showToast("Đăng nhập Quản trị viên (Admin) thành công!");
+        goPage("admin");
+      } else {
+        await loadAccountData();
+        showToast("Đăng nhập thành công!");
+      }
     }
 
     async function doRegister() {
@@ -642,7 +817,165 @@
       document.getElementById("authSection").style.display = "block";
       document.getElementById("profileSection").style.display = "none";
       renderNavbarAuth();
+      goPage("home");
       showToast("Đã đăng xuất!");
+    }
+
+    // ---------------- Admin Dashboard Logic (RBAC) ----------------
+    async function admApi(path, opts = {}) {
+      opts.headers = Object.assign({ "Content-Type": "application/json", "Authorization": "Bearer " + userToken }, opts.headers || {});
+      const res = await fetch(path, opts);
+      if (res.status === 401 || res.status === 403) {
+        showToast("Phiên Admin hết hạn hoặc không có quyền!", true);
+        goPage("account");
+        throw new Error("Forbidden");
+      }
+      return res;
+    }
+
+    function switchAdminTab(name, btn) {
+      ["orders", "keys", "payment", "plans", "users"].forEach(t => {
+        document.getElementById("adm-" + t).style.display = t === name ? "block" : "none";
+      });
+      document.querySelectorAll(".adm-tab").forEach(b => {
+        b.classList.remove("btn-primary");
+        b.classList.add("btn-ghost");
+      });
+      btn.classList.remove("btn-ghost");
+      btn.classList.add("btn-primary");
+    }
+
+    async function loadAdminData() {
+      if (!isAdmin()) return;
+      const [sRes, oRes, kRes, pRes, stRes, uRes] = await Promise.all([
+        admApi("/api/admin/stats"), admApi("/api/admin/orders"), admApi("/api/admin/keys"),
+        fetch("/api/plans"), admApi("/api/admin/settings"), admApi("/api/admin/users")
+      ]);
+      const stats = await sRes.json();
+      const orders = await oRes.json();
+      const keys = await kRes.json();
+      const plans = await pRes.json();
+      const stData = await stRes.json();
+      const users = await uRes.json();
+
+      document.getElementById("adminStatsGrid").innerHTML = `
+        <div class="stat-item"><div class="stat-val">${fmtVND(stats.revenue_vnd)}</div><div class="stat-lbl">Doanh thu (Đã duyệt)</div></div>
+        <div class="stat-item"><div class="stat-val" style="color:#fbbf24;">${stats.pending_orders}</div><div class="stat-lbl">Đơn chờ duyệt</div></div>
+        <div class="stat-item"><div class="stat-val">${stats.active_keys} / ${stats.total_keys}</div><div class="stat-lbl">Key hoạt động</div></div>
+        <div class="stat-item"><div class="stat-val" style="color:#818cf8;">${stats.total_users || 0}</div><div class="stat-lbl">Tài khoản đăng ký</div></div>
+      `;
+
+      const tagCls = st => st === "active" || st === "approved" ? "pill-green" : st === "pending" ? "pill-amber" : st === "unused" ? "pill-blue" : "pill-red";
+
+      document.getElementById("admOrdersBody").innerHTML = orders.map(o => `
+        <tr>
+          <td><b>${o.order_code}</b><br/><span style="font-size:11px;color:var(--muted);">${fmtTime(o.created_at)}</span></td>
+          <td>${o.customer_name} ${o.customer_contact ? "(" + o.customer_contact + ")" : ""}<br/><span class="mono" style="font-size:11px;color:#93c5fd;">${o.device_id}</span></td>
+          <td>${o.plan_name || o.plan_id} ${o.is_free_trial ? '<span class="pill pill-green" style="margin:0;">Free</span>' : ''}</td>
+          <td>${fmtVND(o.amount_vnd)}</td>
+          <td><span class="pill ${tagCls(o.status)}" style="margin:0;">${o.status}</span></td>
+          <td class="mono" style="color:#34d399;">${o.key_code || "—"}</td>
+          <td style="white-space:nowrap;">
+            ${o.status === "pending"
+              ? `<button class="btn btn-amber btn-sm" onclick="admSimWebhook(${o.id})">Test Webhook</button> <button class="btn btn-primary btn-sm" onclick="admApproveOrder(${o.id})">Duyệt</button> <button class="btn btn-danger btn-sm" onclick="admRejectOrder(${o.id})">Hủy</button>`
+              : "—"}
+          </td>
+        </tr>
+      `).join("") || '<tr><td colspan="7" style="text-align:center;color:var(--muted);">Chưa có đơn hàng nào</td></tr>';
+
+      document.getElementById("admKeysBody").innerHTML = keys.map(k => `
+        <tr>
+          <td class="mono" style="color:#34d399;font-weight:700;">${k.key_code}</td>
+          <td>${k.plan_name || k.plan_id}</td>
+          <td><span class="pill ${tagCls(k.status)}" style="margin:0;">${k.status}</span></td>
+          <td class="mono" style="font-size:12px;">${k.device_id || "—"}</td>
+          <td style="font-size:12px;">${fmtTime(k.expires_at)}</td>
+          <td style="font-size:12px;color:var(--muted);">${k.note || ""}</td>
+          <td style="white-space:nowrap;">
+            <button class="btn btn-ghost btn-sm" onclick="copyText('${k.key_code}','Đã copy Key!')">Copy</button>
+            <button class="btn btn-amber btn-sm" onclick="admResetDevice(${k.id})">Reset máy</button>
+            ${k.status !== "revoked" ? `<button class="btn btn-danger btn-sm" onclick="admRevokeKey(${k.id})">Khóa</button>` : ""}
+          </td>
+        </tr>
+      `).join("") || '<tr><td colspan="7" style="text-align:center;color:var(--muted);">Chưa có key nào</td></tr>';
+
+      const s = stData.settings;
+      document.getElementById("admBankId").value = s.bank_id || "";
+      document.getElementById("admBankAcc").value = s.bank_account || "";
+      document.getElementById("admBankOwner").value = s.bank_owner || "";
+      document.getElementById("admWebhookSecret").value = s.webhook_secret || "";
+      const origin = location.origin;
+      document.getElementById("admWebhookUrls").innerHTML = `
+        <div><b>SePay:</b> ${origin}/api/webhook/sepay &nbsp; (Header: Authorization: Apikey ${s.webhook_secret || "..."})</div>
+        <div><b>Casso:</b> ${origin}/api/webhook/casso &nbsp; (Header: secure-token: ${s.webhook_secret || "..."})</div>
+        <div><b>PayOS:</b> ${origin}/api/webhook/payos</div>
+      `;
+      document.getElementById("admWebhookLogsBody").innerHTML = (stData.webhook_logs || []).map(l => `
+        <tr>
+          <td style="font-size:12px;">${fmtTime(l.created_at)}</td>
+          <td><b>${l.provider}</b></td>
+          <td class="mono">${l.order_code || "—"}</td>
+          <td>${fmtVND(l.amount_vnd)}</td>
+          <td style="font-size:12px;color:var(--muted);">${l.content}</td>
+          <td style="font-size:12px;color:#34d399;">${l.result}</td>
+        </tr>
+      `).join("") || '<tr><td colspan="6" style="text-align:center;color:var(--muted);">Chưa có log webhook nào</td></tr>';
+
+      document.getElementById("admPlansBody").innerHTML = plans.map(p => `
+        <tr>
+          <td><b>${p.name}</b></td>
+          <td>${p.duration_hours} giờ</td>
+          <td><input id="admPrice-${p.id}" class="input" type="number" value="${p.price_vnd}" style="width:130px;" /></td>
+          <td><input id="admFree-${p.id}" type="checkbox" ${p.free_first_time ? "checked" : ""} /></td>
+          <td><button class="btn btn-primary btn-sm" onclick="admSavePlan('${p.id}')">Lưu</button></td>
+        </tr>
+      `).join("");
+
+      document.getElementById("admUsersBody").innerHTML = users.map(u => `
+        <tr>
+          <td><b>${u.username}</b></td>
+          <td>${u.display_name}</td>
+          <td><span class="pill ${u.role === "admin" ? "pill-blue" : "pill-green"}" style="margin:0;">${u.role}</span></td>
+          <td>${u.contact || "—"}</td>
+          <td class="mono" style="font-size:12px;">${u.default_device_id || "—"}</td>
+          <td style="font-size:12px;">${fmtTime(u.created_at)}</td>
+        </tr>
+      `).join("");
+    }
+
+    async function admApproveOrder(id) { await admApi(`/api/admin/orders/${id}/approve`, { method: "POST" }); showToast("Đã duyệt đơn & cấp Key!"); loadAdminData(); }
+    async function admSimWebhook(id) { await admApi(`/api/admin/orders/${id}/simulate-webhook`, { method: "POST" }); showToast("Đã giả lập Webhook tiền về!"); loadAdminData(); }
+    async function admRejectOrder(id) { await admApi(`/api/admin/orders/${id}/reject`, { method: "POST" }); showToast("Đã hủy đơn!"); loadAdminData(); }
+    async function admRevokeKey(id) { if (!confirm("Khóa vĩnh viễn Key này?")) return; await admApi(`/api/admin/keys/${id}/revoke`, { method: "POST" }); showToast("Đã khóa Key!"); loadAdminData(); }
+    async function admResetDevice(id) { await admApi(`/api/admin/keys/${id}/reset-device`, { method: "POST" }); showToast("Đã reset thiết bị!"); loadAdminData(); }
+    async function admGenerateKeys() {
+      const plan_id = document.getElementById("admGenPlan").value;
+      const quantity = parseInt(document.getElementById("admGenQty").value, 10) || 1;
+      const note = document.getElementById("admGenNote").value.trim();
+      const res = await admApi("/api/admin/keys/generate", { method: "POST", body: JSON.stringify({ plan_id, quantity, note }) });
+      const d = await res.json();
+      document.getElementById("admGenResult").innerHTML = "Đã tạo Key: <b class='mono'>" + d.keys.join(", ") + "</b>";
+      loadAdminData();
+    }
+    async function admSavePlan(id) {
+      const price_vnd = parseInt(document.getElementById("admPrice-" + id).value, 10) || 0;
+      const free_first_time = document.getElementById("admFree-" + id).checked;
+      await admApi("/api/admin/plans/" + id, { method: "PUT", body: JSON.stringify({ price_vnd, free_first_time }) });
+      showToast("Đã lưu cấu hình gói!");
+      loadAdminData();
+    }
+    async function admSaveSettings() {
+      await admApi("/api/admin/settings", {
+        method: "PUT",
+        body: JSON.stringify({
+          bank_id: document.getElementById("admBankId").value,
+          bank_account: document.getElementById("admBankAcc").value,
+          bank_owner: document.getElementById("admBankOwner").value,
+          webhook_secret: document.getElementById("admWebhookSecret").value
+        })
+      });
+      showToast("Đã lưu cấu hình Thanh toán & Webhook!");
+      loadAdminData();
     }
 
     async function loadAccountData() {
