@@ -270,9 +270,9 @@ def init_db() -> None:
         "bank_account": "",
         "bank_owner": "",
         "webhook_secret": "GM_WEBHOOK_SECRET_2026",
-        "android_version": "4.6 (All-in-One)",
-        "android_version_code": "12",
-        "android_changelog": "v4.6 PRO: Tối ưu CPU/GPU (Fixed Performance Mode + Game Mode + Tắt blur), khóa app ngầm, giảm nhiệt màn hình 65% & theo dõi CPU/Nhiệt/Pin trực tiếp!",
+        "android_version": "4.7 (All-in-One)",
+        "android_version_code": "13",
+        "android_changelog": "v4.7 PRO: Hỗ trợ Android 11+, tự nhận diện hãng máy (Xiaomi/Oppo/Samsung), giữ Zalo/Messenger/Discord & nút Khôi phục nhanh trên thanh thông báo!",
         "android_force_update": "0",
     }
     for k, v in default_settings.items():
