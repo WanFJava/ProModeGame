@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: gamemode-pro-server
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn server:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.6
+      - key: ADMIN_PASSWORD
+        value: admin123
+      - key: LICENSE_HMAC_SECRET
+        value: GM_COMMERCIAL_HMAC_SECRET_2026_V3_LOCKED

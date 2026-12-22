@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin — Quản Lý Key & Webhook Tự Động 24/7</title>
+  <style>
+    :root {
+      --bg: #0b0e14; --card: #151a24; --border: #252d3d;
+      --green: #10b981; --amber: #f59e0b; --blue: #3b82f6; --red: #ef4444; --text: #f3f4f6; --muted: #9ca3af;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 20px 16px 60px; }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+    h1 { margin: 0; font-size: 22px; font-weight: 800; }
+    .link { color: var(--muted); text-decoration: none; font-size: 13px; border: 1px solid var(--border); padding: 8px 12px; border-radius: 10px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 16px; margin-bottom: 16px; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .stat-num { font-size: 24px; font-weight: 800; color: #34d399; margin-top: 4px; }
+    .stat-lbl { font-size: 12px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+    input, select { background: #0d1118; border: 1px solid var(--border); color: #fff; padding: 9px 11px; border-radius: 8px; font-size: 13px; }
+    button { cursor: pointer; border: none; border-radius: 8px; padding: 8px 12px; font-size: 12.5px; font-weight: 700; }
+    .btn-green { background: var(--green); color: #04130d; }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-amber { background: var(--amber); color: #1a1002; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-gray { background: #263145; color: #fff; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    th { color: var(--muted); font-size: 11px; text-transform: uppercase; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: #34d399; font-weight: 700; }
+    .tag { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .tag.pending { background: rgba(245,158,11,.18); color: #fbbf24; }
+    .tag.approved, .tag.active { background: rgba(16,185,129,.18); color: #34d399; }
+    .tag.unused { background: rgba(59,130,246,.18); color: #60a5fa; }
+    .tag.revoked, .tag.rejected, .tag.expired { background: rgba(239,68,68,.18); color: #f87171; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
+    .tab { background: #1c2331; color: #cbd5e1; padding: 9px 16px; border-radius: 10px; }
+    .tab.active { background: var(--green); color: #04130d; }
+    .tbl-wrap { overflow-x: auto; }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; margin-bottom: 14px; }
+    .form-grid label { display: block; font-size: 11px; color: var(--muted); margin-bottom: 5px; text-transform: uppercase; font-weight: 700; }
+    .form-grid input { width: 100%; }
+    .code-box { background: #0a0d12; border: 1px solid var(--border); padding: 12px; border-radius: 10px; font-family: ui-monospace, monospace; font-size: 12.5px; line-height: 1.7; color: #93c5fd; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>ADMIN — QUẢN LÝ KEY & THANH TOÁN TỰ ĐỘNG 24/7</h1>
+      <div style="display:flex;gap:8px;">
+        <a class="link" href="/">← Xem Web Bán Key</a>
+        <button id="logoutBtn" class="btn-gray" style="display:none;" onclick="logout()">Đăng xuất</button>
+      </div>
+    </header>
+
+    <div id="loginBox" class="card" style="max-width:400px;margin:60px auto;">
+      <h3 style="margin-top:0;">Đăng nhập Quản trị</h3>
+      <p style="font-size:13px;color:var(--muted);">Mật khẩu mặc định: <b>admin123</b></p>
+      <input id="adminPass" type="password" placeholder="Nhập mật khẩu Admin" style="width:100%;margin-bottom:10px;" onkeydown="if(event.key==='Enter')login()" />
+      <button class="btn-green" style="width:100%;padding:11px;" onclick="login()">Đăng nhập</button>
+      <div id="loginErr" style="color:#f87171;font-size:13px;margin-top:8px;"></div>
+    </div>
+
+    <div id="dashboard" style="display:none;">
+      <div class="stats" id="statsGrid"></div>
+
+      <div class="tabs">
+        <button class="tab active" onclick="switchTab('orders', this)">Đơn hàng</button>
+        <button class="tab" onclick="switchTab('keys', this)">Quản lý Key</button>
+        <button class="tab" onclick="switchTab('payment', this)">Thanh toán & Webhook 24/7</button>
+        <button class="tab" onclick="switchTab('plans', this)">Gói & Giá</button>
+        <button class="btn-gray" style="margin-left:auto;" onclick="refreshAll()">Làm mới</button>
+      </div>
+
+      <div id="tab-orders" class="card">
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr><th>Mã đơn</th><th>Khách / Thiết bị</th><th>Gói</th><th>Giá</th><th>Trạng thái</th><th>Key</th><th>Thao tác</th></tr>
+            </thead>
+            <tbody id="ordersBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="tab-keys" class="card" style="display:none;">
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center;">
+          <select id="genPlan">
+            <option value="day">Gói Ngày (24h)</option>
+            <option value="month" selected>Gói Tháng (30 ngày)</option>
+            <option value="year">Gói Năm (365 ngày)</option>
+          </select>
+          <input id="genQty" type="number" min="1" max="50" value="1" style="width:80px;" />
+          <input id="genNote" placeholder="Ghi chú (tùy chọn)" style="flex:1;min-width:160px;" />
+          <button class="btn-green" onclick="generateKeys()">+ Tạo Key Mới</button>
+        </div>
+        <div id="genResult" style="margin-bottom:12px;font-size:13px;color:#34d399;"></div>
+        <div class="tbl-wrap">
+          <table>
+            <thead>
+              <tr><th>Key</th><th>Gói</th><th>Trạng thái</th><th>Thiết bị</th><th>Hết hạn</th><th>Ghi chú</th><th>Thao tác</th></tr>
+            </thead>
+            <tbody id="keysBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="tab-payment" class="card" style="display:none;">
+        <h3 style="margin-top:0;">Cấu hình Ngân hàng (VietQR) & Webhook Tự Động</h3>
+        <div class="form-grid">
+          <div><label>Mã Ngân hàng (VD: MB, VCB, TCB, ACB, BIDV)</label><input id="setBankId" placeholder="MB" /></div>
+          <div><label>Số tài khoản nhận tiền</label><input id="setBankAcc" placeholder="0123456789" /></div>
+          <div><label>Tên chủ tài khoản (Không dấu)</label><input id="setBankOwner" placeholder="NGUYEN VAN A" /></div>
+          <div><label>Webhook Secret / API Key</label><input id="setWebhookSecret" /></div>
+        </div>
+        <button class="btn-green" onclick="saveSettings()">Lưu cấu hình Thanh toán</button>
+
+        <h4 style="margin-top:20px;margin-bottom:8px;">URL Webhook để dán vào SePay / Casso / PayOS:</h4>
+        <div class="code-box" id="webhookUrls"></div>
+
+        <h4 style="margin-top:20px;margin-bottom:8px;">Lịch sử Webhook tiền về (30 giao dịch gần nhất):</h4>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Thời gian</th><th>Cổng</th><th>Mã đơn</th><th>Số tiền</th><th>Nội dung CK</th><th>Kết quả</th></tr></thead>
+            <tbody id="webhookLogsBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="tab-plans" class="card" style="display:none;">
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Gói</th><th>Thời hạn</th><th>Giá (VNĐ)</th><th>Miễn phí lần đầu</th><th>Lưu</th></tr></thead>
+            <tbody id="plansBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let token = localStorage.getItem("gm_admin_token") || "";
+    function fmtVND(n) { return Number(n).toLocaleString("vi-VN") + " đ"; }
+    function fmtTime(s) { return s ? new Date(s).toLocaleString("vi-VN") : "—"; }
+
+    async function api(path, opts = {}) {
+      opts.headers = Object.assign({ "Content-Type": "application/json", "X-Admin-Token": token }, opts.headers || {});
+      const res = await fetch(path, opts);
+      if (res.status === 401) { logout(); throw new Error("Unauthorized"); }
+      return res;
+    }
+
+    async function login() {
+      const pw = document.getElementById("adminPass").value;
+      const res = await fetch("/api/admin/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ password: pw }) });
+      const d = await res.json();
+      if (!res.ok) { document.getElementById("loginErr").innerText = d.detail || "Sai mật khẩu"; return; }
+      token = d.token;
+      localStorage.setItem("gm_admin_token", token);
+      showDash();
+    }
+
+    function logout() {
+      token = ""; localStorage.removeItem("gm_admin_token");
+      document.getElementById("loginBox").style.display = "block";
+      document.getElementById("dashboard").style.display = "none";
+      document.getElementById("logoutBtn").style.display = "none";
+    }
+
+    function showDash() {
+      document.getElementById("loginBox").style.display = "none";
+      document.getElementById("dashboard").style.display = "block";
+      document.getElementById("logoutBtn").style.display = "inline-block";
+      refreshAll();
+    }
+
+    function switchTab(name, btn) {
+      ["orders", "keys", "payment", "plans"].forEach(t => document.getElementById("tab-" + t).style.display = t === name ? "block" : "none");
+      document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+    }
+
+    async function refreshAll() {
+      const [sRes, oRes, kRes, pRes, stRes] = await Promise.all([
+        api("/api/admin/stats"), api("/api/admin/orders"), api("/api/admin/keys"),
+        fetch("/api/plans"), api("/api/admin/settings")
+      ]);
+      const stats = await sRes.json();
+      const orders = await oRes.json();
+      const keys = await kRes.json();
+      const plans = await pRes.json();
+      const stData = await stRes.json();
+
+      document.getElementById("statsGrid").innerHTML = `
+        <div class="card"><div class="stat-lbl">Doanh thu (Đã duyệt)</div><div class="stat-num">${fmtVND(stats.revenue_vnd)}</div></div>
+        <div class="card"><div class="stat-lbl">Đơn chờ thanh toán</div><div class="stat-num" style="color:#fbbf24;">${stats.pending_orders}</div></div>
+        <div class="card"><div class="stat-lbl">Key đang hoạt động</div><div class="stat-num">${stats.active_keys} / ${stats.total_keys}</div></div>
+        <div class="card"><div class="stat-lbl">Lượt dùng thử miễn phí</div><div class="stat-num" style="color:#60a5fa;">${stats.total_trials}</div></div>
+      `;
+
+      document.getElementById("ordersBody").innerHTML = orders.map(o => `
+        <tr>
+          <td><b>${o.order_code}</b><br/><span style="font-size:11px;color:var(--muted);">${fmtTime(o.created_at)}</span></td>
+          <td>${o.customer_name} ${o.customer_contact ? "(" + o.customer_contact + ")" : ""}<br/><span class="mono" style="font-size:11px;color:#93c5fd;">${o.device_id}</span></td>
+          <td>${o.plan_name || o.plan_id} ${o.is_free_trial ? '<span class="tag active">Free</span>' : ''}</td>
+          <td>${fmtVND(o.amount_vnd)}</td>
+          <td><span class="tag ${o.status}">${o.status}</span></td>
+          <td class="mono">${o.key_code || "—"}</td>
+          <td style="white-space:nowrap;">
+            ${o.status === "pending"
+              ? `<button class="btn-blue" onclick="simWebhook(${o.id})">Test Webhook tiền về</button> <button class="btn-green" onclick="approveOrder(${o.id})">Duyệt tay</button> <button class="btn-red" onclick="rejectOrder(${o.id})">Hủy</button>`
+              : "—"}
+          </td>
+        </tr>
+      `).join("") || '<tr><td colspan="7" style="text-align:center;color:var(--muted);">Chưa có đơn hàng nào</td></tr>';
+
+      document.getElementById("keysBody").innerHTML = keys.map(k => `
+        <tr>
+          <td class="mono">${k.key_code}</td>
+          <td>${k.plan_name || k.plan_id} ${k.is_free_trial ? '<span class="tag active">Trial</span>' : ''}</td>
+          <td><span class="tag ${k.status}">${k.status}</span></td>
+          <td style="font-size:12px;">${k.device_id || "<span style='color:var(--muted)'>Chưa gắn máy</span>"}</td>
+          <td style="font-size:12px;">${fmtTime(k.expires_at)}</td>
+          <td style="font-size:12px;color:var(--muted);">${k.note || ""}</td>
+          <td style="white-space:nowrap;">
+            <button class="btn-gray" onclick="navigator.clipboard.writeText('${k.key_code}')">Copy</button>
+            <button class="btn-amber" onclick="resetDevice(${k.id})">Reset máy</button>
+            ${k.status !== "revoked" ? `<button class="btn-red" onclick="revokeKey(${k.id})">Khóa</button>` : ""}
+          </td>
+        </tr>
+      `).join("") || '<tr><td colspan="7" style="text-align:center;color:var(--muted);">Chưa có key nào</td></tr>';
+
+      const s = stData.settings;
+      document.getElementById("setBankId").value = s.bank_id || "";
+      document.getElementById("setBankAcc").value = s.bank_account || "";
+      document.getElementById("setBankOwner").value = s.bank_owner || "";
+      document.getElementById("setWebhookSecret").value = s.webhook_secret || "";
+
+      const origin = location.origin;
+      document.getElementById("webhookUrls").innerHTML = `
+        <div><b>SePay:</b> ${origin}/api/webhook/sepay &nbsp; (Header: <code>Authorization: Apikey ${s.webhook_secret || "..."}</code>)</div>
+        <div><b>Casso:</b> ${origin}/api/webhook/casso &nbsp; (Header: <code>secure-token: ${s.webhook_secret || "..."}</code>)</div>
+        <div><b>PayOS:</b> ${origin}/api/webhook/payos</div>
+      `;
+
+      document.getElementById("webhookLogsBody").innerHTML = (stData.webhook_logs || []).map(l => `
+        <tr>
+          <td style="font-size:12px;">${fmtTime(l.created_at)}</td>
+          <td><b>${l.provider}</b></td>
+          <td class="mono">${l.order_code || "—"}</td>
+          <td>${fmtVND(l.amount_vnd)}</td>
+          <td style="font-size:12px;color:var(--muted);">${l.content}</td>
+          <td style="font-size:12px;color:#34d399;">${l.result}</td>
+        </tr>
+      `).join("") || '<tr><td colspan="6" style="text-align:center;color:var(--muted);">Chưa có log webhook nào</td></tr>';
+
+      document.getElementById("plansBody").innerHTML = plans.map(p => `
+        <tr>
+          <td><b>${p.name}</b></td>
+          <td>${p.duration_hours} giờ</td>
+          <td><input id="price-${p.id}" type="number" value="${p.price_vnd}" style="width:120px;" /></td>
+          <td><input id="free-${p.id}" type="checkbox" ${p.free_first_time ? "checked" : ""} /></td>
+          <td><button class="btn-green" onclick="savePlan('${p.id}')">Lưu</button></td>
+        </tr>
+      `).join("");
+    }
+
+    async function approveOrder(id) { await api(`/api/admin/orders/${id}/approve`, { method: "POST" }); refreshAll(); }
+    async function simWebhook(id) { await api(`/api/admin/orders/${id}/simulate-webhook`, { method: "POST" }); refreshAll(); }
+    async function rejectOrder(id) { await api(`/api/admin/orders/${id}/reject`, { method: "POST" }); refreshAll(); }
+    async function revokeKey(id) { if (!confirm("Khóa vĩnh viễn key này?")) return; await api(`/api/admin/keys/${id}/revoke`, { method: "POST" }); refreshAll(); }
+    async function resetDevice(id) { await api(`/api/admin/keys/${id}/reset-device`, { method: "POST" }); refreshAll(); }
+    async function generateKeys() {
+      const plan_id = document.getElementById("genPlan").value;
+      const quantity = parseInt(document.getElementById("genQty").value, 10) || 1;
+      const note = document.getElementById("genNote").value.trim();
+      const res = await api("/api/admin/keys/generate", { method: "POST", body: JSON.stringify({ plan_id, quantity, note }) });
+      const d = await res.json();
+      document.getElementById("genResult").innerHTML = "Đã tạo key: <b>" + d.keys.join(", ") + "</b>";
+      refreshAll();
+    }
+    async function savePlan(id) {
+      const price_vnd = parseInt(document.getElementById("price-" + id).value, 10) || 0;
+      const free_first_time = document.getElementById("free-" + id).checked;
+      await api("/api/admin/plans/" + id, { method: "PUT", body: JSON.stringify({ price_vnd, free_first_time }) });
+      alert("Đã lưu cấu hình gói!");
+      refreshAll();
+    }
+    async function saveSettings() {
+      await api("/api/admin/settings", {
+        method: "PUT",
+        body: JSON.stringify({
+          bank_id: document.getElementById("setBankId").value,
+          bank_account: document.getElementById("setBankAcc").value,
+          bank_owner: document.getElementById("setBankOwner").value,
+          webhook_secret: document.getElementById("setWebhookSecret").value
+        })
+      });
+      alert("Đã lưu cấu hình Thanh toán & Webhook!");
+      refreshAll();
+    }
+
+    if (token) showDash();
+  </script>
+</body>
+</html>

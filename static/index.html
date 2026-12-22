@@ -1,0 +1,287 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Game Mode Pro — Tải Tool Android & Mua Key Tự Động 24/7</title>
+  <style>
+    :root {
+      --bg: #0b0e14; --card: #151a24; --border: #252d3d;
+      --green: #10b981; --amber: #f59e0b; --blue: #3b82f6; --text: #f3f4f6; --muted: #9ca3af;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 20px 16px 60px; }
+    .wrap { max-width: 980px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 22px; }
+    h1 { margin: 0; font-size: 24px; font-weight: 800; }
+    .sub { color: var(--muted); font-size: 14px; margin-top: 4px; }
+    .admin-link { color: var(--muted); text-decoration: none; font-size: 13px; border: 1px solid var(--border); padding: 8px 12px; border-radius: 10px; }
+    .admin-link:hover { color: #fff; border-color: var(--green); }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin-bottom: 18px; }
+    .download-hero { background: linear-gradient(135deg, rgba(16,185,129,.14), rgba(59,130,246,.12)); border-color: rgba(16,185,129,.45); }
+    .dl-btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+    .dl-btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; padding: 12px 18px; border-radius: 10px; font-weight: 800; font-size: 14px; }
+    .dl-primary { background: var(--green); color: #04130d; }
+    .dl-secondary { background: #263145; color: #fff; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 20px; }
+    .plan { display: flex; flex-direction: column; justify-content: space-between; }
+    .badge { display: inline-block; background: rgba(16,185,129,.16); color: #34d399; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; margin-bottom: 10px; width: fit-content; }
+    .badge.no-free { background: rgba(245,158,11,.15); color: #fbbf24; }
+    .price { font-size: 26px; font-weight: 800; margin: 10px 0 6px; color: #fff; }
+    .desc { color: var(--muted); font-size: 13px; line-height: 1.5; margin-bottom: 16px; }
+    label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; }
+    input { width: 100%; background: #0d1118; border: 1px solid var(--border); color: #fff; padding: 11px 12px; border-radius: 10px; font-size: 14px; outline: none; }
+    input:focus { border-color: var(--green); }
+    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+    button { cursor: pointer; border: none; border-radius: 10px; padding: 12px 14px; font-size: 14px; font-weight: 700; width: 100%; }
+    button:hover { opacity: .92; }
+    .btn-free { background: var(--green); color: #04130d; margin-bottom: 8px; }
+    .btn-buy { background: #263145; color: #fff; }
+    .btn-buy.primary { background: var(--amber); color: #1a1002; }
+    .result { display: none; border-color: var(--green); background: rgba(16,185,129,.07); }
+    .key-box { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 20px; font-weight: 800; color: #34d399; background: #0a0f14; padding: 12px; border-radius: 10px; text-align: center; letter-spacing: 1px; margin: 10px 0; border: 1px dashed #10b981; }
+    .qr-wrap { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; margin-top: 14px; background: #0d1118; padding: 14px; border-radius: 12px; border: 1px solid var(--border); }
+    .qr-wrap img { width: 200px; height: 200px; border-radius: 10px; background: #fff; padding: 6px; }
+    .err { color: #f87171; font-size: 13px; font-weight: 600; margin-top: 8px; }
+    .lookup-row { display: flex; gap: 10px; }
+    .lookup-row button { width: auto; white-space: nowrap; padding: 0 18px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>GAME MODE PRO — ANDROID EDITION</h1>
+        <div class="sub">Tối ưu sâu qua Shizuku • Tự động cấp Key 24/7 trong 3 giây • 1 Key = 1 Thiết bị</div>
+      </div>
+      <a class="admin-link" href="/admin">Quản Lý (Admin) →</a>
+    </header>
+
+    <!-- Download Section -->
+    <div class="card download-hero">
+      <div style="font-size:18px;font-weight:800;">Tải Tool Game Mode Android (Bản thương mại)</div>
+      <div id="dlMeta" style="color:#d1d5db;font-size:13.5px;margin-top:6px;line-height:1.5;">
+        Hỗ trợ Android 12+ (dùng Shizuku — không cần Root). Ép tiến trình nền = 0, tắt hoạt ảnh, ưu tiên mạng Wi-Fi & 4G/5G, có nút Khôi phục bình thường.
+      </div>
+      <div class="dl-btns">
+        <a id="btnDlAndroid" class="dl-btn dl-primary" href="/download/android">⬇ Tải Game Mode Pro (.apk)</a>
+        <a id="btnDlShizuku" class="dl-btn dl-secondary" href="/download/shizuku">⬇ Tải Shizuku hỗ trợ (.apk)</a>
+      </div>
+      <div style="color:var(--muted);font-size:12px;margin-top:10px;">
+        Hướng dẫn nhanh: Cài <b>Game Mode Pro</b> → Mở app để copy <b>Mã thiết bị (GMA-...)</b> → Nhận Miễn phí lần đầu hoặc Mua Key tự động bên dưới.
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="row">
+        <div>
+          <label>Mã thiết bị (Device ID — Copy từ App)</label>
+          <input id="deviceId" placeholder="Ví dụ: GMA-A1B2-C3D4-E5F6" />
+        </div>
+        <div>
+          <label>Tên của bạn</label>
+          <input id="custName" placeholder="Nhập tên hoặc nick game" />
+        </div>
+        <div>
+          <label>Zalo / SĐT liên hệ (tùy chọn)</label>
+          <input id="custContact" placeholder="Không bắt buộc" />
+        </div>
+      </div>
+      <div id="globalErr" class="err"></div>
+    </div>
+
+    <div id="plansGrid" class="grid"></div>
+
+    <div id="resultCard" class="card result">
+      <div id="resultTitle" style="font-weight:800;font-size:17px;"></div>
+      <div id="resultBody" style="margin-top:8px;font-size:14px;color:#d1d5db;line-height:1.5;"></div>
+      <div id="qrSection" class="qr-wrap" style="display:none;">
+        <img id="qrImg" alt="VietQR" />
+        <div id="qrDetails" style="font-size:13.5px;line-height:1.7;"></div>
+      </div>
+      <div id="keyDisplay" class="key-box" style="display:none;"></div>
+      <button id="copyKeyBtn" class="btn-free" style="display:none;max-width:220px;" onclick="copyKey()">Copy Key</button>
+    </div>
+
+    <div class="card">
+      <label>Tra cứu đơn hàng đã thanh toán</label>
+      <div class="lookup-row">
+        <input id="lookupCode" placeholder="Nhập mã đơn (VD: ORDAB12CD)" />
+        <button class="btn-buy" onclick="lookupOrder()">Kiểm tra</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let currentKey = "";
+    let pollTimer = null;
+
+    const params = new URLSearchParams(location.search);
+    if (params.get("device")) {
+      document.getElementById("deviceId").value = params.get("device");
+    }
+
+    function fmtVND(n) { return Number(n).toLocaleString("vi-VN") + " đ"; }
+
+    async function loadInit() {
+      const [infoRes, plansRes] = await Promise.all([fetch("/api/public-info"), fetch("/api/plans")]);
+      const info = await infoRes.json();
+      const plans = await plansRes.json();
+
+      if (info.android_apk_ready) {
+        document.getElementById("btnDlAndroid").innerText = `⬇ Tải Game Mode Pro v${info.android_version} (${info.android_apk_size_kb} KB)`;
+      } else {
+        document.getElementById("btnDlAndroid").style.opacity = "0.5";
+        document.getElementById("btnDlAndroid").innerText = "Đang cập nhật file APK...";
+      }
+      if (!info.shizuku_apk_ready) {
+        document.getElementById("btnDlShizuku").style.display = "none";
+      }
+
+      const grid = document.getElementById("plansGrid");
+      grid.innerHTML = plans.map(p => `
+        <div class="card plan">
+          <div>
+            <div class="badge ${p.free_first_time ? "" : "no-free"}">
+              ${p.free_first_time ? "MIỄN PHÍ LẦN ĐẦU" : "GÓI TIẾT KIỆM"}
+            </div>
+            <div style="font-size:18px;font-weight:800;">${p.name}</div>
+            <div class="price">${fmtVND(p.price_vnd)}</div>
+            <div class="desc">${p.description}</div>
+          </div>
+          <div>
+            ${p.free_first_time ? `<button class="btn-free" onclick="submitOrder('${p.id}', true)">Nhận Miễn Phí Lần Đầu (0đ)</button>` : ""}
+            <button class="btn-buy ${p.free_first_time ? "" : "primary"}" onclick="submitOrder('${p.id}', false)">Mua Tự Động 24/7 (VietQR)</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function showResult(title, body, keyCode, qrData) {
+      const card = document.getElementById("resultCard");
+      card.style.display = "block";
+      document.getElementById("resultTitle").innerText = title;
+      document.getElementById("resultBody").innerHTML = body;
+
+      const qrSec = document.getElementById("qrSection");
+      if (qrData && qrData.bank_account) {
+        const url = `https://img.vietqr.io/image/${encodeURIComponent(qrData.bank_id)}-${encodeURIComponent(qrData.bank_account)}-compact2.png?amount=${qrData.amount_vnd}&addInfo=${encodeURIComponent(qrData.order_code)}&accountName=${encodeURIComponent(qrData.bank_owner || "")}`;
+        document.getElementById("qrImg").src = url;
+        document.getElementById("qrDetails").innerHTML = `
+          <div>Ngân hàng: <b>${qrData.bank_id}</b></div>
+          <div>Số tài khoản: <b>${qrData.bank_account}</b></div>
+          <div>Chủ tài khoản: <b>${qrData.bank_owner || "—"}</b></div>
+          <div>Số tiền: <b style="color:#34d399;">${fmtVND(qrData.amount_vnd)}</b></div>
+          <div>Nội dung CK (bắt buộc đúng): <b style="color:#fbbf24;font-size:16px;">${qrData.order_code}</b></div>
+          <div style="color:#9ca3af;font-size:12px;margin-top:6px;">Hệ thống tự động kiểm tra giao dịch mỗi 2 giây — Key sẽ hiện ngay trong 3 giây sau khi chuyển khoản!</div>
+        `;
+        qrSec.style.display = "flex";
+      } else {
+        qrSec.style.display = "none";
+      }
+
+      const kd = document.getElementById("keyDisplay");
+      const cb = document.getElementById("copyKeyBtn");
+      if (keyCode) {
+        currentKey = keyCode;
+        kd.innerText = keyCode;
+        kd.style.display = "block";
+        cb.style.display = "inline-block";
+      } else {
+        kd.style.display = "none";
+        cb.style.display = "none";
+      }
+      card.scrollIntoView({ behavior: "smooth" });
+    }
+
+    async function submitOrder(planId, isFree) {
+      const errEl = document.getElementById("globalErr");
+      errEl.innerText = "";
+      const device_id = document.getElementById("deviceId").value.trim();
+      const customer_name = document.getElementById("custName").value.trim() || "Khách hàng";
+      const customer_contact = document.getElementById("custContact").value.trim();
+      if (!device_id || device_id.length < 6) {
+        errEl.innerText = "Vui lòng nhập Mã thiết bị (Device ID) copy từ app Game Mode trước!";
+        return;
+      }
+
+      const res = await fetch("/api/orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ plan_id: planId, device_id, customer_name, customer_contact, is_free_trial: isFree })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        errEl.innerText = data.detail || "Có lỗi xảy ra!";
+        return;
+      }
+
+      if (data.status === "approved" && data.key_code) {
+        showResult(
+          "NHẬN KEY MIỄN PHÍ THÀNH CÔNG!",
+          `Gói: <b>${data.plan_name}</b> • Mã đơn: <b>${data.order_code}</b><br/>Key đã được gắn riêng cho thiết bị <b>${device_id}</b>. Copy dán vào app để mở khóa ngay:`,
+          data.key_code, null
+        );
+      } else {
+        document.getElementById("lookupCode").value = data.order_code;
+        const hasBank = data.bank_account && data.bank_account.length > 0;
+        showResult(
+          "QUÉT MÃ VIETQR ĐỂ NHẬN KEY TỰ ĐỘNG (3 GIÂY)",
+          hasBank
+            ? `Đơn <b>${data.order_code}</b> • Gói: <b>${data.plan_name}</b> • Số tiền: <b>${fmtVND(data.amount_vnd)}</b>`
+            : `Đơn <b>${data.order_code}</b> đã tạo! (Admin chưa nhập Số tài khoản trong tab <b>Thanh toán & Webhook</b> ở /admin — bạn có thể nhập STK hoặc bấm <b>Test Webhook tiền về</b> trong Admin để thử tự duyệt ngay!)`,
+          "", hasBank ? data : null
+        );
+        startPolling(data.order_code);
+      }
+    }
+
+    function startPolling(code) {
+      if (pollTimer) clearInterval(pollTimer);
+      pollTimer = setInterval(async () => {
+        const res = await fetch("/api/orders/" + encodeURIComponent(code));
+        if (!res.ok) return;
+        const d = await res.json();
+        if (d.status === "approved" && d.key_code) {
+          clearInterval(pollTimer);
+          showResult(
+            "THANH TOÁN THÀNH CÔNG — ĐÃ CẤP KEY TỰ ĐỘNG!",
+            `Mã đơn: <b>${d.order_code}</b> • Gói: <b>${d.plan_name}</b><br/>Copy Key bên dưới dán vào app Game Mode Pro để mở khóa ngay:`,
+            d.key_code, null
+          );
+        } else if (d.status === "rejected") {
+          clearInterval(pollTimer);
+          showResult("ĐƠN HÀNG BỊ TỪ CHỐI", `Mã đơn <b>${d.order_code}</b> đã bị hủy.`, "", null);
+        }
+      }, 2000);
+    }
+
+    async function lookupOrder() {
+      const code = document.getElementById("lookupCode").value.trim();
+      if (!code) return;
+      const res = await fetch("/api/orders/" + encodeURIComponent(code));
+      const d = await res.json();
+      if (!res.ok) {
+        document.getElementById("globalErr").innerText = d.detail || "Không tìm thấy đơn!";
+        return;
+      }
+      if (d.status === "approved") {
+        showResult("ĐƠN HÀNG ĐÃ DUYỆT", `Gói: <b>${d.plan_name}</b> • Thiết bị: <b>${d.device_id}</b>`, d.key_code, null);
+      } else if (d.status === "pending") {
+        showResult("ĐANG CHỜ THANH TOÁN", `Mã đơn: <b>${d.order_code}</b> • Số tiền: <b>${fmtVND(d.amount_vnd)}</b>`, "", null);
+        startPolling(d.order_code);
+      } else {
+        showResult("ĐƠN HÀNG ĐÃ TỪ CHỐI", `Mã đơn: <b>${d.order_code}</b>`, "", null);
+      }
+    }
+
+    function copyKey() {
+      navigator.clipboard.writeText(currentKey);
+      document.getElementById("copyKeyBtn").innerText = "Đã Copy!";
+      setTimeout(() => document.getElementById("copyKeyBtn").innerText = "Copy Key", 1500);
+    }
+
+    loadInit();
+  </script>
+</body>
+</html>
