@@ -36,7 +36,7 @@ ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "admin123")
 LICENSE_HMAC_SECRET = os.environ.get("LICENSE_HMAC_SECRET", "GM_COMMERCIAL_HMAC_SECRET_2026_V3_LOCKED")
 ADMIN_TOKENS = set()
 
-app = FastAPI(title="Game Mode License & Auto-Payment Server", version="2.1")
+app = FastAPI(title="Game Mode Pro License & Store Server", version="3.0")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -51,6 +51,21 @@ def now_utc() -> datetime:
 
 def iso_now() -> str:
     return now_utc().isoformat()
+
+
+def hash_password(password: str) -> str:
+    salt = secrets.token_hex(16)
+    dk = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt.encode("utf-8"), 120000).hex()
+    return f"{salt}${dk}"
+
+
+def verify_password(password: str, stored: str) -> bool:
+    try:
+        salt, dk = stored.split("$", 1)
+        check = hashlib.pbkdf2_hmac("sha256", password.encode("utf-8"), salt.encode("utf-8"), 120000).hex()
+        return hmac.compare_digest(check, dk)
+    except Exception:
+        return False
 
 
 class DBConn:
@@ -145,6 +160,24 @@ def init_db() -> None:
         )
         """,
         f"""
+        CREATE TABLE IF NOT EXISTS users (
+            id {pk},
+            username TEXT UNIQUE NOT NULL,
+            password_hash TEXT NOT NULL,
+            display_name TEXT NOT NULL,
+            contact TEXT DEFAULT '',
+            default_device_id TEXT DEFAULT '',
+            created_at TEXT NOT NULL
+        )
+        """,
+        """
+        CREATE TABLE IF NOT EXISTS user_sessions (
+            token TEXT PRIMARY KEY,
+            user_id INTEGER NOT NULL,
+            created_at TEXT NOT NULL
+        )
+        """,
+        f"""
         CREATE TABLE IF NOT EXISTS orders (
             id {pk},
             order_code TEXT UNIQUE NOT NULL,
@@ -156,6 +189,7 @@ def init_db() -> None:
             is_free_trial INTEGER NOT NULL DEFAULT 0,
             status TEXT NOT NULL DEFAULT 'pending',
             key_code TEXT DEFAULT '',
+            user_id INTEGER DEFAULT NULL,
             created_at TEXT NOT NULL,
             updated_at TEXT NOT NULL
         )
@@ -180,6 +214,17 @@ def init_db() -> None:
     ]
     for st in statements:
         db.execute(st)
+
+    # Safe migration for existing orders table without user_id column
+    try:
+        if db.is_pg:
+            db.execute("ALTER TABLE orders ADD COLUMN IF NOT EXISTS user_id INTEGER DEFAULT NULL")
+        else:
+            cols = [r["name"] for r in db.fetchall("PRAGMA table_info(orders)")]
+            if "user_id" not in cols:
+                db.execute("ALTER TABLE orders ADD COLUMN user_id INTEGER DEFAULT NULL")
+    except Exception:
+        pass
 
     default_plans = [
         ("day", "Gói Ngày (24 giờ)", "Trải nghiệm tối ưu sâu Shizuku & Anti-Ban trong 24 giờ", 24, 15000, 1),
@@ -258,6 +303,23 @@ def require_admin(x_admin_token: Optional[str] = Header(default=None)):
         raise HTTPException(status_code=401, detail="Chưa đăng nhập Admin hoặc phiên đã hết hạn")
 
 
+def get_optional_user(db: DBConn, authorization: Optional[str]) -> Optional[Dict[str, Any]]:
+    if not authorization or not authorization.startswith("Bearer "):
+        return None
+    tok = authorization[7:].strip()
+    if not tok:
+        return None
+    return db.fetchone(
+        """
+        SELECT u.id, u.username, u.display_name, u.contact, u.default_device_id, u.created_at
+        FROM user_sessions s
+        JOIN users u ON u.id = s.user_id
+        WHERE s.token = ?
+        """,
+        (tok,),
+    )
+
+
 def approve_order_internal(db: DBConn, order: Dict[str, Any], source_note: str) -> str:
     if order["status"] == "approved" and order["key_code"]:
         return order["key_code"]
@@ -280,6 +342,25 @@ def approve_order_internal(db: DBConn, order: Dict[str, Any], source_note: str) 
 
 
 # ---------------- Schemas ----------------
+
+class RegisterReq(BaseModel):
+    username: str
+    password: str
+    display_name: Optional[str] = ""
+    contact: Optional[str] = ""
+    default_device_id: Optional[str] = ""
+
+
+class LoginReq(BaseModel):
+    username: str
+    password: str
+
+
+class UpdateProfileReq(BaseModel):
+    display_name: str
+    contact: Optional[str] = ""
+    default_device_id: Optional[str] = ""
+
 
 class VerifyReq(BaseModel):
     key: str
@@ -320,6 +401,136 @@ class UpdateSettingsReq(BaseModel):
     bank_account: str
     bank_owner: str
     webhook_secret: str
+
+
+# ---------------- Customer Auth API ----------------
+
+@app.post("/api/auth/register")
+def auth_register(req: RegisterReq):
+    uname = req.username.strip().lower()
+    if len(uname) < 3 or not re.match(r"^[a-z0-9_.-]+$", uname):
+        raise HTTPException(status_code=400, detail="Tên đăng nhập tối thiểu 3 ký tự (chỉ gồm chữ, số, _, ., -)")
+    if len(req.password) < 4:
+        raise HTTPException(status_code=400, detail="Mật khẩu phải từ 4 ký tự trở lên")
+
+    db = get_db()
+    try:
+        exists = db.fetchone("SELECT id FROM users WHERE username=?", (uname,))
+        if exists:
+            raise HTTPException(status_code=409, detail="Tên đăng nhập này đã tồn tại!")
+
+        display = (req.display_name or "").strip() or uname
+        pw_hash = hash_password(req.password)
+        now = iso_now()
+        db.execute(
+            "INSERT INTO users (username, password_hash, display_name, contact, default_device_id, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+            (uname, pw_hash, display, (req.contact or "").strip(), (req.default_device_id or "").strip(), now),
+        )
+        user = db.fetchone("SELECT id, username, display_name, contact, default_device_id, created_at FROM users WHERE username=?", (uname,))
+        token = secrets.token_hex(24)
+        db.execute("INSERT INTO user_sessions (token, user_id, created_at) VALUES (?, ?, ?)", (token, user["id"], now))
+        db.commit()
+        return {"token": token, "user": user}
+    finally:
+        db.close()
+
+
+@app.post("/api/auth/login")
+def auth_login(req: LoginReq):
+    uname = req.username.strip().lower()
+    db = get_db()
+    try:
+        row = db.fetchone("SELECT * FROM users WHERE username=?", (uname,))
+        if not row or not verify_password(req.password, row["password_hash"]):
+            raise HTTPException(status_code=401, detail="Sai tên đăng nhập hoặc mật khẩu!")
+        token = secrets.token_hex(24)
+        db.execute("INSERT INTO user_sessions (token, user_id, created_at) VALUES (?, ?, ?)", (token, row["id"], iso_now()))
+        db.commit()
+        user = {k: row[k] for k in ("id", "username", "display_name", "contact", "default_device_id", "created_at")}
+        return {"token": token, "user": user}
+    finally:
+        db.close()
+
+
+@app.post("/api/auth/logout")
+def auth_logout(authorization: Optional[str] = Header(default=None)):
+    if authorization and authorization.startswith("Bearer "):
+        tok = authorization[7:].strip()
+        db = get_db()
+        db.execute("DELETE FROM user_sessions WHERE token=?", (tok,))
+        db.commit()
+        db.close()
+    return {"ok": True}
+
+
+@app.get("/api/auth/me")
+def auth_me(authorization: Optional[str] = Header(default=None)):
+    db = get_db()
+    try:
+        user = get_optional_user(db, authorization)
+        if not user:
+            raise HTTPException(status_code=401, detail="Chưa đăng nhập")
+
+        dev = (user.get("default_device_id") or "").strip()
+        if dev:
+            orders = db.fetchall(
+                """
+                SELECT o.*, p.name AS plan_name
+                FROM orders o LEFT JOIN plans p ON p.id = o.plan_id
+                WHERE o.user_id = ? OR o.device_id = ?
+                ORDER BY o.id DESC LIMIT 50
+                """,
+                (user["id"], dev),
+            )
+            keys = db.fetchall(
+                """
+                SELECT k.*, p.name AS plan_name
+                FROM license_keys k LEFT JOIN plans p ON p.id = k.plan_id
+                WHERE k.device_id = ? OR k.key_code IN (SELECT key_code FROM orders WHERE user_id = ? AND key_code <> '')
+                ORDER BY k.id DESC LIMIT 50
+                """,
+                (dev, user["id"]),
+            )
+        else:
+            orders = db.fetchall(
+                """
+                SELECT o.*, p.name AS plan_name
+                FROM orders o LEFT JOIN plans p ON p.id = o.plan_id
+                WHERE o.user_id = ?
+                ORDER BY o.id DESC LIMIT 50
+                """,
+                (user["id"],),
+            )
+            keys = db.fetchall(
+                """
+                SELECT k.*, p.name AS plan_name
+                FROM license_keys k LEFT JOIN plans p ON p.id = k.plan_id
+                WHERE k.key_code IN (SELECT key_code FROM orders WHERE user_id = ? AND key_code <> '')
+                ORDER BY k.id DESC LIMIT 50
+                """,
+                (user["id"],),
+            )
+        return {"user": user, "orders": orders, "keys": keys}
+    finally:
+        db.close()
+
+
+@app.put("/api/auth/profile")
+def auth_update_profile(req: UpdateProfileReq, authorization: Optional[str] = Header(default=None)):
+    db = get_db()
+    try:
+        user = get_optional_user(db, authorization)
+        if not user:
+            raise HTTPException(status_code=401, detail="Chưa đăng nhập")
+        db.execute(
+            "UPDATE users SET display_name=?, contact=?, default_device_id=? WHERE id=?",
+            (req.display_name.strip() or user["username"], (req.contact or "").strip(), (req.default_device_id or "").strip(), user["id"]),
+        )
+        db.commit()
+        updated = db.fetchone("SELECT id, username, display_name, contact, default_device_id, created_at FROM users WHERE id=?", (user["id"],))
+        return {"ok": True, "user": updated}
+    finally:
+        db.close()
 
 
 # ---------------- Public / App API ----------------
@@ -446,7 +657,7 @@ def verify_key(req: VerifyReq):
         db.close()
 
 
-def _issue_free_trial(db: DBConn, device_id: str, plan: Dict[str, Any], customer_name: str, contact: str = ""):
+def _issue_free_trial(db: DBConn, device_id: str, plan: Dict[str, Any], customer_name: str, contact: str = "", user_id: Optional[int] = None):
     if not plan["free_first_time"]:
         raise HTTPException(status_code=400, detail=f"{plan['name']} không hỗ trợ miễn phí lần đầu!")
 
@@ -479,10 +690,10 @@ def _issue_free_trial(db: DBConn, device_id: str, plan: Dict[str, Any], customer
     )
     db.execute(
         """
-        INSERT INTO orders (order_code, plan_id, device_id, customer_name, customer_contact, amount_vnd, is_free_trial, status, key_code, created_at, updated_at)
-        VALUES (?, ?, ?, ?, ?, 0, 1, 'approved', ?, ?, ?)
+        INSERT INTO orders (order_code, plan_id, device_id, customer_name, customer_contact, amount_vnd, is_free_trial, status, key_code, user_id, created_at, updated_at)
+        VALUES (?, ?, ?, ?, ?, 0, 1, 'approved', ?, ?, ?, ?)
         """,
-        (order_code, plan["id"], device_id, customer_name, contact, key_code, now.isoformat(), now.isoformat()),
+        (order_code, plan["id"], device_id, customer_name, contact, key_code, user_id, now.isoformat(), now.isoformat()),
     )
     db.commit()
     ts = int(time.time())
@@ -501,44 +712,47 @@ def _issue_free_trial(db: DBConn, device_id: str, plan: Dict[str, Any], customer
 
 
 @app.post("/api/claim-trial")
-def claim_trial(req: ClaimTrialReq):
+def claim_trial(req: ClaimTrialReq, authorization: Optional[str] = Header(default=None)):
     device_id = req.device_id.strip()
     if not device_id or len(device_id) < 6:
         raise HTTPException(status_code=400, detail="Mã thiết bị (Device ID) không hợp lệ!")
 
     db = get_db()
     try:
+        user = get_optional_user(db, authorization)
         plan = db.fetchone("SELECT * FROM plans WHERE id=?", (req.plan_id,))
         if not plan:
             raise HTTPException(status_code=404, detail="Không tìm thấy gói!")
-        return _issue_free_trial(db, device_id, plan, req.customer_name or "Khách dùng thử")
+        return _issue_free_trial(db, device_id, plan, req.customer_name or (user["display_name"] if user else "Khách dùng thử"), user["contact"] if user else "", user["id"] if user else None)
     finally:
         db.close()
 
 
 @app.post("/api/orders")
-def create_order(req: CreateOrderReq):
+def create_order(req: CreateOrderReq, authorization: Optional[str] = Header(default=None)):
     device_id = req.device_id.strip()
     if not device_id or len(device_id) < 6:
         raise HTTPException(status_code=400, detail="Vui lòng nhập đúng Mã thiết bị (copy từ app Game Mode)")
 
     db = get_db()
     try:
+        user = get_optional_user(db, authorization)
+        uid = user["id"] if user else None
         plan = db.fetchone("SELECT * FROM plans WHERE id=?", (req.plan_id,))
         if not plan:
             raise HTTPException(status_code=404, detail="Gói không tồn tại")
 
         if req.is_free_trial:
-            return _issue_free_trial(db, device_id, plan, req.customer_name or "Khách dùng thử", req.customer_contact or "")
+            return _issue_free_trial(db, device_id, plan, req.customer_name or "Khách dùng thử", req.customer_contact or "", uid)
 
         order_code = gen_order_code()
         now = iso_now()
         db.execute(
             """
-            INSERT INTO orders (order_code, plan_id, device_id, customer_name, customer_contact, amount_vnd, is_free_trial, status, key_code, created_at, updated_at)
-            VALUES (?, ?, ?, ?, ?, ?, 0, 'pending', '', ?, ?)
+            INSERT INTO orders (order_code, plan_id, device_id, customer_name, customer_contact, amount_vnd, is_free_trial, status, key_code, user_id, created_at, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, 0, 'pending', '', ?, ?, ?)
             """,
-            (order_code, plan["id"], device_id, req.customer_name or "Khách hàng", req.customer_contact or "", plan["price_vnd"], now, now),
+            (order_code, plan["id"], device_id, req.customer_name or "Khách hàng", req.customer_contact or "", plan["price_vnd"], uid, now, now),
         )
         db.commit()
         st = get_settings(db)
@@ -703,6 +917,7 @@ def admin_stats():
     active_keys = db.fetchval("SELECT COUNT(*) FROM license_keys WHERE status='active'")
     total_keys = db.fetchval("SELECT COUNT(*) FROM license_keys")
     trials = db.fetchval("SELECT COUNT(*) FROM trial_claims")
+    users = db.fetchval("SELECT COUNT(*) FROM users")
     db.close()
     return {
         "revenue_vnd": rev,
@@ -710,6 +925,7 @@ def admin_stats():
         "active_keys": active_keys,
         "total_keys": total_keys,
         "total_trials": trials,
+        "total_users": users,
         "db_engine": "postgresql" if USE_PG else "sqlite",
     }
 

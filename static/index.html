@@ -3,128 +3,710 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Game Mode Pro — Tải Tool Android & Mua Key Tự Động 24/7</title>
+  <title>Game Mode Pro — Tối Ưu Game Android & Hệ Thống Key Tự Động 24/7</title>
   <style>
     :root {
-      --bg: #0b0e14; --card: #151a24; --border: #252d3d;
-      --green: #10b981; --amber: #f59e0b; --blue: #3b82f6; --text: #f3f4f6; --muted: #9ca3af;
+      --bg: #07090f;
+      --surface: #0f1420;
+      --surface-2: #161d2e;
+      --border: rgba(255, 255, 255, 0.08);
+      --border-strong: rgba(16, 185, 129, 0.45);
+      --green: #10b981;
+      --green-soft: rgba(16, 185, 129, 0.14);
+      --indigo: #6366f1;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --text: #f3f4f6;
+      --muted: #94a3b8;
+      --radius: 16px;
     }
-    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--text); padding: 20px 16px 60px; }
-    .wrap { max-width: 980px; margin: 0 auto; }
-    header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 22px; }
-    h1 { margin: 0; font-size: 24px; font-weight: 800; }
-    .sub { color: var(--muted); font-size: 14px; margin-top: 4px; }
-    .admin-link { color: var(--muted); text-decoration: none; font-size: 13px; border: 1px solid var(--border); padding: 8px 12px; border-radius: 10px; }
-    .admin-link:hover { color: #fff; border-color: var(--green); }
-    .card { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 18px; margin-bottom: 18px; }
-    .download-hero { background: linear-gradient(135deg, rgba(16,185,129,.14), rgba(59,130,246,.12)); border-color: rgba(16,185,129,.45); }
-    .dl-btns { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
-    .dl-btn { display: inline-flex; align-items: center; justify-content: center; text-decoration: none; padding: 12px 18px; border-radius: 10px; font-weight: 800; font-size: 14px; }
-    .dl-primary { background: var(--green); color: #04130d; }
-    .dl-secondary { background: #263145; color: #fff; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; margin-bottom: 20px; }
-    .plan { display: flex; flex-direction: column; justify-content: space-between; }
-    .badge { display: inline-block; background: rgba(16,185,129,.16); color: #34d399; font-size: 11px; font-weight: 700; padding: 4px 10px; border-radius: 999px; margin-bottom: 10px; width: fit-content; }
-    .badge.no-free { background: rgba(245,158,11,.15); color: #fbbf24; }
-    .price { font-size: 26px; font-weight: 800; margin: 10px 0 6px; color: #fff; }
-    .desc { color: var(--muted); font-size: 13px; line-height: 1.5; margin-bottom: 16px; }
-    label { display: block; font-size: 12px; font-weight: 700; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; }
-    input { width: 100%; background: #0d1118; border: 1px solid var(--border); color: #fff; padding: 11px 12px; border-radius: 10px; font-size: 14px; outline: none; }
-    input:focus { border-color: var(--green); }
-    .row { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
-    button { cursor: pointer; border: none; border-radius: 10px; padding: 12px 14px; font-size: 14px; font-weight: 700; width: 100%; }
-    button:hover { opacity: .92; }
-    .btn-free { background: var(--green); color: #04130d; margin-bottom: 8px; }
-    .btn-buy { background: #263145; color: #fff; }
-    .btn-buy.primary { background: var(--amber); color: #1a1002; }
-    .result { display: none; border-color: var(--green); background: rgba(16,185,129,.07); }
-    .key-box { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 20px; font-weight: 800; color: #34d399; background: #0a0f14; padding: 12px; border-radius: 10px; text-align: center; letter-spacing: 1px; margin: 10px 0; border: 1px dashed #10b981; }
-    .qr-wrap { display: flex; gap: 18px; align-items: center; flex-wrap: wrap; margin-top: 14px; background: #0d1118; padding: 14px; border-radius: 12px; border: 1px solid var(--border); }
-    .qr-wrap img { width: 200px; height: 200px; border-radius: 10px; background: #fff; padding: 6px; }
-    .err { color: #f87171; font-size: 13px; font-weight: 600; margin-top: 8px; }
-    .lookup-row { display: flex; gap: 10px; }
-    .lookup-row button { width: auto; white-space: nowrap; padding: 0 18px; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif; }
+    html { scroll-behavior: smooth; }
+    body {
+      background:
+        radial-gradient(900px 420px at 15% -10%, rgba(16, 185, 129, 0.14), transparent 60%),
+        radial-gradient(700px 380px at 85% 0%, rgba(99, 102, 241, 0.14), transparent 60%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 84px;
+    }
+    a { color: inherit; text-decoration: none; }
+
+    /* Navbar */
+    .navbar {
+      position: sticky; top: 0; z-index: 50;
+      background: rgba(7, 9, 15, 0.82);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      max-width: 1120px; margin: 0 auto; padding: 0 20px; height: 66px;
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 17px; letter-spacing: -0.3px; cursor: pointer; }
+    .brand-icon {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: linear-gradient(135deg, #10b981, #059669);
+      display: grid; place-items: center; color: #04130d; font-weight: 900; font-size: 16px;
+      box-shadow: 0 4px 16px rgba(16, 185, 129, 0.35);
+    }
+    .nav-links { display: flex; align-items: center; gap: 6px; }
+    .nav-btn {
+      background: transparent; border: none; color: var(--muted);
+      padding: 9px 14px; border-radius: 10px; font-size: 14px; font-weight: 600;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .nav-btn:hover { color: #fff; background: rgba(255,255,255,0.05); }
+    .nav-btn.active { color: #34d399; background: var(--green-soft); }
+    .nav-auth { display: flex; align-items: center; gap: 8px; }
+    .user-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--surface-2); border: 1px solid var(--border);
+      padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    .user-avatar {
+      width: 24px; height: 24px; border-radius: 50%;
+      background: linear-gradient(135deg, #10b981, #6366f1);
+      display: grid; place-items: center; font-size: 12px; font-weight: 800; color: #fff;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      border: none; border-radius: 11px; padding: 11px 18px;
+      font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.15s;
+    }
+    .btn:hover { transform: translateY(-1px); opacity: 0.94; }
+    .btn:active { transform: translateY(0); }
+    .btn-primary { background: linear-gradient(135deg, #10b981, #059669); color: #03150e; box-shadow: 0 6px 20px rgba(16, 185, 129, 0.25); }
+    .btn-amber { background: linear-gradient(135deg, #f59e0b, #d97706); color: #1a1002; }
+    .btn-ghost { background: var(--surface-2); color: #e2e8f0; border: 1px solid var(--border); }
+    .btn-danger { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
+    .btn-sm { padding: 7px 12px; font-size: 12.5px; border-radius: 9px; }
+    .btn-block { width: 100%; }
+
+    /* Container & Pages */
+    .container { max-width: 1120px; margin: 0 auto; padding: 28px 20px 24px; }
+    .page { display: none; animation: fadeIn 0.22s ease; }
+    .page.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* Cards & Grids */
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 22px;
+    }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
+
+    /* Hero */
+    .hero {
+      text-align: center; padding: 42px 20px 36px;
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.08), rgba(15, 20, 32, 0.6));
+      border: 1px solid var(--border); border-radius: 22px; margin-bottom: 24px;
+    }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--green-soft); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3);
+      padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 700; margin-bottom: 18px;
+    }
+    .hero h1 {
+      font-size: clamp(28px, 5vw, 44px); font-weight: 900; line-height: 1.15; letter-spacing: -0.8px;
+      background: linear-gradient(90deg, #ffffff, #a7f3d0 65%, #818cf8);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      margin-bottom: 14px;
+    }
+    .hero p { max-width: 640px; margin: 0 auto 24px; color: var(--muted); font-size: 15.5px; line-height: 1.65; }
+    .hero-cta { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
+
+    .stat-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 24px; }
+    .stat-item { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; text-align: center; }
+    .stat-val { font-size: 22px; font-weight: 900; color: #34d399; }
+    .stat-lbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
+
+    .sec-title { font-size: 22px; font-weight: 800; margin-bottom: 6px; letter-spacing: -0.3px; }
+    .sec-sub { color: var(--muted); font-size: 14px; margin-bottom: 20px; }
+
+    .feat-icon {
+      width: 40px; height: 40px; border-radius: 11px;
+      background: var(--green-soft); color: #34d399;
+      display: grid; place-items: center; font-size: 18px; font-weight: 800; margin-bottom: 12px;
+    }
+    .feat-title { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
+    .feat-desc { font-size: 13.5px; color: var(--muted); line-height: 1.55; }
+
+    /* Pricing */
+    .plan-card {
+      display: flex; flex-direction: column; justify-content: space-between;
+      position: relative; transition: transform 0.15s, border-color 0.15s;
+    }
+    .plan-card:hover { transform: translateY(-3px); border-color: rgba(255,255,255,0.18); }
+    .plan-card.popular {
+      border-color: var(--border-strong);
+      background: linear-gradient(180deg, rgba(16, 185, 129, 0.09), var(--surface));
+      box-shadow: 0 12px 32px rgba(16, 185, 129, 0.1);
+    }
+    .pill {
+      display: inline-block; padding: 4px 10px; border-radius: 999px;
+      font-size: 11px; font-weight: 800; letter-spacing: 0.3px; margin-bottom: 12px; width: fit-content;
+    }
+    .pill-green { background: var(--green-soft); color: #34d399; }
+    .pill-amber { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
+    .pill-blue { background: rgba(99, 102, 241, 0.18); color: #a5b4fc; }
+    .pill-red { background: rgba(239, 68, 68, 0.18); color: #f87171; }
+    .plan-price { font-size: 30px; font-weight: 900; margin: 10px 0 8px; color: #fff; }
+    .plan-list { list-style: none; margin: 14px 0 20px; display: flex; flex-direction: column; gap: 8px; font-size: 13.5px; color: #cbd5e1; }
+    .plan-list li::before { content: "✓ "; color: #34d399; font-weight: 800; }
+
+    /* Forms */
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 11.5px; font-weight: 700; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.4px; }
+    .input {
+      width: 100%; background: #090c14; border: 1px solid var(--border); color: #fff;
+      padding: 11px 13px; border-radius: 10px; font-size: 14px; outline: none; transition: border-color 0.15s;
+    }
+    .input:focus { border-color: var(--green); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+
+    /* Tables */
+    .tbl-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
+    th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; }
+
+    /* Step cards */
+    .step-num {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: var(--green); color: #04130d; font-weight: 900; font-size: 13px;
+      display: inline-grid; place-items: center; margin-right: 8px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 100;
+      background: rgba(3, 6, 12, 0.78); backdrop-filter: blur(6px);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      background: var(--surface); border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 20px; max-width: 520px; width: 100%; padding: 24px;
+      max-height: 92vh; overflow-y: auto; position: relative;
+    }
+    .modal-close {
+      position: absolute; top: 16px; right: 16px;
+      background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+      width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 16px;
+    }
+    .key-box {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 21px; font-weight: 900; color: #34d399;
+      background: #070b10; border: 1.5px dashed #10b981;
+      padding: 14px; border-radius: 12px; text-align: center; letter-spacing: 1px; margin: 14px 0;
+    }
+    .qr-img { width: 210px; height: 210px; border-radius: 12px; background: #fff; padding: 6px; display: block; margin: 12px auto; }
+    .pulse-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #fbbf24; margin-right: 6px; animation: pulse 1.2s infinite; }
+    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
+
+    /* Auth Tabs */
+    .seg { display: grid; grid-template-columns: 1fr 1fr; background: #090c14; padding: 4px; border-radius: 11px; margin-bottom: 18px; border: 1px solid var(--border); }
+    .seg button { background: transparent; border: none; color: var(--muted); padding: 9px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13.5px; }
+    .seg button.active { background: var(--green); color: #04130d; }
+
+    /* Toast */
+    .toast {
+      position: fixed; bottom: 86px; right: 20px; z-index: 200;
+      background: #111827; border: 1px solid var(--border-strong); color: #fff;
+      padding: 12px 16px; border-radius: 12px; font-size: 13.5px; font-weight: 600;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5); display: none; max-width: 340px;
+    }
+    .toast.err { border-color: rgba(239, 68, 68, 0.6); color: #fecaca; }
+
+    /* Footer */
+    footer {
+      max-width: 1120px; margin: 28px auto 0; padding: 18px 20px;
+      border-top: 1px solid var(--border); display: flex; justify-content: space-between;
+      align-items: center; flex-wrap: wrap; gap: 10px; font-size: 12.5px; color: var(--muted);
+    }
+
+    /* Mobile Bottom Navbar */
+    .mobile-nav {
+      display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
+      background: rgba(10, 13, 21, 0.94); backdrop-filter: blur(14px);
+      border-top: 1px solid var(--border); padding: 6px 8px;
+      grid-template-columns: repeat(4, 1fr); gap: 4px;
+    }
+    .mobile-nav button {
+      background: transparent; border: none; color: var(--muted);
+      padding: 8px 4px; border-radius: 10px; font-size: 11.5px; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
+    }
+    .mobile-nav button.active { color: #34d399; background: var(--green-soft); }
+
+    @media (max-width: 760px) {
+      .nav-links { display: none; }
+      .mobile-nav { display: grid; }
+      .nav-inner { padding: 0 14px; }
+      .container { padding: 18px 14px; }
+    }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header>
-      <div>
-        <h1>GAME MODE PRO — ANDROID EDITION</h1>
-        <div class="sub">Tối ưu sâu qua Shizuku • Tự động cấp Key 24/7 trong 3 giây • 1 Key = 1 Thiết bị</div>
+  <!-- Sticky Top Navbar -->
+  <nav class="navbar">
+    <div class="nav-inner">
+      <div class="brand" onclick="goPage('home')">
+        <div class="brand-icon">G</div>
+        <span>GAME MODE <span style="color:#34d399;">PRO</span></span>
       </div>
-      <a class="admin-link" href="/admin">Quản Lý (Admin) →</a>
-    </header>
 
-    <!-- Download Section -->
-    <div class="card download-hero">
-      <div style="font-size:18px;font-weight:800;">Tải Tool Game Mode Android (Bản thương mại)</div>
-      <div id="dlMeta" style="color:#d1d5db;font-size:13.5px;margin-top:6px;line-height:1.5;">
-        Hỗ trợ Android 12+ (dùng Shizuku — không cần Root). Ép tiến trình nền = 0, tắt hoạt ảnh, ưu tiên mạng Wi-Fi & 4G/5G, có nút Khôi phục bình thường.
+      <div class="nav-links">
+        <button class="nav-btn active" data-page="home" onclick="goPage('home')">Trang chủ</button>
+        <button class="nav-btn" data-page="download" onclick="goPage('download')">Tải App</button>
+        <button class="nav-btn" data-page="pricing" onclick="goPage('pricing')">Gói &amp; Mua Key</button>
+        <button class="nav-btn" data-page="account" onclick="goPage('account')">Tài khoản</button>
       </div>
-      <div class="dl-btns">
-        <a id="btnDlAndroid" class="dl-btn dl-primary" href="/download/android">⬇ Tải Game Mode Pro (.apk)</a>
-        <a id="btnDlShizuku" class="dl-btn dl-secondary" href="/download/shizuku">⬇ Tải Shizuku hỗ trợ (.apk)</a>
-      </div>
-      <div style="color:var(--muted);font-size:12px;margin-top:10px;line-height:1.6;">
-        <b>Cách cài &amp; bật Shizuku nhanh (Android 11+, không cần Root/PC):</b><br/>
-        1. Cài cả <b>Game Mode Pro</b> và <b>Shizuku</b> → Mở <b>Cài đặt → Tùy chọn nhà phát triển → bật Gỡ lỗi không dây</b>.<br/>
-        2. Mở <b>Shizuku</b> → <b>Ghép đôi (Pairing)</b> → nhập mã 6 số → bấm <b>Khởi động (Start)</b>.<br/>
-        3. Mở <b>Game Mode Pro</b> → Copy <b>Mã thiết bị (GMA-...)</b> dán xuống dưới để nhận Miễn phí lần đầu hoặc Mua Key tự động 3 giây!
-      </div>
+
+      <div class="nav-auth" id="navAuthArea"></div>
     </div>
+  </nav>
 
-    <div class="card">
-      <div class="row">
-        <div>
-          <label>Mã thiết bị (Device ID — Copy từ App)</label>
-          <input id="deviceId" placeholder="Ví dụ: GMA-A1B2-C3D4-E5F6" />
-        </div>
-        <div>
-          <label>Tên của bạn</label>
-          <input id="custName" placeholder="Nhập tên hoặc nick game" />
-        </div>
-        <div>
-          <label>Zalo / SĐT liên hệ (tùy chọn)</label>
-          <input id="custContact" placeholder="Không bắt buộc" />
+  <!-- Main Content -->
+  <main class="container">
+    <!-- PAGE 1: HOME -->
+    <section id="page-home" class="page active">
+      <div class="hero">
+        <div class="hero-badge">⚡ Phiên bản thương mại v3.0 • Tự động cấp Key 24/7</div>
+        <h1>Tối Ưu Game Android Chuyên Sâu<br/>Mượt Hơn, Mát Hơn, Ổn Định Ping</h1>
+        <p>
+          Ép dừng triệt để app chạy ngầm qua <b>Shizuku (không cần Root)</b>, tắt hoạt ảnh hệ thống, ưu tiên băng thông Wi-Fi &amp; 4G/5G và khôi phục bình thường chỉ với 1 chạm. Miễn phí trải nghiệm lần đầu cho Gói Ngày &amp; Gói Tháng.
+        </p>
+        <div class="hero-cta">
+          <button class="btn btn-primary" onclick="goPage('download')">⬇ Tải App Android (.apk)</button>
+          <button class="btn btn-amber" onclick="goPage('pricing')">🔑 Nhận Miễn Phí / Mua Key</button>
         </div>
       </div>
-      <div id="globalErr" class="err"></div>
-    </div>
 
-    <div id="plansGrid" class="grid"></div>
-
-    <div id="resultCard" class="card result">
-      <div id="resultTitle" style="font-weight:800;font-size:17px;"></div>
-      <div id="resultBody" style="margin-top:8px;font-size:14px;color:#d1d5db;line-height:1.5;"></div>
-      <div id="qrSection" class="qr-wrap" style="display:none;">
-        <img id="qrImg" alt="VietQR" />
-        <div id="qrDetails" style="font-size:13.5px;line-height:1.7;"></div>
+      <div class="stat-strip">
+        <div class="stat-item"><div class="stat-val">3 giây</div><div class="stat-lbl">Tự động duyệt &amp; nhả Key 24/7</div></div>
+        <div class="stat-item"><div class="stat-val">0 App</div><div class="stat-lbl">Ép tiến trình nền tối đa</div></div>
+        <div class="stat-item"><div class="stat-val">100%</div><div class="stat-lbl">An toàn, không can thiệp file game</div></div>
+        <div class="stat-item"><div class="stat-val">0đ</div><div class="stat-lbl">Miễn phí lần đầu Gói Ngày &amp; Tháng</div></div>
       </div>
-      <div id="keyDisplay" class="key-box" style="display:none;"></div>
-      <button id="copyKeyBtn" class="btn-free" style="display:none;max-width:220px;" onclick="copyKey()">Copy Key</button>
-    </div>
 
-    <div class="card">
-      <label>Tra cứu đơn hàng đã thanh toán</label>
-      <div class="lookup-row">
-        <input id="lookupCode" placeholder="Nhập mã đơn (VD: ORDAB12CD)" />
-        <button class="btn-buy" onclick="lookupOrder()">Kiểm tra</button>
+      <div class="sec-title">Tính năng nổi bật</div>
+      <div class="sec-sub">Thiết kế riêng cho game thủ Liên Quân, Roblox, PUBG, Free Fire trên Android 11+</div>
+      <div class="grid-4">
+        <div class="card">
+          <div class="feat-icon">🚀</div>
+          <div class="feat-title">Dừng Triệt Để App Ngầm</div>
+          <div class="feat-desc">Dùng quyền Shell qua Shizuku để ép dừng toàn bộ app chạy ngầm và bloatware, giải phóng tối đa RAM.</div>
+        </div>
+        <div class="card">
+          <div class="feat-icon">📶</div>
+          <div class="feat-title">Ưu Tiên Mạng Wi-Fi &amp; 4G</div>
+          <div class="feat-desc">Chặn đồng bộ nền và tắt tiết kiệm pin Wi-Fi giúp giữ ping ổn định suốt trận giao tranh.</div>
+        </div>
+        <div class="card">
+          <div class="feat-icon">🔄</div>
+          <div class="feat-title">Khôi Phục 1 Chạm</div>
+          <div class="feat-desc">Chơi xong bấm Khôi phục bình thường để bật lại hoạt ảnh, thông báo và đồng bộ như ban đầu.</div>
+        </div>
+        <div class="card">
+          <div class="feat-icon">🔐</div>
+          <div class="feat-title">Bảo Mật Key Thương Mại</div>
+          <div class="feat-desc">Khóa cứng 1 Key = 1 Thiết bị, xác thực chữ ký HMAC-SHA256 chống giả mạo, quản lý tập trung.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 2: DOWNLOAD -->
+    <section id="page-download" class="page">
+      <div class="sec-title">Trung Tâm Tải Ứng Dụng</div>
+      <div class="sec-sub">Tải bản chính thức mới nhất trực tiếp từ máy chủ bảo mật HTTPS</div>
+
+      <div class="grid-2" style="margin-bottom:20px;">
+        <div class="card" style="border-color:var(--border-strong);background:linear-gradient(160deg, rgba(16,185,129,0.1), var(--surface));">
+          <span class="pill pill-green">ANDROID 11+ • KHUYÊN DÙNG</span>
+          <h3 style="font-size:20px;margin-bottom:6px;">Game Mode Pro Android</h3>
+          <p id="dlAndroidMeta" style="color:var(--muted);font-size:13.5px;line-height:1.6;margin-bottom:16px;">
+            Bản thương mại v3.0 — Đã tích hợp khóa Key tự động, tối ưu Shizuku toàn diện và nút Khôi phục 1 chạm.
+          </p>
+          <a id="btnDlAndroid" class="btn btn-primary btn-block" href="/download/android">⬇ Tải GameMode-Pro-v3.0.apk</a>
+        </div>
+
+        <div class="card">
+          <span class="pill pill-blue">CÔNG CỤ HỖ TRỢ KHÔNG CẦN ROOT</span>
+          <h3 style="font-size:20px;margin-bottom:6px;">Shizuku v13.6.0</h3>
+          <p style="color:var(--muted);font-size:13.5px;line-height:1.6;margin-bottom:16px;">
+            Cấp quyền Shell (ADB) cho Game Mode Pro ngay trên điện thoại Android mà không cần máy tính hay Root máy.
+          </p>
+          <a id="btnDlShizuku" class="btn btn-ghost btn-block" href="/download/shizuku">⬇ Tải Shizuku-v13.6.0.apk</a>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom:18px;">
+        <h3 style="font-size:17px;margin-bottom:14px;">Hướng dẫn cài đặt &amp; bật Shizuku trong 1 phút</h3>
+        <div class="grid-3">
+          <div style="background:var(--surface-2);padding:16px;border-radius:12px;">
+            <div style="font-weight:700;margin-bottom:8px;"><span class="step-num">1</span>Cài đặt &amp; Bật Gỡ lỗi Wi-Fi</div>
+            <div style="font-size:13px;color:var(--muted);line-height:1.55;">Cài cả 2 file <b>Game Mode Pro</b> và <b>Shizuku</b>. Vào <b>Cài đặt → Tùy chọn nhà phát triển → bật Gỡ lỗi không dây</b>.</div>
+          </div>
+          <div style="background:var(--surface-2);padding:16px;border-radius:12px;">
+            <div style="font-weight:700;margin-bottom:8px;"><span class="step-num">2</span>Khởi động Shizuku</div>
+            <div style="font-size:13px;color:var(--muted);line-height:1.55;">Mở <b>Shizuku</b> → chọn <b>Ghép đôi (Pairing)</b> → nhập mã 6 số hiện trên thông báo → bấm <b>Khởi động (Start)</b>.</div>
+          </div>
+          <div style="background:var(--surface-2);padding:16px;border-radius:12px;">
+            <div style="font-weight:700;margin-bottom:8px;"><span class="step-num">3</span>Kích hoạt Key &amp; Chiến Game</div>
+            <div style="font-size:13px;color:var(--muted);line-height:1.55;">Mở <b>Game Mode Pro</b> → Copy <b>Mã thiết bị (GMA-...)</b> → qua mục <b>Gói &amp; Mua Key</b> để nhận Miễn phí lần đầu hoặc Mua tự động!</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card" style="opacity:0.85;">
+        <span class="pill pill-amber">SẮP PHÁT HÀNH</span>
+        <h3 style="font-size:17px;margin-bottom:4px;">Game Mode Pro iOS (TrollStore / Jailbreak)</h3>
+        <p style="font-size:13px;color:var(--muted);">Phiên bản iOS Anti-Ban (Choicy) đang hoàn thiện bản phát hành đại trà.</p>
+      </div>
+    </section>
+
+    <!-- PAGE 3: PRICING -->
+    <section id="page-pricing" class="page">
+      <div class="sec-title">Bảng Giá &amp; Mua Key Tự Động 24/7</div>
+      <div class="sec-sub">Thanh toán VietQR duyệt tự động trong 3 giây • Miễn phí lần đầu cho Gói Ngày và Gói Tháng</div>
+
+      <div class="card" style="margin-bottom:20px;">
+        <div class="grid-3">
+          <div class="field" style="margin-bottom:0;">
+            <label>Mã thiết bị (Device ID — Copy từ App)</label>
+            <input id="deviceId" class="input mono" placeholder="VD: GMA-A1B2-C3D4-E5F6" />
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label>Tên khách hàng</label>
+            <input id="custName" class="input" placeholder="Nhập tên hoặc nick game" />
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label>Zalo / SĐT (tùy chọn)</label>
+            <input id="custContact" class="input" placeholder="Không bắt buộc" />
+          </div>
+        </div>
+        <div id="pricingLoginHint" style="margin-top:10px;font-size:12.5px;color:var(--muted);"></div>
+      </div>
+
+      <div id="plansGrid" class="grid-3" style="margin-bottom:22px;"></div>
+
+      <div class="card">
+        <div style="font-weight:700;font-size:15px;margin-bottom:10px;">Tra cứu nhanh đơn hàng đã tạo</div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;">
+          <input id="lookupCode" class="input mono" style="flex:1;min-width:200px;" placeholder="Nhập mã đơn hàng (VD: ORDAB12CD)" />
+          <button class="btn btn-ghost" onclick="lookupOrder()">Kiểm tra đơn</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- PAGE 4: ACCOUNT -->
+    <section id="page-account" class="page">
+      <!-- Logged Out View -->
+      <div id="authSection" style="max-width:440px;margin:10px auto;">
+        <div class="card">
+          <div class="seg">
+            <button id="tabLoginBtn" class="active" onclick="switchAuthMode('login')">Đăng nhập</button>
+            <button id="tabRegBtn" onclick="switchAuthMode('register')">Đăng ký</button>
+          </div>
+
+          <div id="formLogin">
+            <div class="field"><label>Tên đăng nhập</label><input id="loginUser" class="input" placeholder="Nhập username" /></div>
+            <div class="field"><label>Mật khẩu</label><input id="loginPass" type="password" class="input" placeholder="Nhập mật khẩu" onkeydown="if(event.key==='Enter')doLogin()" /></div>
+            <button class="btn btn-primary btn-block" onclick="doLogin()">Đăng nhập</button>
+          </div>
+
+          <div id="formRegister" style="display:none;">
+            <div class="field"><label>Tên đăng nhập (viết liền, không dấu)</label><input id="regUser" class="input" placeholder="vd: quangpro99" /></div>
+            <div class="field"><label>Mật khẩu (từ 4 ký tự)</label><input id="regPass" type="password" class="input" placeholder="Nhập mật khẩu" /></div>
+            <div class="field"><label>Tên hiển thị</label><input id="regName" class="input" placeholder="Tên của bạn" /></div>
+            <div class="field"><label>Mã thiết bị mặc định (tùy chọn)</label><input id="regDevice" class="input mono" placeholder="GMA-XXXX-XXXX-XXXX" /></div>
+            <button class="btn btn-primary btn-block" onclick="doRegister()">Tạo tài khoản ngay</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Logged In View -->
+      <div id="profileSection" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px;">
+          <div>
+            <div class="sec-title" id="profWelcome">Xin chào!</div>
+            <div class="sec-sub" style="margin-bottom:0;" id="profMeta">Quản lý thông tin, Key bản quyền và lịch sử mua hàng</div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="btn btn-ghost btn-sm" onclick="loadAccountData()">↻ Làm mới</button>
+            <button class="btn btn-danger btn-sm" onclick="doLogout()">Đăng xuất</button>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:18px;">
+          <h3 style="font-size:16px;margin-bottom:12px;">Thông tin tài khoản &amp; Thiết bị mặc định</h3>
+          <div class="grid-3">
+            <div class="field"><label>Tên hiển thị</label><input id="profDisplay" class="input" /></div>
+            <div class="field"><label>Zalo / SĐT</label><input id="profContact" class="input" /></div>
+            <div class="field"><label>Mã thiết bị mặc định (tự điền khi mua)</label><input id="profDevice" class="input mono" placeholder="GMA-XXXX-XXXX-XXXX" /></div>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="saveProfile()">Lưu thông tin</button>
+        </div>
+
+        <div class="card" style="margin-bottom:18px;">
+          <h3 style="font-size:16px;margin-bottom:12px;">Key bản quyền của tôi</h3>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Key</th><th>Gói</th><th>Trạng thái</th><th>Thiết bị</th><th>Hết hạn</th><th>Thao tác</th></tr></thead>
+              <tbody id="myKeysBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3 style="font-size:16px;margin-bottom:12px;">Lịch sử Đơn hàng</h3>
+          <div class="tbl-wrap">
+            <table>
+              <thead><tr><th>Mã đơn</th><th>Gói</th><th>Số tiền</th><th>Trạng thái</th><th>Key</th><th>Thời gian</th></tr></thead>
+              <tbody id="myOrdersBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div>© 2026 <b>Game Mode Pro</b> — Hệ thống tối ưu game &amp; bản quyền tự động 24/7</div>
+    <div style="display:flex;gap:14px;">
+      <a href="/admin" style="color:var(--muted);">Quản trị (Admin)</a>
+    </div>
+  </footer>
+
+  <!-- Mobile Bottom Navigation -->
+  <div class="mobile-nav">
+    <button class="active" data-page="home" onclick="goPage('home')"><span>🏠</span><span>Trang chủ</span></button>
+    <button data-page="download" onclick="goPage('download')"><span>⬇</span><span>Tải App</span></button>
+    <button data-page="pricing" onclick="goPage('pricing')"><span>🔑</span><span>Mua Key</span></button>
+    <button data-page="account" onclick="goPage('account')"><span>👤</span><span>Tài khoản</span></button>
+  </div>
+
+  <!-- Payment / Result Modal -->
+  <div id="payModal" class="modal-backdrop">
+    <div class="modal">
+      <button class="modal-close" onclick="closeModal()">✕</button>
+      <div id="modalTitle" style="font-size:18px;font-weight:800;margin-bottom:8px;padding-right:32px;"></div>
+      <div id="modalBody" style="font-size:13.5px;color:#cbd5e1;line-height:1.6;"></div>
+      <div id="modalQrArea" style="display:none;">
+        <img id="modalQrImg" class="qr-img" alt="VietQR" />
+        <div id="modalQrInfo" style="background:#090c14;border:1px solid var(--border);border-radius:12px;padding:12px;font-size:13px;line-height:1.8;"></div>
+        <div style="display:flex;gap:8px;margin-top:10px;">
+          <button class="btn btn-ghost btn-sm btn-block" onclick="copyText(activeOrderBankAcc, 'Đã copy Số tài khoản!')">Copy STK</button>
+          <button class="btn btn-amber btn-sm btn-block" onclick="copyText(activeOrderCode, 'Đã copy Nội dung CK!')">Copy Nội dung CK</button>
+        </div>
+        <div style="text-align:center;font-size:12px;color:#fbbf24;margin-top:12px;">
+          <span class="pulse-dot"></span>Đang chờ tiền về ngân hàng — tự động nhả Key trong 3 giây!
+        </div>
+      </div>
+      <div id="modalKeyArea" style="display:none;">
+        <div id="modalKeyCode" class="key-box"></div>
+        <button class="btn btn-primary btn-block" onclick="copyText(activeKeyCode, 'Đã copy Key! Dán vào App để mở khóa.')">📋 Copy Key Bản Quyền</button>
       </div>
     </div>
   </div>
 
-  <script>
-    let currentKey = "";
-    let pollTimer = null;
+  <div id="toast" class="toast"></div>
 
-    const params = new URLSearchParams(location.search);
-    if (params.get("device")) {
-      document.getElementById("deviceId").value = params.get("device");
+  <script>
+    let userToken = localStorage.getItem("gm_user_token") || "";
+    let currentUser = null;
+    let pollTimer = null;
+    let activeKeyCode = "";
+    let activeOrderCode = "";
+    let activeOrderBankAcc = "";
+
+    const urlParams = new URLSearchParams(location.search);
+    if (urlParams.get("device")) {
+      document.getElementById("deviceId").value = urlParams.get("device");
+      document.getElementById("regDevice").value = urlParams.get("device");
     }
 
     function fmtVND(n) { return Number(n).toLocaleString("vi-VN") + " đ"; }
+    function fmtTime(s) { return s ? new Date(s).toLocaleString("vi-VN") : "—"; }
+
+    function showToast(msg, isErr = false) {
+      const t = document.getElementById("toast");
+      t.innerText = msg;
+      t.className = "toast" + (isErr ? " err" : "");
+      t.style.display = "block";
+      clearTimeout(t._tm);
+      t._tm = setTimeout(() => t.style.display = "none", 3200);
+    }
+
+    function copyText(text, msg) {
+      if (!text) return;
+      navigator.clipboard.writeText(text);
+      showToast(msg || "Đã copy!");
+    }
+
+    function goPage(page) {
+      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+      const target = document.getElementById("page-" + page);
+      if (target) target.classList.add("active");
+      document.querySelectorAll("[data-page]").forEach(b => {
+        b.classList.toggle("active", b.getAttribute("data-page") === page);
+      });
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      if (page === "account" && userToken) loadAccountData();
+    }
+
+    function switchAuthMode(mode) {
+      document.getElementById("formLogin").style.display = mode === "login" ? "block" : "none";
+      document.getElementById("formRegister").style.display = mode === "register" ? "block" : "none";
+      document.getElementById("tabLoginBtn").classList.toggle("active", mode === "login");
+      document.getElementById("tabRegBtn").classList.toggle("active", mode === "register");
+    }
+
+    function renderNavbarAuth() {
+      const el = document.getElementById("navAuthArea");
+      const hint = document.getElementById("pricingLoginHint");
+      if (currentUser) {
+        const ch = (currentUser.display_name || currentUser.username || "U")[0].toUpperCase();
+        el.innerHTML = `
+          <div class="user-pill" onclick="goPage('account')">
+            <div class="user-avatar">${ch}</div>
+            <span>${currentUser.display_name || currentUser.username}</span>
+          </div>
+          <button class="btn btn-danger btn-sm" onclick="doLogout()">Đăng xuất</button>
+        `;
+        hint.innerHTML = `Đã đăng nhập với <b>${currentUser.username}</b> — mọi đơn hàng &amp; Key sẽ tự động lưu vào mục <b>Tài khoản</b>.`;
+        if (!document.getElementById("custName").value) document.getElementById("custName").value = currentUser.display_name || currentUser.username;
+        if (!document.getElementById("custContact").value && currentUser.contact) document.getElementById("custContact").value = currentUser.contact;
+        if (!document.getElementById("deviceId").value && currentUser.default_device_id) document.getElementById("deviceId").value = currentUser.default_device_id;
+      } else {
+        el.innerHTML = `
+          <button class="btn btn-ghost btn-sm" onclick="goPage('account');switchAuthMode('login')">Đăng nhập</button>
+          <button class="btn btn-primary btn-sm" onclick="goPage('account');switchAuthMode('register')">Đăng ký</button>
+        `;
+        hint.innerHTML = `Mẹo: <a href="#" style="color:#34d399;text-decoration:underline;" onclick="goPage('account');return false;">Đăng nhập tài khoản</a> để tự động lưu lại lịch sử tất cả Key đã mua!`;
+      }
+    }
+
+    async function doLogin() {
+      const username = document.getElementById("loginUser").value.trim();
+      const password = document.getElementById("loginPass").value;
+      if (!username || !password) return showToast("Nhập đầy đủ tên đăng nhập và mật khẩu!", true);
+      const res = await fetch("/api/auth/login", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password })
+      });
+      const d = await res.json();
+      if (!res.ok) return showToast(d.detail || "Đăng nhập thất bại", true);
+      userToken = d.token;
+      currentUser = d.user;
+      localStorage.setItem("gm_user_token", userToken);
+      renderNavbarAuth();
+      loadAccountData();
+      showToast("Đăng nhập thành công!");
+    }
+
+    async function doRegister() {
+      const username = document.getElementById("regUser").value.trim();
+      const password = document.getElementById("regPass").value;
+      const display_name = document.getElementById("regName").value.trim();
+      const default_device_id = document.getElementById("regDevice").value.trim();
+      if (!username || !password) return showToast("Nhập tên đăng nhập và mật khẩu!", true);
+      const res = await fetch("/api/auth/register", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password, display_name, default_device_id })
+      });
+      const d = await res.json();
+      if (!res.ok) return showToast(d.detail || "Đăng ký thất bại", true);
+      userToken = d.token;
+      currentUser = d.user;
+      localStorage.setItem("gm_user_token", userToken);
+      renderNavbarAuth();
+      loadAccountData();
+      showToast("Tạo tài khoản thành công!");
+    }
+
+    async function doLogout() {
+      if (userToken) {
+        fetch("/api/auth/logout", { method: "POST", headers: { "Authorization": "Bearer " + userToken } }).catch(() => {});
+      }
+      userToken = "";
+      currentUser = null;
+      localStorage.removeItem("gm_user_token");
+      document.getElementById("authSection").style.display = "block";
+      document.getElementById("profileSection").style.display = "none";
+      renderNavbarAuth();
+      showToast("Đã đăng xuất!");
+    }
+
+    async function loadAccountData() {
+      if (!userToken) {
+        document.getElementById("authSection").style.display = "block";
+        document.getElementById("profileSection").style.display = "none";
+        return;
+      }
+      const res = await fetch("/api/auth/me", { headers: { "Authorization": "Bearer " + userToken } });
+      if (!res.ok) { doLogout(); return; }
+      const d = await res.json();
+      currentUser = d.user;
+      renderNavbarAuth();
+
+      document.getElementById("authSection").style.display = "none";
+      document.getElementById("profileSection").style.display = "block";
+      document.getElementById("profWelcome").innerText = "Xin chào, " + (d.user.display_name || d.user.username);
+      document.getElementById("profMeta").innerText = "Tài khoản: @" + d.user.username + " • Tham gia: " + fmtTime(d.user.created_at);
+      document.getElementById("profDisplay").value = d.user.display_name || "";
+      document.getElementById("profContact").value = d.user.contact || "";
+      document.getElementById("profDevice").value = d.user.default_device_id || "";
+
+      const tagCls = st => st === "active" || st === "approved" ? "pill-green" : st === "pending" ? "pill-amber" : st === "unused" ? "pill-blue" : "pill-red";
+
+      document.getElementById("myKeysBody").innerHTML = (d.keys || []).map(k => `
+        <tr>
+          <td class="mono" style="color:#34d399;font-weight:800;">${k.key_code}</td>
+          <td>${k.plan_name || k.plan_id}</td>
+          <td><span class="pill ${tagCls(k.status)}" style="margin:0;">${k.status}</span></td>
+          <td class="mono" style="font-size:12px;">${k.device_id || "—"}</td>
+          <td style="font-size:12px;">${fmtTime(k.expires_at)}</td>
+          <td><button class="btn btn-ghost btn-sm" onclick="copyText('${k.key_code}', 'Đã copy Key!')">Copy</button></td>
+        </tr>
+      `).join("") || '<tr><td colspan="6" style="text-align:center;color:var(--muted);">Bạn chưa có Key nào — hãy qua mục Gói &amp; Mua Key để nhận Miễn phí lần đầu!</td></tr>';
+
+      document.getElementById("myOrdersBody").innerHTML = (d.orders || []).map(o => `
+        <tr>
+          <td class="mono"><b>${o.order_code}</b></td>
+          <td>${o.plan_name || o.plan_id}</td>
+          <td>${fmtVND(o.amount_vnd)}</td>
+          <td><span class="pill ${tagCls(o.status)}" style="margin:0;">${o.status}</span></td>
+          <td class="mono" style="color:#34d399;">${o.key_code || "—"}</td>
+          <td style="font-size:12px;">${fmtTime(o.created_at)}</td>
+        </tr>
+      `).join("") || '<tr><td colspan="6" style="text-align:center;color:var(--muted);">Chưa có lịch sử đơn hàng</td></tr>';
+    }
+
+    async function saveProfile() {
+      const res = await fetch("/api/auth/profile", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + userToken },
+        body: JSON.stringify({
+          display_name: document.getElementById("profDisplay").value.trim(),
+          contact: document.getElementById("profContact").value.trim(),
+          default_device_id: document.getElementById("profDevice").value.trim()
+        })
+      });
+      if (!res.ok) return showToast("Lỗi lưu thông tin!", true);
+      const d = await res.json();
+      currentUser = d.user;
+      renderNavbarAuth();
+      loadAccountData();
+      showToast("Đã cập nhật thông tin tài khoản!");
+    }
 
     async function loadInit() {
       const [infoRes, plansRes] = await Promise.all([fetch("/api/public-info"), fetch("/api/plans")]);
@@ -132,108 +714,119 @@
       const plans = await plansRes.json();
 
       if (info.android_apk_ready) {
-        document.getElementById("btnDlAndroid").innerText = `⬇ Tải Game Mode Pro v${info.android_version} (${info.android_apk_size_kb} KB)`;
-      } else {
-        document.getElementById("btnDlAndroid").style.opacity = "0.5";
-        document.getElementById("btnDlAndroid").innerText = "Đang cập nhật file APK...";
+        document.getElementById("btnDlAndroid").innerText = `⬇ Tải GameMode-Pro v${info.android_version} (${info.android_apk_size_kb} KB)`;
       }
       if (!info.shizuku_apk_ready) {
         document.getElementById("btnDlShizuku").style.display = "none";
       }
 
-      const grid = document.getElementById("plansGrid");
-      grid.innerHTML = plans.map(p => `
-        <div class="card plan">
-          <div>
-            <div class="badge ${p.free_first_time ? "" : "no-free"}">
-              ${p.free_first_time ? "MIỄN PHÍ LẦN ĐẦU" : "GÓI TIẾT KIỆM"}
+      document.getElementById("plansGrid").innerHTML = plans.map(p => {
+        const isPop = p.id === "month";
+        return `
+          <div class="card plan-card ${isPop ? "popular" : ""}">
+            <div>
+              <span class="pill ${p.free_first_time ? "pill-green" : "pill-amber"}">
+                ${isPop ? "PHỔ BIẾN • MIỄN PHÍ LẦN ĐẦU" : (p.free_first_time ? "MIỄN PHÍ LẦN ĐẦU" : "TIẾT KIỆM NHẤT")}
+              </span>
+              <div style="font-size:19px;font-weight:800;">${p.name}</div>
+              <div class="plan-price">${fmtVND(p.price_vnd)}</div>
+              <div style="color:var(--muted);font-size:13px;line-height:1.5;">${p.description}</div>
+              <ul class="plan-list">
+                <li>Tối ưu sâu Shizuku + Khôi phục 1 chạm</li>
+                <li>Khóa cứng 1 Key = 1 Thiết bị</li>
+                <li>Cấp Key tự động 24/7 trong 3 giây</li>
+              </ul>
             </div>
-            <div style="font-size:18px;font-weight:800;">${p.name}</div>
-            <div class="price">${fmtVND(p.price_vnd)}</div>
-            <div class="desc">${p.description}</div>
+            <div style="display:flex;flex-direction:column;gap:8px;">
+              ${p.free_first_time ? `<button class="btn btn-primary btn-block" onclick="submitOrder('${p.id}', true)">Nhận Miễn Phí Lần Đầu (0đ)</button>` : ""}
+              <button class="btn ${p.free_first_time ? "btn-ghost" : "btn-amber"} btn-block" onclick="submitOrder('${p.id}', false)">Mua Tự Động 24/7 (VietQR)</button>
+            </div>
           </div>
-          <div>
-            ${p.free_first_time ? `<button class="btn-free" onclick="submitOrder('${p.id}', true)">Nhận Miễn Phí Lần Đầu (0đ)</button>` : ""}
-            <button class="btn-buy ${p.free_first_time ? "" : "primary"}" onclick="submitOrder('${p.id}', false)">Mua Tự Động 24/7 (VietQR)</button>
-          </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
+
+      if (userToken) {
+        await loadAccountData();
+      } else {
+        renderNavbarAuth();
+      }
+
+      if (urlParams.get("device")) {
+        goPage("pricing");
+      }
     }
 
-    function showResult(title, body, keyCode, qrData) {
-      const card = document.getElementById("resultCard");
-      card.style.display = "block";
-      document.getElementById("resultTitle").innerText = title;
-      document.getElementById("resultBody").innerHTML = body;
+    function openModal(title, bodyHtml, qrData, keyCode) {
+      document.getElementById("modalTitle").innerText = title;
+      document.getElementById("modalBody").innerHTML = bodyHtml;
+      const qrArea = document.getElementById("modalQrArea");
+      const keyArea = document.getElementById("modalKeyArea");
 
-      const qrSec = document.getElementById("qrSection");
       if (qrData && qrData.bank_account) {
-        const url = `https://img.vietqr.io/image/${encodeURIComponent(qrData.bank_id)}-${encodeURIComponent(qrData.bank_account)}-compact2.png?amount=${qrData.amount_vnd}&addInfo=${encodeURIComponent(qrData.order_code)}&accountName=${encodeURIComponent(qrData.bank_owner || "")}`;
-        document.getElementById("qrImg").src = url;
-        document.getElementById("qrDetails").innerHTML = `
+        activeOrderCode = qrData.order_code;
+        activeOrderBankAcc = qrData.bank_account;
+        const qrUrl = `https://img.vietqr.io/image/${encodeURIComponent(qrData.bank_id)}-${encodeURIComponent(qrData.bank_account)}-compact2.png?amount=${qrData.amount_vnd}&addInfo=${encodeURIComponent(qrData.order_code)}&accountName=${encodeURIComponent(qrData.bank_owner || "")}`;
+        document.getElementById("modalQrImg").src = qrUrl;
+        document.getElementById("modalQrInfo").innerHTML = `
           <div>Ngân hàng: <b>${qrData.bank_id}</b></div>
-          <div>Số tài khoản: <b>${qrData.bank_account}</b></div>
+          <div>Số tài khoản: <b class="mono">${qrData.bank_account}</b></div>
           <div>Chủ tài khoản: <b>${qrData.bank_owner || "—"}</b></div>
           <div>Số tiền: <b style="color:#34d399;">${fmtVND(qrData.amount_vnd)}</b></div>
-          <div>Nội dung CK (bắt buộc đúng): <b style="color:#fbbf24;font-size:16px;">${qrData.order_code}</b></div>
-          <div style="color:#9ca3af;font-size:12px;margin-top:6px;">Hệ thống tự động kiểm tra giao dịch mỗi 2 giây — Key sẽ hiện ngay trong 3 giây sau khi chuyển khoản!</div>
+          <div>Nội dung CK (bắt buộc đúng): <b class="mono" style="color:#fbbf24;font-size:15px;">${qrData.order_code}</b></div>
         `;
-        qrSec.style.display = "flex";
+        qrArea.style.display = "block";
       } else {
-        qrSec.style.display = "none";
+        qrArea.style.display = "none";
       }
 
-      const kd = document.getElementById("keyDisplay");
-      const cb = document.getElementById("copyKeyBtn");
       if (keyCode) {
-        currentKey = keyCode;
-        kd.innerText = keyCode;
-        kd.style.display = "block";
-        cb.style.display = "inline-block";
+        activeKeyCode = keyCode;
+        document.getElementById("modalKeyCode").innerText = keyCode;
+        keyArea.style.display = "block";
       } else {
-        kd.style.display = "none";
-        cb.style.display = "none";
+        keyArea.style.display = "none";
       }
-      card.scrollIntoView({ behavior: "smooth" });
+
+      document.getElementById("payModal").classList.add("open");
+    }
+
+    function closeModal() {
+      document.getElementById("payModal").classList.remove("open");
+      if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
     }
 
     async function submitOrder(planId, isFree) {
-      const errEl = document.getElementById("globalErr");
-      errEl.innerText = "";
       const device_id = document.getElementById("deviceId").value.trim();
       const customer_name = document.getElementById("custName").value.trim() || "Khách hàng";
       const customer_contact = document.getElementById("custContact").value.trim();
       if (!device_id || device_id.length < 6) {
-        errEl.innerText = "Vui lòng nhập Mã thiết bị (Device ID) copy từ app Game Mode trước!";
+        showToast("Vui lòng nhập Mã thiết bị (copy từ App Game Mode)!", true);
+        document.getElementById("deviceId").focus();
         return;
       }
 
+      const headers = { "Content-Type": "application/json" };
+      if (userToken) headers["Authorization"] = "Bearer " + userToken;
+
       const res = await fetch("/api/orders", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
+        method: "POST", headers,
         body: JSON.stringify({ plan_id: planId, device_id, customer_name, customer_contact, is_free_trial: isFree })
       });
       const data = await res.json();
-      if (!res.ok) {
-        errEl.innerText = data.detail || "Có lỗi xảy ra!";
-        return;
-      }
+      if (!res.ok) return showToast(data.detail || "Có lỗi xảy ra!", true);
 
       if (data.status === "approved" && data.key_code) {
-        showResult(
-          "NHẬN KEY MIỄN PHÍ THÀNH CÔNG!",
-          `Gói: <b>${data.plan_name}</b> • Mã đơn: <b>${data.order_code}</b><br/>Key đã được gắn riêng cho thiết bị <b>${device_id}</b>. Copy dán vào app để mở khóa ngay:`,
-          data.key_code, null
+        openModal(
+          "🎉 Nhận Key Miễn Phí Thành Công!",
+          `Gói: <b>${data.plan_name}</b> • Thiết bị: <b class="mono">${device_id}</b><br/>Copy Key bên dưới dán vào app Game Mode Pro để mở khóa ngay:`,
+          null, data.key_code
         );
       } else {
         document.getElementById("lookupCode").value = data.order_code;
-        const hasBank = data.bank_account && data.bank_account.length > 0;
-        showResult(
-          "QUÉT MÃ VIETQR ĐỂ NHẬN KEY TỰ ĐỘNG (3 GIÂY)",
-          hasBank
-            ? `Đơn <b>${data.order_code}</b> • Gói: <b>${data.plan_name}</b> • Số tiền: <b>${fmtVND(data.amount_vnd)}</b>`
-            : `Đơn <b>${data.order_code}</b> đã tạo! (Admin chưa nhập Số tài khoản trong tab <b>Thanh toán & Webhook</b> ở /admin — bạn có thể nhập STK hoặc bấm <b>Test Webhook tiền về</b> trong Admin để thử tự duyệt ngay!)`,
-          "", hasBank ? data : null
+        openModal(
+          "Quét Mã VietQR Để Nhận Key Tự Động",
+          `Đơn hàng <b class="mono">${data.order_code}</b> • Gói: <b>${data.plan_name}</b>`,
+          data, ""
         );
         startPolling(data.order_code);
       }
@@ -247,41 +840,33 @@
         const d = await res.json();
         if (d.status === "approved" && d.key_code) {
           clearInterval(pollTimer);
-          showResult(
-            "THANH TOÁN THÀNH CÔNG — ĐÃ CẤP KEY TỰ ĐỘNG!",
-            `Mã đơn: <b>${d.order_code}</b> • Gói: <b>${d.plan_name}</b><br/>Copy Key bên dưới dán vào app Game Mode Pro để mở khóa ngay:`,
-            d.key_code, null
+          openModal(
+            "🎉 Thanh Toán Thành Công — Đã Cấp Key!",
+            `Mã đơn: <b class="mono">${d.order_code}</b> • Gói: <b>${d.plan_name}</b><br/>Copy Key bên dưới dán vào app để mở khóa ngay:`,
+            null, d.key_code
           );
+          if (userToken) loadAccountData();
         } else if (d.status === "rejected") {
           clearInterval(pollTimer);
-          showResult("ĐƠN HÀNG BỊ TỪ CHỐI", `Mã đơn <b>${d.order_code}</b> đã bị hủy.`, "", null);
+          openModal("Đơn hàng đã bị hủy", `Mã đơn <b class="mono">${d.order_code}</b> đã bị từ chối.`, null, "");
         }
       }, 2000);
     }
 
     async function lookupOrder() {
       const code = document.getElementById("lookupCode").value.trim();
-      if (!code) return;
+      if (!code) return showToast("Vui lòng nhập mã đơn hàng!", true);
       const res = await fetch("/api/orders/" + encodeURIComponent(code));
       const d = await res.json();
-      if (!res.ok) {
-        document.getElementById("globalErr").innerText = d.detail || "Không tìm thấy đơn!";
-        return;
-      }
+      if (!res.ok) return showToast(d.detail || "Không tìm thấy đơn hàng!", true);
       if (d.status === "approved") {
-        showResult("ĐƠN HÀNG ĐÃ DUYỆT", `Gói: <b>${d.plan_name}</b> • Thiết bị: <b>${d.device_id}</b>`, d.key_code, null);
+        openModal("Đơn hàng đã duyệt", `Gói: <b>${d.plan_name}</b> • Thiết bị: <b class="mono">${d.device_id}</b>`, null, d.key_code);
       } else if (d.status === "pending") {
-        showResult("ĐANG CHỜ THANH TOÁN", `Mã đơn: <b>${d.order_code}</b> • Số tiền: <b>${fmtVND(d.amount_vnd)}</b>`, "", null);
+        openModal("Đang chờ thanh toán", `Mã đơn: <b class="mono">${d.order_code}</b> • Số tiền: <b>${fmtVND(d.amount_vnd)}</b>`, null, "");
         startPolling(d.order_code);
       } else {
-        showResult("ĐƠN HÀNG ĐÃ TỪ CHỐI", `Mã đơn: <b>${d.order_code}</b>`, "", null);
+        openModal("Đơn hàng đã hủy", `Mã đơn: <b class="mono">${d.order_code}</b>`, null, "");
       }
-    }
-
-    function copyKey() {
-      navigator.clipboard.writeText(currentKey);
-      document.getElementById("copyKeyBtn").innerText = "Đã Copy!";
-      setTimeout(() => document.getElementById("copyKeyBtn").innerText = "Copy Key", 1500);
     }
 
     loadInit();
