@@ -358,6 +358,18 @@ def get_optional_user(db: DBConn, authorization: Optional[str]) -> Optional[Dict
 ORDER_TIMEOUT_SECONDS = 600  # Tự động hủy đơn chưa thanh toán sau 10 phút
 
 
+AUTO_FALLBACK_WAIT_SECONDS = 45  # Chờ 45s cho SePay tự duyệt; quá 45s hoặc hết 50 lượt/tháng mới báo app điện thoại
+SEPAY_FREE_MONTHLY_LIMIT = 50
+
+
+def count_monthly_auto_approvals(db: DBConn) -> int:
+    month_prefix = now_utc().strftime("%Y-%m")
+    return db.fetchval(
+        "SELECT COUNT(*) FROM webhook_logs WHERE result LIKE 'APPROVED%' AND created_at LIKE ?",
+        (month_prefix + "%",),
+    ) or 0
+
+
 def expire_stale_pending_orders(db: DBConn) -> None:
     cutoff = (now_utc() - timedelta(seconds=ORDER_TIMEOUT_SECONDS)).isoformat()
     db.execute(
@@ -1063,6 +1075,7 @@ def admin_stats():
     total_keys = db.fetchval("SELECT COUNT(*) FROM license_keys")
     trials = db.fetchval("SELECT COUNT(*) FROM trial_claims")
     users = db.fetchval("SELECT COUNT(*) FROM users")
+    auto_used = count_monthly_auto_approvals(db)
     db.close()
     return {
         "revenue_vnd": rev,
@@ -1071,6 +1084,8 @@ def admin_stats():
         "total_keys": total_keys,
         "total_trials": trials,
         "total_users": users,
+        "sepay_auto_used": auto_used,
+        "sepay_auto_limit": SEPAY_FREE_MONTHLY_LIMIT,
         "db_engine": "postgresql" if USE_PG else "sqlite",
     }
 
@@ -1079,6 +1094,8 @@ def admin_stats():
 def admin_list_orders():
     db = get_db()
     expire_stale_pending_orders(db)
+    auto_used = count_monthly_auto_approvals(db)
+    quota_exhausted = auto_used >= SEPAY_FREE_MONTHLY_LIMIT
     rows = db.fetchall(
         """
         SELECT o.*, p.name AS plan_name
@@ -1087,6 +1104,20 @@ def admin_list_orders():
         ORDER BY o.id DESC LIMIT 200
         """
     )
+    now = now_utc()
+    for r in rows:
+        needs_manual = False
+        if r.get("status") == "pending":
+            if quota_exhausted:
+                needs_manual = True
+            elif r.get("created_at"):
+                try:
+                    age = (now - datetime.fromisoformat(r["created_at"])).total_seconds()
+                    if age >= AUTO_FALLBACK_WAIT_SECONDS:
+                        needs_manual = True
+                except Exception:
+                    needs_manual = True
+        r["needs_manual_notify"] = needs_manual
     db.close()
     return rows
 
