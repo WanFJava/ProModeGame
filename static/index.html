@@ -656,7 +656,7 @@
           <button class="btn btn-amber btn-sm btn-block" onclick="copyText(activeOrderCode, 'Đã copy Nội dung CK!')">Copy Nội dung CK</button>
         </div>
         <div style="text-align:center;font-size:12px;color:#fbbf24;margin-top:12px;">
-          <span class="pulse-dot"></span>Đang chờ tiền về ngân hàng — tự động nhả Key trong 3 giây!
+          <span class="pulse-dot"></span>Chuyển khoản xong giữ nguyên màn hình — Key sẽ tự động hiện ngay khi Admin xác nhận!
         </div>
       </div>
       <div id="modalKeyArea" style="display:none;">
@@ -718,7 +718,16 @@
       });
       window.scrollTo({ top: 0, behavior: "smooth" });
       if (page === "account" && userToken) loadAccountData();
-      if (page === "admin" && isAdmin()) loadAdminData();
+      if (page === "admin" && isAdmin()) {
+        loadAdminData();
+        if (!window._admTimer) {
+          window._admTimer = setInterval(() => {
+            if (isAdmin() && document.getElementById("page-admin").classList.contains("active")) {
+              loadAdminData();
+            }
+          }, 10000);
+        }
+      }
     }
 
     function switchAuthMode(mode) {
@@ -1072,7 +1081,7 @@
             </div>
             <div style="display:flex;flex-direction:column;gap:8px;">
               ${p.free_first_time ? `<button class="btn btn-primary btn-block" onclick="submitOrder('${p.id}', true)">Nhận Miễn Phí Lần Đầu (0đ)</button>` : ""}
-              <button class="btn ${p.free_first_time ? "btn-ghost" : "btn-amber"} btn-block" onclick="submitOrder('${p.id}', false)">Mua Tự Động 24/7 (VietQR)</button>
+              <button class="btn ${p.free_first_time ? "btn-ghost" : "btn-amber"} btn-block" onclick="submitOrder('${p.id}', false)">Mua Gói Qua VietQR</button>
             </div>
           </div>
         `;
@@ -1157,7 +1166,7 @@
       } else {
         document.getElementById("lookupCode").value = data.order_code;
         openModal(
-          "Quét Mã VietQR Để Nhận Key Tự Động",
+          "Quét Mã VietQR Để Thanh Toán",
           `Đơn hàng <b class="mono">${data.order_code}</b> • Gói: <b>${data.plan_name}</b>`,
           data, ""
         );
