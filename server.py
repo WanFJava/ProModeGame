@@ -268,9 +268,9 @@ def init_db() -> None:
         "bank_account": "",
         "bank_owner": "",
         "webhook_secret": "GM_WEBHOOK_SECRET_2026",
-        "android_version": "4.0 (All-in-One)",
-        "android_version_code": "6",
-        "android_changelog": "Hợp nhất Shizuku thành 1 app duy nhất! Nhập thẳng Cổng & Mã 6 số ngay trong app + giao diện Pro mới.",
+        "android_version": "4.1 (All-in-One)",
+        "android_version_code": "7",
+        "android_changelog": "Sửa lỗi tự kết nối ADB sau khi ghép đôi (hỗ trợ cả tự dò mDNS lẫn nhập cổng trực tiếp).",
         "android_force_update": "0",
     }
     for k, v in default_settings.items():
