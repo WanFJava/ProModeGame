@@ -279,13 +279,13 @@
     <!-- PAGE 1: HOME -->
     <section id="page-home" class="page active">
       <div class="hero">
-        <div class="hero-badge">⚡ Phiên bản thương mại v3.0 • Tự động cấp Key 24/7</div>
+        <div class="hero-badge">⚡ Phiên bản All-in-One v4.0 • Chỉ 1 App duy nhất — Không cần cài Shizuku</div>
         <h1>Tối Ưu Game Android Chuyên Sâu<br/>Mượt Hơn, Mát Hơn, Ổn Định Ping</h1>
         <p>
-          Ép dừng triệt để app chạy ngầm qua <b>Shizuku (không cần Root)</b>, tắt hoạt ảnh hệ thống, ưu tiên băng thông Wi-Fi &amp; 4G/5G và khôi phục bình thường chỉ với 1 chạm. Miễn phí trải nghiệm lần đầu cho Gói Ngày &amp; Gói Tháng.
+          Tích hợp sẵn động cơ <b>ADB Shell ngay bên trong app (không cần Root, không cần tải thêm Shizuku)</b>. Ép dừng triệt để app chạy ngầm, tắt hoạt ảnh hệ thống, ưu tiên mạng Wi-Fi &amp; 4G/5G và khôi phục bình thường chỉ với 1 chạm.
         </p>
         <div class="hero-cta">
-          <button class="btn btn-primary" onclick="goPage('download')">⬇ Tải App Android (.apk)</button>
+          <button class="btn btn-primary" onclick="goPage('download')">⬇ Tải App All-in-One (.apk)</button>
           <button class="btn btn-amber" onclick="goPage('pricing')">🔑 Nhận Miễn Phí / Mua Key</button>
         </div>
       </div>
@@ -325,54 +325,45 @@
 
     <!-- PAGE 2: DOWNLOAD -->
     <section id="page-download" class="page">
-      <div class="sec-title">Trung Tâm Tải Ứng Dụng</div>
-      <div class="sec-sub">Tải bản chính thức mới nhất trực tiếp từ máy chủ bảo mật HTTPS</div>
+      <div class="sec-title">Trung Tâm Tải Ứng Dụng (All-in-One)</div>
+      <div class="sec-sub">Đã hợp nhất Shizuku vào 1 file duy nhất — Chỉ cần tải &amp; cài 1 app là chạy ngay!</div>
 
-      <div class="grid-2" style="margin-bottom:20px;">
-        <div class="card" style="border-color:var(--border-strong);background:linear-gradient(160deg, rgba(16,185,129,0.1), var(--surface));">
-          <span class="pill pill-green">ANDROID 11+ • KHUYÊN DÙNG</span>
-          <h3 style="font-size:20px;margin-bottom:6px;">Game Mode Pro Android</h3>
-          <p id="dlAndroidMeta" style="color:var(--muted);font-size:13.5px;line-height:1.6;margin-bottom:16px;">
-            Bản thương mại v3.0 — Đã tích hợp khóa Key tự động, tối ưu Shizuku toàn diện và nút Khôi phục 1 chạm.
-          </p>
-          <a id="btnDlAndroid" class="btn btn-primary btn-block" href="/download/android">⬇ Tải GameMode-Pro-v3.0.apk</a>
-        </div>
-
-        <div class="card">
-          <span class="pill pill-blue">CÔNG CỤ HỖ TRỢ KHÔNG CẦN ROOT</span>
-          <h3 style="font-size:20px;margin-bottom:6px;">Shizuku v13.6.0</h3>
-          <p style="color:var(--muted);font-size:13.5px;line-height:1.6;margin-bottom:16px;">
-            Cấp quyền Shell (ADB) cho Game Mode Pro ngay trên điện thoại Android mà không cần máy tính hay Root máy.
-          </p>
-          <a id="btnDlShizuku" class="btn btn-ghost btn-block" href="/download/shizuku">⬇ Tải Shizuku-v13.6.0.apk</a>
-        </div>
+      <div class="card" style="margin-bottom:20px;border-color:var(--border-strong);background:linear-gradient(160deg, rgba(16,185,129,0.12), var(--surface));">
+        <span class="pill pill-green">ANDROID 11+ • TẤT CẢ TRONG 1 (KHÔNG CẦN SHIZUKU)</span>
+        <h3 style="font-size:22px;margin-bottom:8px;">Game Mode Pro v4.0 (All-in-One)</h3>
+        <p id="dlAndroidMeta" style="color:#cbd5e1;font-size:14px;line-height:1.65;margin-bottom:16px;">
+          • <b>Tích hợp sẵn bộ ghép đôi Gỡ lỗi không dây ngay trong app</b> — nhập thẳng Cổng &amp; Mã 6 số, bỏ hẳn lỗi thanh thông báo!<br/>
+          • Giao diện Pro mới có thanh đo RAM trực quan, tự động kiểm tra cập nhật OTA và nút Khôi phục bình thường 1 chạm.<br/>
+          • Khóa bản quyền thương mại HTTPS + chữ ký số HMAC-SHA256.
+        </p>
+        <a id="btnDlAndroid" class="btn btn-primary" style="min-width:280px;" href="/download/android">⬇ Tải GameMode-Pro v4.0 All-in-One (.apk)</a>
       </div>
 
       <div class="card" style="margin-bottom:18px;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
-          <h3 style="font-size:17px;">Hướng dẫn nhanh cài đặt &amp; bật Shizuku (3 bước)</h3>
-          <button class="btn btn-primary btn-sm" onclick="openGuideModal()">📖 Xem hướng dẫn chi tiết nhất (từng dòng máy)</button>
+          <h3 style="font-size:17px;">Hướng dẫn kích hoạt siêu dễ (chỉ 3 bước — không cần PC)</h3>
+          <button class="btn btn-primary btn-sm" onclick="openGuideModal()">📖 Xem hướng dẫn chi tiết từng hãng máy</button>
         </div>
         <div class="grid-3">
           <div style="background:var(--surface-2);padding:16px;border-radius:12px;">
-            <div style="font-weight:700;margin-bottom:8px;"><span class="step-num">1</span>Cài đặt &amp; Bật Gỡ lỗi Wi-Fi</div>
-            <div style="font-size:13px;color:var(--muted);line-height:1.55;">Cài cả 2 file <b>Game Mode Pro</b> và <b>Shizuku</b>. Vào <b>Cài đặt → Tùy chọn nhà phát triển → bật Gỡ lỗi không dây</b>.</div>
+            <div style="font-weight:700;margin-bottom:8px;"><span class="step-num">1</span>Cài 1 file duy nhất &amp; Mở khóa Key</div>
+            <div style="font-size:13px;color:var(--muted);line-height:1.55;">Cài <b>GameMode-Pro</b> → mở app bấm <b>Nhận Miễn Phí Lần Đầu</b> (gói Ngày/Tháng) hoặc nhập Key đã mua.</div>
           </div>
           <div style="background:var(--surface-2);padding:16px;border-radius:12px;">
-            <div style="font-weight:700;margin-bottom:8px;"><span class="step-num">2</span>Khởi động Shizuku</div>
-            <div style="font-size:13px;color:var(--muted);line-height:1.55;">Mở <b>Shizuku</b> → chọn <b>Ghép đôi (Pairing)</b> → nhập mã 6 số hiện trên thông báo → bấm <b>Khởi động (Start)</b>.</div>
+            <div style="font-weight:700;margin-bottom:8px;"><span class="step-num">2</span>Bật Gỡ lỗi không dây (Wi-Fi)</div>
+            <div style="font-size:13px;color:var(--muted);line-height:1.55;">Trong app bấm nút <b>⚙ Mở Gỡ lỗi</b> → bật <b>Gỡ lỗi không dây</b> → chọn <b>Ghép nối bằng mã</b> để lấy <b>Cổng (5 số)</b> và <b>Mã 6 số</b>.</div>
           </div>
           <div style="background:var(--surface-2);padding:16px;border-radius:12px;">
-            <div style="font-weight:700;margin-bottom:8px;"><span class="step-num">3</span>Kích hoạt Key &amp; Chiến Game</div>
-            <div style="font-size:13px;color:var(--muted);line-height:1.55;">Mở <b>Game Mode Pro</b> → Copy <b>Mã thiết bị (GMA-...)</b> → qua mục <b>Gói &amp; Mua Key</b> để nhận Miễn phí lần đầu hoặc Mua tự động!</div>
+            <div style="font-weight:700;margin-bottom:8px;"><span class="step-num">3</span>Nhập thẳng 2 số trong App</div>
+            <div style="font-size:13px;color:var(--muted);line-height:1.55;">Gõ <b>Cổng</b> &amp; <b>Mã 6 số</b> ngay vào 2 ô trong <b>Game Mode Pro</b> → bấm <b>⚡ Ghép đôi &amp; Bật</b> là xong! Bấm <b>Tối ưu &amp; Vào Game</b> chiến ngay.</div>
           </div>
         </div>
       </div>
 
       <div class="card" style="opacity:0.85;">
-        <span class="pill pill-amber">SẮP PHÁT HÀNH</span>
+        <span class="pill pill-amber">SẮP PHÁT HÀNH ĐẠI TRÀ</span>
         <h3 style="font-size:17px;margin-bottom:4px;">Game Mode Pro iOS (TrollStore / Jailbreak)</h3>
-        <p style="font-size:13px;color:var(--muted);">Phiên bản iOS Anti-Ban (Choicy) đang hoàn thiện bản phát hành đại trà.</p>
+        <p style="font-size:13px;color:var(--muted);">Phiên bản iOS Anti-Ban (Choicy) đang hoàn thiện gói cài đặt đại trà.</p>
       </div>
     </section>
 
@@ -603,55 +594,49 @@
     <button id="mobAdminBtn" data-page="admin" style="display:none;color:#c084fc;" onclick="goPage('admin')"><span>⚙</span><span>Quản trị</span></button>
   </div>
 
-  <!-- Detailed Shizuku Guide Modal -->
+  <!-- Detailed All-in-One Setup Guide Modal -->
   <div id="guideModal" class="modal-backdrop">
     <div class="modal" style="max-width:680px;">
       <button class="modal-close" onclick="closeGuideModal()">✕</button>
-      <div style="font-size:19px;font-weight:900;margin-bottom:6px;padding-right:36px;">📖 Hướng Dẫn Cài Đặt &amp; Bật Shizuku Chi Tiết Nhất</div>
-      <div style="font-size:13px;color:var(--muted);margin-bottom:16px;">Áp dụng cho mọi máy Android 11, 12, 13, 14, 15 — Không cần Root, không cần máy tính!</div>
+      <div style="font-size:19px;font-weight:900;margin-bottom:6px;padding-right:36px;">📖 Hướng Dẫn Cài Đặt Game Mode Pro v4.0 (Chi Tiết &amp; Dễ Hiểu)</div>
+      <div style="font-size:13px;color:var(--muted);margin-bottom:16px;">Chỉ cần cài DUY NHẤT 1 app • Không cần Root • Không cần tải Shizuku • Không cần vuốt thanh thông báo!</div>
 
       <div style="display:flex;flex-direction:column;gap:14px;font-size:13.5px;line-height:1.65;color:#e2e8f0;">
         <div style="background:var(--surface-2);padding:14px;border-radius:12px;border:1px solid var(--border);">
-          <div style="font-weight:800;color:#34d399;margin-bottom:6px;">BƯỚC 1: Tải và cài đặt 2 file APK</div>
-          <div>• Bấm tải <b>GameMode-Pro-v3.0.apk</b> và <b>Shizuku-v13.6.0.apk</b> ở trang Tải App.</div>
-          <div>• Mở file vừa tải → nếu máy hỏi <i>"Cho phép cài đặt ứng dụng không rõ nguồn gốc"</i> từ Chrome/Tệp → bấm <b>Cho phép</b> rồi bấm <b>Cài đặt</b>.</div>
+          <div style="font-weight:800;color:#34d399;margin-bottom:6px;">BƯỚC 1: Tải &amp; Cài Game Mode Pro v4.0</div>
+          <div>• Bấm tải file <b>GameMode-Pro-latest.apk</b> → mở file vừa tải.</div>
+          <div>• Nếu điện thoại hỏi quyền cài đặt từ Chrome/Trình duyệt → bật <b>Cho phép từ nguồn này</b> rồi bấm <b>Cài đặt</b>.</div>
+          <div>• Mở app → bấm <b>Nhận Miễn Phí Lần Đầu</b> (gói Ngày/Tháng) hoặc dán Key đã mua để mở khóa.</div>
         </div>
 
         <div style="background:var(--surface-2);padding:14px;border-radius:12px;border:1px solid var(--border);">
-          <div style="font-weight:800;color:#34d399;margin-bottom:6px;">BƯỚC 2: Bật "Tùy chọn nhà phát triển" (theo từng hãng máy)</div>
-          <div>• <b>Samsung:</b> Cài đặt → Thông tin điện thoại → Thông tin phần mềm → chạm liên tục <b>7 lần</b> vào <b>Số hiệu bản tạo (Build number)</b>.</div>
-          <div>• <b>Xiaomi / Redmi / Poco (MIUI / HyperOS):</b> Cài đặt → Giới thiệu điện thoại → chạm <b>7 lần</b> vào <b>Phiên bản MIUI / HyperOS</b>.</div>
-          <div>• <b>Oppo / Realme / OnePlus:</b> Cài đặt → Giới thiệu về thiết bị → Phiên bản → chạm <b>7 lần</b> vào <b>Số bản dựng</b>.</div>
-          <div>• <b>Vivo / iQOO / Pixel:</b> Cài đặt → Giới thiệu về điện thoại → Thông tin phần mềm → chạm <b>7 lần</b> vào <b>Số bản dựng</b>.</div>
+          <div style="font-weight:800;color:#34d399;margin-bottom:6px;">BƯỚC 2: Mở "Tùy chọn nhà phát triển" (chỉ làm 1 lần duy nhất)</div>
+          <div>• <b>Samsung:</b> Cài đặt → Thông tin điện thoại → Thông tin phần mềm → chạm <b>7 lần</b> vào <b>Số hiệu bản tạo</b>.</div>
+          <div>• <b>Xiaomi / Redmi / Poco:</b> Cài đặt → Giới thiệu điện thoại → chạm <b>7 lần</b> vào <b>Phiên bản MIUI / HyperOS</b>.</div>
+          <div>• <b>Oppo / Realme / OnePlus:</b> Cài đặt → Giới thiệu thiết bị → Phiên bản → chạm <b>7 lần</b> vào <b>Số bản dựng</b>.</div>
+          <div>• <b>Vivo / iQOO / Pixel:</b> Cài đặt → Giới thiệu điện thoại → Thông tin phần mềm → chạm <b>7 lần</b> vào <b>Số bản dựng</b>.</div>
         </div>
 
         <div style="background:var(--surface-2);padding:14px;border-radius:12px;border:1px solid var(--border);">
-          <div style="font-weight:800;color:#34d399;margin-bottom:6px;">BƯỚC 3: Bật "Gỡ lỗi không dây" (Bắt buộc kết nối Wi-Fi)</div>
-          <div>• Mở <b>Cài đặt → Tùy chọn nhà phát triển</b> (trên Xiaomi/Oppo nằm trong <i>Cài đặt bổ sung</i>).</div>
-          <div>• Tìm mục <b>Gỡ lỗi không dây (Wireless Debugging)</b> → gạt <b>BẬT</b> → chọn <b>Cho phép</b>.</div>
-          <div>• <b style="color:#fbbf24;">Lưu ý riêng cho Xiaomi / Redmi / Poco:</b> Hãy bật thêm <b>Gỡ lỗi USB</b> và <b>Gỡ lỗi USB (Cài đặt bảo mật)</b> ngay phía trên; đồng thời bật thông báo của app Shizuku để thấy ô nhập mã 6 số!</div>
+          <div style="font-weight:800;color:#34d399;margin-bottom:6px;">BƯỚC 3: Lấy Cổng (5 số) &amp; Mã ghép nối (6 số)</div>
+          <div>• Kết nối <b>Wi-Fi</b> → mở <b>Game Mode Pro</b> → bấm nút <b>⚙ Mở Gỡ lỗi</b> (mở thẳng tới Tùy chọn nhà phát triển).</div>
+          <div>• Tìm dòng <b>Gỡ lỗi không dây (Wireless Debugging)</b> → gạt <b>BẬT</b> → bấm <b>Cho phép</b>.</div>
+          <div>• Bấm vào dòng chữ <b>Gỡ lỗi không dây</b> → chọn <b>Ghép nối thiết bị bằng mã ghép nối</b>.</div>
+          <div>• Màn hình hiện 2 thông tin: <b>Mã ghép nối (6 số)</b> và <b>IP &amp; Cổng</b> (VD: <code class="mono">192.168.1.5:37123</code> → lấy 5 số sau dấu hai chấm là <b>37123</b>).</div>
         </div>
 
         <div style="background:var(--surface-2);padding:14px;border-radius:12px;border:1px solid var(--border);">
-          <div style="font-weight:800;color:#34d399;margin-bottom:6px;">BƯỚC 4: Ghép đôi (Pairing) Shizuku bằng mẹo Chia đôi màn hình</div>
-          <div>1. Mở app <b>Shizuku</b> → ở mục <i>Khởi động qua Gỡ lỗi không dây</i> bấm <b>Ghép đôi (Pairing)</b> → bấm <b>Tùy chọn thông báo</b> nếu app hỏi quyền thông báo (phải cho phép!).</div>
-          <div>2. Bấm <b>Tùy chọn nhà phát triển</b> → vào <b>Gỡ lỗi không dây</b> → bấm <b>Ghép nối thiết bị bằng mã ghép nối</b> (sẽ hiện <b>mã 6 số</b>).</div>
-          <div>3. <b>Vuốt thanh thông báo xuống</b> → thấy thông báo <i>"Đã tìm thấy dịch vụ ghép đôi"</i> của Shizuku → bấm <b>Nhập mã ghép nối</b> → gõ đúng 6 số vừa hiện → bấm gửi!</div>
-          <div>4. Quay lại app <b>Shizuku</b> → bấm nút <b>Khởi động (Start)</b> → đợi 3 giây thấy dòng xanh <b>"Shizuku đang chạy"</b> là thành công!</div>
-        </div>
-
-        <div style="background:var(--surface-2);padding:14px;border-radius:12px;border:1px solid var(--border);">
-          <div style="font-weight:800;color:#34d399;margin-bottom:6px;">BƯỚC 5: Cấp quyền &amp; Kích hoạt Key trong Game Mode Pro</div>
-          <div>1. Mở <b>Game Mode Pro</b> → bấm <b>Copy Mã thiết bị (GMA-...)</b>.</div>
-          <div>2. Bấm <b>Nhận Miễn Phí Lần Đầu (Gói Ngày / Tháng)</b> ngay trong app hoặc mua gói trên web → dán Key vào bấm <b>Kích hoạt</b>.</div>
-          <div>3. Khi vào màn hình chính: bấm <b>Cấp quyền Shizuku (Cho phép mọi lúc)</b> và <b>Cấp quyền Không làm phiền</b> → chọn Liên Quân / Roblox → bấm <b>TỐI ƯU &amp; VÀO GAME</b>!</div>
+          <div style="font-weight:800;color:#34d399;margin-bottom:6px;">BƯỚC 4: Nhập thẳng vào App (Mẹo Chia Đôi Màn Hình cực dễ!)</div>
+          <div>1. Mở chế độ <b>Chia đôi màn hình</b> (hoặc Cửa sổ nổi): nửa trên để màn hình <b>Cài đặt (đang hiện mã 6 số)</b>, nửa dưới mở <b>Game Mode Pro</b>.</div>
+          <div>2. Nhập đúng <b>Cổng (5 số)</b> và <b>Mã 6 số</b> vào 2 ô trong Game Mode Pro → bấm <b>⚡ Ghép đôi &amp; Bật</b>.</div>
+          <div>3. Thấy dòng xanh <b>"● Tối ưu sâu: Sẵn sàng (ADB Tích hợp)"</b> là xong! Chọn Liên Quân / Roblox → bấm <b>⚡ TỐI ƯU SÂU &amp; VÀO GAME</b>!</div>
         </div>
 
         <div style="background:rgba(245,158,11,0.1);padding:12px;border-radius:12px;border:1px solid rgba(245,158,11,0.3);font-size:12.5px;">
-          <b>⚠️ Lỗi hay gặp &amp; cách xử lý nhanh:</b><br/>
-          • <i>Không thấy ô nhập mã 6 số trên thanh thông báo?</i> → Trên Xiaomi vào Cài đặt → Thông báo &amp; Trung tâm điều khiển → Kiểu thông báo → đổi từ <b>MIUI</b> sang <b>Android</b>.<br/>
-          • <i>Khởi động lại điện thoại bị mất Shizuku?</i> → Chỉ cần mở Shizuku bấm <b>Khởi động (Start)</b> lại (không cần ghép đôi lại từ đầu).<br/>
-          • <i>Máy đã Root (Magisk/KernelSU)?</i> → Mở Shizuku chọn mục <b>Khởi động (Root)</b> là xong trong 1 giây!
+          <b>💡 Mẹo dùng hàng ngày:</b><br/>
+          • Bạn <b>chỉ cần nhập mã 6 số 1 LẦN DUY NHẤT</b>!<br/>
+          • Sau này nếu khởi động lại điện thoại, chỉ cần bật Wi-Fi + bật <b>Gỡ lỗi không dây</b> rồi vào app bấm nút <b>↻ Kết nối lại</b> là tự nhận ngay trong 2 giây.<br/>
+          • Chơi game xong nhớ bấm nút cam <b>🔄 KHÔI PHỤC BÌNH THƯỜNG</b> để bật lại hiệu ứng &amp; thông báo như cũ.
         </div>
       </div>
 
@@ -1091,10 +1076,8 @@
       const plans = await plansRes.json();
 
       if (info.android_apk_ready) {
-        document.getElementById("btnDlAndroid").innerText = `⬇ Tải GameMode-Pro v${info.android_version} (${info.android_apk_size_kb} KB)`;
-      }
-      if (!info.shizuku_apk_ready) {
-        document.getElementById("btnDlShizuku").style.display = "none";
+        const mb = (info.android_apk_size_kb / 1024).toFixed(2);
+        document.getElementById("btnDlAndroid").innerText = `⬇ Tải GameMode-Pro v${info.android_version} (${mb} MB)`;
       }
 
       document.getElementById("plansGrid").innerHTML = plans.map(p => {
