@@ -4,11 +4,10 @@ import os
 import re
 import secrets
 import sqlite3
-import string
 import time
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from typing import Any, Dict, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -16,17 +15,28 @@ from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
+try:
+    import psycopg2
+    import psycopg2.extras
+except ImportError:
+    psycopg2 = None
+
 BASE_DIR = Path(__file__).resolve().parent
 DB_PATH = BASE_DIR / "gamemode.db"
 STATIC_DIR = BASE_DIR / "static"
 DOWNLOADS_DIR = BASE_DIR / "downloads"
 DOWNLOADS_DIR.mkdir(exist_ok=True)
 
+DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
+USE_PG = DATABASE_URL.startswith("postgres://") or DATABASE_URL.startswith("postgresql://")
+if USE_PG and DATABASE_URL.startswith("postgres://"):
+    DATABASE_URL = "postgresql://" + DATABASE_URL[len("postgres://"):]
+
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "admin123")
 LICENSE_HMAC_SECRET = os.environ.get("LICENSE_HMAC_SECRET", "GM_COMMERCIAL_HMAC_SECRET_2026_V3_LOCKED")
 ADMIN_TOKENS = set()
 
-app = FastAPI(title="Game Mode License & Auto-Payment Server", version="2.0")
+app = FastAPI(title="Game Mode License & Auto-Payment Server", version="2.1")
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["*"],
@@ -43,16 +53,62 @@ def iso_now() -> str:
     return now_utc().isoformat()
 
 
-def get_db() -> sqlite3.Connection:
-    conn = sqlite3.connect(DB_PATH)
-    conn.row_factory = sqlite3.Row
-    return conn
+class DBConn:
+    """Unified thin wrapper supporting both PostgreSQL (Neon/Supabase) and SQLite."""
+
+    def __init__(self):
+        self.is_pg = USE_PG
+        if self.is_pg:
+            if psycopg2 is None:
+                raise RuntimeError("psycopg2-binary chưa được cài đặt")
+            self.conn = psycopg2.connect(DATABASE_URL)
+        else:
+            self.conn = sqlite3.connect(DB_PATH)
+            self.conn.row_factory = sqlite3.Row
+
+    def _sql(self, sql: str) -> str:
+        return sql.replace("?", "%s") if self.is_pg else sql
+
+    def execute(self, sql: str, params: Tuple = ()):
+        if self.is_pg:
+            cur = self.conn.cursor(cursor_factory=psycopg2.extras.RealDictCursor)
+            cur.execute(self._sql(sql), params)
+            return cur
+        return self.conn.execute(sql, params)
+
+    def fetchone(self, sql: str, params: Tuple = ()) -> Optional[Dict[str, Any]]:
+        cur = self.execute(sql, params)
+        row = cur.fetchone()
+        return dict(row) if row is not None else None
+
+    def fetchall(self, sql: str, params: Tuple = ()) -> List[Dict[str, Any]]:
+        cur = self.execute(sql, params)
+        return [dict(r) for r in cur.fetchall()]
+
+    def fetchval(self, sql: str, params: Tuple = ()) -> Any:
+        if self.is_pg:
+            cur = self.conn.cursor()
+            cur.execute(self._sql(sql), params)
+            row = cur.fetchone()
+            return row[0] if row else None
+        row = self.conn.execute(sql, params).fetchone()
+        return row[0] if row else None
+
+    def commit(self) -> None:
+        self.conn.commit()
+
+    def close(self) -> None:
+        self.conn.close()
+
+
+def get_db() -> DBConn:
+    return DBConn()
 
 
 def init_db() -> None:
-    conn = get_db()
-    cur = conn.cursor()
-    cur.executescript(
+    db = get_db()
+    pk = "SERIAL PRIMARY KEY" if db.is_pg else "INTEGER PRIMARY KEY AUTOINCREMENT"
+    statements = [
         """
         CREATE TABLE IF NOT EXISTS plans (
             id TEXT PRIMARY KEY,
@@ -61,10 +117,11 @@ def init_db() -> None:
             duration_hours INTEGER NOT NULL,
             price_vnd INTEGER NOT NULL,
             free_first_time INTEGER NOT NULL DEFAULT 0
-        );
-
+        )
+        """,
+        f"""
         CREATE TABLE IF NOT EXISTS license_keys (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            id {pk},
             key_code TEXT UNIQUE NOT NULL,
             plan_id TEXT NOT NULL,
             duration_hours INTEGER NOT NULL,
@@ -75,19 +132,21 @@ def init_db() -> None:
             activated_at TEXT,
             expires_at TEXT,
             note TEXT DEFAULT ''
-        );
-
+        )
+        """,
+        f"""
         CREATE TABLE IF NOT EXISTS trial_claims (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            id {pk},
             device_id TEXT NOT NULL,
             plan_id TEXT NOT NULL,
             key_code TEXT NOT NULL,
             claimed_at TEXT NOT NULL,
             UNIQUE(device_id, plan_id)
-        );
-
+        )
+        """,
+        f"""
         CREATE TABLE IF NOT EXISTS orders (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            id {pk},
             order_code TEXT UNIQUE NOT NULL,
             plan_id TEXT NOT NULL,
             device_id TEXT DEFAULT '',
@@ -99,24 +158,28 @@ def init_db() -> None:
             key_code TEXT DEFAULT '',
             created_at TEXT NOT NULL,
             updated_at TEXT NOT NULL
-        );
-
+        )
+        """,
+        """
         CREATE TABLE IF NOT EXISTS settings (
             k TEXT PRIMARY KEY,
             v TEXT NOT NULL
-        );
-
+        )
+        """,
+        f"""
         CREATE TABLE IF NOT EXISTS webhook_logs (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            id {pk},
             provider TEXT NOT NULL,
             order_code TEXT DEFAULT '',
             amount_vnd INTEGER DEFAULT 0,
             content TEXT DEFAULT '',
             result TEXT NOT NULL,
             created_at TEXT NOT NULL
-        );
-        """
-    )
+        )
+        """,
+    ]
+    for st in statements:
+        db.execute(st)
 
     default_plans = [
         ("day", "Gói Ngày (24 giờ)", "Trải nghiệm tối ưu sâu Shizuku & Anti-Ban trong 24 giờ", 24, 15000, 1),
@@ -124,10 +187,16 @@ def init_db() -> None:
         ("year", "Gói Năm (365 ngày)", "Tiết kiệm tối đa • Toàn quyền sử dụng & cập nhật 1 năm", 8760, 599000, 0),
     ]
     for p in default_plans:
-        cur.execute(
-            "INSERT OR IGNORE INTO plans (id, name, description, duration_hours, price_vnd, free_first_time) VALUES (?, ?, ?, ?, ?, ?)",
-            p,
-        )
+        if db.is_pg:
+            db.execute(
+                "INSERT INTO plans (id, name, description, duration_hours, price_vnd, free_first_time) VALUES (?, ?, ?, ?, ?, ?) ON CONFLICT (id) DO NOTHING",
+                p,
+            )
+        else:
+            db.execute(
+                "INSERT OR IGNORE INTO plans (id, name, description, duration_hours, price_vnd, free_first_time) VALUES (?, ?, ?, ?, ?, ?)",
+                p,
+            )
 
     default_settings = {
         "bank_id": "MB",
@@ -137,18 +206,28 @@ def init_db() -> None:
         "android_version": "3.0 (Commercial)",
     }
     for k, v in default_settings.items():
-        cur.execute("INSERT OR IGNORE INTO settings (k, v) VALUES (?, ?)", (k, v))
+        if db.is_pg:
+            db.execute("INSERT INTO settings (k, v) VALUES (?, ?) ON CONFLICT (k) DO NOTHING", (k, v))
+        else:
+            db.execute("INSERT OR IGNORE INTO settings (k, v) VALUES (?, ?)", (k, v))
 
-    conn.commit()
-    conn.close()
+    db.commit()
+    db.close()
 
 
 init_db()
 
 
-def get_settings(conn: sqlite3.Connection) -> Dict[str, str]:
-    rows = conn.execute("SELECT k, v FROM settings").fetchall()
+def get_settings(db: DBConn) -> Dict[str, str]:
+    rows = db.fetchall("SELECT k, v FROM settings")
     return {r["k"]: r["v"] for r in rows}
+
+
+def upsert_setting(db: DBConn, k: str, v: str) -> None:
+    if db.is_pg:
+        db.execute("INSERT INTO settings (k, v) VALUES (?, ?) ON CONFLICT (k) DO UPDATE SET v = EXCLUDED.v", (k, v))
+    else:
+        db.execute("INSERT OR REPLACE INTO settings (k, v) VALUES (?, ?)", (k, v))
 
 
 def sign_license_response(key_code: str, device_id: str, expires_at: str, ts: int) -> str:
@@ -171,10 +250,7 @@ def extract_order_code(text: str) -> Optional[str]:
     if not text:
         return None
     m = re.search(r"ORD[-_ ]?([A-Z0-9]{6})", text.upper())
-    if not m:
-        return None
-    raw = m.group(1)
-    return raw
+    return m.group(1) if m else None
 
 
 def require_admin(x_admin_token: Optional[str] = Header(default=None)):
@@ -182,24 +258,24 @@ def require_admin(x_admin_token: Optional[str] = Header(default=None)):
         raise HTTPException(status_code=401, detail="Chưa đăng nhập Admin hoặc phiên đã hết hạn")
 
 
-def approve_order_internal(conn: sqlite3.Connection, order: sqlite3.Row, source_note: str) -> str:
+def approve_order_internal(db: DBConn, order: Dict[str, Any], source_note: str) -> str:
     if order["status"] == "approved" and order["key_code"]:
         return order["key_code"]
-    plan = conn.execute("SELECT * FROM plans WHERE id=?", (order["plan_id"],)).fetchone()
+    plan = db.fetchone("SELECT * FROM plans WHERE id=?", (order["plan_id"],))
     key_code = gen_key_code()
     now = iso_now()
-    conn.execute(
+    db.execute(
         """
         INSERT INTO license_keys (key_code, plan_id, duration_hours, status, device_id, is_free_trial, created_at, note)
         VALUES (?, ?, ?, 'unused', ?, 0, ?, ?)
         """,
         (key_code, plan["id"], plan["duration_hours"], order["device_id"] or None, now, f"{source_note} | {order['order_code']} - {order['customer_name']}"),
     )
-    conn.execute(
+    db.execute(
         "UPDATE orders SET status='approved', key_code=?, updated_at=? WHERE id=?",
         (key_code, now, order["id"]),
     )
-    conn.commit()
+    db.commit()
     return key_code
 
 
@@ -250,14 +326,14 @@ class UpdateSettingsReq(BaseModel):
 
 @app.get("/api/health")
 def health():
-    return {"ok": True, "time": iso_now()}
+    return {"ok": True, "db": "postgresql" if USE_PG else "sqlite", "time": iso_now()}
 
 
 @app.get("/api/public-info")
 def public_info():
-    conn = get_db()
-    st = get_settings(conn)
-    conn.close()
+    db = get_db()
+    st = get_settings(db)
+    db.close()
     apk_path = DOWNLOADS_DIR / "GameMode-Android.apk"
     shizuku_path = DOWNLOADS_DIR / "Shizuku.apk"
     return {
@@ -268,6 +344,7 @@ def public_info():
         "android_apk_ready": apk_path.exists(),
         "android_apk_size_kb": round(apk_path.stat().st_size / 1024, 1) if apk_path.exists() else 0,
         "shizuku_apk_ready": shizuku_path.exists(),
+        "db_engine": "postgresql" if USE_PG else "sqlite",
     }
 
 
@@ -289,10 +366,10 @@ def download_shizuku_apk():
 
 @app.get("/api/plans")
 def list_plans():
-    conn = get_db()
-    rows = conn.execute("SELECT * FROM plans ORDER BY duration_hours ASC").fetchall()
-    conn.close()
-    return [dict(r) for r in rows]
+    db = get_db()
+    rows = db.fetchall("SELECT * FROM plans ORDER BY duration_hours ASC")
+    db.close()
+    return rows
 
 
 @app.post("/api/verify")
@@ -302,39 +379,57 @@ def verify_key(req: VerifyReq):
     if not key_code or not device_id:
         raise HTTPException(status_code=400, detail="Thiếu Key hoặc Mã thiết bị (Device ID)")
 
-    conn = get_db()
-    row = conn.execute(
-        """
-        SELECT k.*, p.name AS plan_name
-        FROM license_keys k
-        LEFT JOIN plans p ON p.id = k.plan_id
-        WHERE k.key_code = ?
-        """,
-        (key_code,),
-    ).fetchone()
-
-    if not row:
-        conn.close()
-        raise HTTPException(status_code=404, detail="Key không tồn tại!")
-
-    if row["status"] == "revoked":
-        conn.close()
-        raise HTTPException(status_code=403, detail="Key này đã bị Admin thu hồi / khóa!")
-
-    now = now_utc()
-
-    if row["status"] == "unused":
-        if row["device_id"] and row["device_id"] != device_id:
-            conn.close()
-            raise HTTPException(status_code=403, detail="Key này được cấp riêng cho thiết bị khác!")
-        expires = now + timedelta(hours=row["duration_hours"])
-        exp_iso = expires.isoformat()
-        conn.execute(
-            "UPDATE license_keys SET status='active', device_id=?, activated_at=?, expires_at=? WHERE id=?",
-            (device_id, now.isoformat(), exp_iso, row["id"]),
+    db = get_db()
+    try:
+        row = db.fetchone(
+            """
+            SELECT k.*, p.name AS plan_name
+            FROM license_keys k
+            LEFT JOIN plans p ON p.id = k.plan_id
+            WHERE k.key_code = ?
+            """,
+            (key_code,),
         )
-        conn.commit()
-        conn.close()
+        if not row:
+            raise HTTPException(status_code=404, detail="Key không tồn tại!")
+        if row["status"] == "revoked":
+            raise HTTPException(status_code=403, detail="Key này đã bị Admin thu hồi / khóa!")
+
+        now = now_utc()
+
+        if row["status"] == "unused":
+            if row["device_id"] and row["device_id"] != device_id:
+                raise HTTPException(status_code=403, detail="Key này được cấp riêng cho thiết bị khác!")
+            expires = now + timedelta(hours=row["duration_hours"])
+            exp_iso = expires.isoformat()
+            db.execute(
+                "UPDATE license_keys SET status='active', device_id=?, activated_at=?, expires_at=? WHERE id=?",
+                (device_id, now.isoformat(), exp_iso, row["id"]),
+            )
+            db.commit()
+            ts = int(time.time())
+            return {
+                "valid": True,
+                "key_code": key_code,
+                "plan_id": row["plan_id"],
+                "plan_name": row["plan_name"] or row["plan_id"],
+                "is_free_trial": bool(row["is_free_trial"]),
+                "expires_at": exp_iso,
+                "remaining_seconds": int((expires - now).total_seconds()),
+                "timestamp": ts,
+                "sig": sign_license_response(key_code, device_id, exp_iso, ts),
+            }
+
+        if row["device_id"] and row["device_id"] != device_id:
+            raise HTTPException(status_code=403, detail="Key đã được kích hoạt trên thiết bị khác! (1 Key = 1 Máy)")
+
+        exp_iso = row["expires_at"] or now.isoformat()
+        expires = datetime.fromisoformat(exp_iso)
+        if expires <= now or row["status"] == "expired":
+            db.execute("UPDATE license_keys SET status='expired' WHERE id=?", (row["id"],))
+            db.commit()
+            raise HTTPException(status_code=403, detail="Key đã hết hạn! Vui lòng mua gói mới trên web.")
+
         ts = int(time.time())
         return {
             "valid": True,
@@ -347,42 +442,18 @@ def verify_key(req: VerifyReq):
             "timestamp": ts,
             "sig": sign_license_response(key_code, device_id, exp_iso, ts),
         }
-
-    if row["device_id"] and row["device_id"] != device_id:
-        conn.close()
-        raise HTTPException(status_code=403, detail="Key đã được kích hoạt trên thiết bị khác! (1 Key = 1 Máy)")
-
-    exp_iso = row["expires_at"] or now.isoformat()
-    expires = datetime.fromisoformat(exp_iso)
-    if expires <= now or row["status"] == "expired":
-        conn.execute("UPDATE license_keys SET status='expired' WHERE id=?", (row["id"],))
-        conn.commit()
-        conn.close()
-        raise HTTPException(status_code=403, detail="Key đã hết hạn! Vui lòng mua gói mới trên web.")
-
-    conn.close()
-    ts = int(time.time())
-    return {
-        "valid": True,
-        "key_code": key_code,
-        "plan_id": row["plan_id"],
-        "plan_name": row["plan_name"] or row["plan_id"],
-        "is_free_trial": bool(row["is_free_trial"]),
-        "expires_at": exp_iso,
-        "remaining_seconds": int((expires - now).total_seconds()),
-        "timestamp": ts,
-        "sig": sign_license_response(key_code, device_id, exp_iso, ts),
-    }
+    finally:
+        db.close()
 
 
-def _issue_free_trial(conn: sqlite3.Connection, device_id: str, plan: sqlite3.Row, customer_name: str, contact: str = ""):
+def _issue_free_trial(db: DBConn, device_id: str, plan: Dict[str, Any], customer_name: str, contact: str = ""):
     if not plan["free_first_time"]:
         raise HTTPException(status_code=400, detail=f"{plan['name']} không hỗ trợ miễn phí lần đầu!")
 
-    existing = conn.execute(
+    existing = db.fetchone(
         "SELECT key_code FROM trial_claims WHERE device_id=? AND plan_id=?",
         (device_id, plan["id"]),
-    ).fetchone()
+    )
     if existing:
         raise HTTPException(
             status_code=409,
@@ -395,25 +466,25 @@ def _issue_free_trial(conn: sqlite3.Connection, device_id: str, plan: sqlite3.Ro
     key_code = gen_key_code()
     order_code = gen_order_code()
 
-    conn.execute(
+    db.execute(
         """
         INSERT INTO license_keys (key_code, plan_id, duration_hours, status, device_id, is_free_trial, created_at, activated_at, expires_at, note)
         VALUES (?, ?, ?, 'active', ?, 1, ?, ?, ?, ?)
         """,
         (key_code, plan["id"], plan["duration_hours"], device_id, now.isoformat(), now.isoformat(), exp_iso, "Miễn phí lần đầu"),
     )
-    conn.execute(
+    db.execute(
         "INSERT INTO trial_claims (device_id, plan_id, key_code, claimed_at) VALUES (?, ?, ?, ?)",
         (device_id, plan["id"], key_code, now.isoformat()),
     )
-    conn.execute(
+    db.execute(
         """
         INSERT INTO orders (order_code, plan_id, device_id, customer_name, customer_contact, amount_vnd, is_free_trial, status, key_code, created_at, updated_at)
         VALUES (?, ?, ?, ?, ?, 0, 1, 'approved', ?, ?, ?)
         """,
         (order_code, plan["id"], device_id, customer_name, contact, key_code, now.isoformat(), now.isoformat()),
     )
-    conn.commit()
+    db.commit()
     ts = int(time.time())
     return {
         "order_code": order_code,
@@ -435,16 +506,14 @@ def claim_trial(req: ClaimTrialReq):
     if not device_id or len(device_id) < 6:
         raise HTTPException(status_code=400, detail="Mã thiết bị (Device ID) không hợp lệ!")
 
-    conn = get_db()
-    plan = conn.execute("SELECT * FROM plans WHERE id=?", (req.plan_id,)).fetchone()
-    if not plan:
-        conn.close()
-        raise HTTPException(status_code=404, detail="Không tìm thấy gói!")
-
+    db = get_db()
     try:
-        return _issue_free_trial(conn, device_id, plan, req.customer_name or "Khách dùng thử")
+        plan = db.fetchone("SELECT * FROM plans WHERE id=?", (req.plan_id,))
+        if not plan:
+            raise HTTPException(status_code=404, detail="Không tìm thấy gói!")
+        return _issue_free_trial(db, device_id, plan, req.customer_name or "Khách dùng thử")
     finally:
-        conn.close()
+        db.close()
 
 
 @app.post("/api/orders")
@@ -453,27 +522,26 @@ def create_order(req: CreateOrderReq):
     if not device_id or len(device_id) < 6:
         raise HTTPException(status_code=400, detail="Vui lòng nhập đúng Mã thiết bị (copy từ app Game Mode)")
 
-    conn = get_db()
-    plan = conn.execute("SELECT * FROM plans WHERE id=?", (req.plan_id,)).fetchone()
-    if not plan:
-        conn.close()
-        raise HTTPException(status_code=404, detail="Gói không tồn tại")
-
+    db = get_db()
     try:
+        plan = db.fetchone("SELECT * FROM plans WHERE id=?", (req.plan_id,))
+        if not plan:
+            raise HTTPException(status_code=404, detail="Gói không tồn tại")
+
         if req.is_free_trial:
-            return _issue_free_trial(conn, device_id, plan, req.customer_name or "Khách dùng thử", req.customer_contact or "")
+            return _issue_free_trial(db, device_id, plan, req.customer_name or "Khách dùng thử", req.customer_contact or "")
 
         order_code = gen_order_code()
         now = iso_now()
-        conn.execute(
+        db.execute(
             """
             INSERT INTO orders (order_code, plan_id, device_id, customer_name, customer_contact, amount_vnd, is_free_trial, status, key_code, created_at, updated_at)
             VALUES (?, ?, ?, ?, ?, ?, 0, 'pending', '', ?, ?)
             """,
             (order_code, plan["id"], device_id, req.customer_name or "Khách hàng", req.customer_contact or "", plan["price_vnd"], now, now),
         )
-        conn.commit()
-        st = get_settings(conn)
+        db.commit()
+        st = get_settings(db)
         return {
             "order_code": order_code,
             "status": "pending",
@@ -487,14 +555,14 @@ def create_order(req: CreateOrderReq):
             "bank_owner": st.get("bank_owner", ""),
         }
     finally:
-        conn.close()
+        db.close()
 
 
 @app.get("/api/orders/{order_code}")
 def check_order(order_code: str):
     code_clean = order_code.strip().upper().replace("-", "")
-    conn = get_db()
-    row = conn.execute(
+    db = get_db()
+    row = db.fetchone(
         """
         SELECT o.*, p.name AS plan_name
         FROM orders o
@@ -502,63 +570,63 @@ def check_order(order_code: str):
         WHERE REPLACE(UPPER(o.order_code), '-', '') = ?
         """,
         (code_clean,),
-    ).fetchone()
-    conn.close()
+    )
+    db.close()
     if not row:
         raise HTTPException(status_code=404, detail="Không tìm thấy mã đơn hàng này")
-    return dict(row)
+    return row
 
 
 # ---------------- Automatic Bank Webhooks (SePay / Casso / PayOS) ----------------
 
-def _process_incoming_transfer(conn: sqlite3.Connection, provider: str, amount_vnd: int, content: str) -> Dict[str, Any]:
+def _process_incoming_transfer(db: DBConn, provider: str, amount_vnd: int, content: str) -> Dict[str, Any]:
     suffix = extract_order_code(content)
     if not suffix:
-        conn.execute(
+        db.execute(
             "INSERT INTO webhook_logs (provider, order_code, amount_vnd, content, result, created_at) VALUES (?, '', ?, ?, 'NO_ORDER_CODE', ?)",
             (provider, amount_vnd, content[:200], iso_now()),
         )
-        conn.commit()
+        db.commit()
         return {"matched": False, "reason": "No order code found in transfer content"}
 
-    order = conn.execute(
+    order = db.fetchone(
         "SELECT * FROM orders WHERE REPLACE(UPPER(order_code), '-', '') = ?",
         ("ORD" + suffix,),
-    ).fetchone()
+    )
 
     if not order:
-        conn.execute(
+        db.execute(
             "INSERT INTO webhook_logs (provider, order_code, amount_vnd, content, result, created_at) VALUES (?, ?, ?, ?, 'ORDER_NOT_FOUND', ?)",
             (provider, "ORD" + suffix, amount_vnd, content[:200], iso_now()),
         )
-        conn.commit()
+        db.commit()
         return {"matched": False, "reason": "Order not found"}
 
     if order["status"] == "approved":
         return {"matched": True, "already_approved": True, "order_code": order["order_code"], "key_code": order["key_code"]}
 
     if amount_vnd < order["amount_vnd"]:
-        conn.execute(
+        db.execute(
             "INSERT INTO webhook_logs (provider, order_code, amount_vnd, content, result, created_at) VALUES (?, ?, ?, ?, ?, ?)",
             (provider, order["order_code"], amount_vnd, content[:200], f"UNDERPAID ({amount_vnd} < {order['amount_vnd']})", iso_now()),
         )
-        conn.commit()
+        db.commit()
         return {"matched": False, "reason": "Insufficient amount"}
 
-    key_code = approve_order_internal(conn, order, f"Auto-{provider}")
-    conn.execute(
+    key_code = approve_order_internal(db, order, f"Auto-{provider}")
+    db.execute(
         "INSERT INTO webhook_logs (provider, order_code, amount_vnd, content, result, created_at) VALUES (?, ?, ?, ?, ?, ?)",
         (provider, order["order_code"], amount_vnd, content[:200], f"APPROVED -> {key_code}", iso_now()),
     )
-    conn.commit()
+    db.commit()
     return {"matched": True, "order_code": order["order_code"], "key_code": key_code}
 
 
 @app.post("/api/webhook/sepay")
 async def webhook_sepay(request: Request, authorization: Optional[str] = Header(default=None)):
-    conn = get_db()
+    db = get_db()
     try:
-        secret = get_settings(conn).get("webhook_secret", "")
+        secret = get_settings(db).get("webhook_secret", "")
         if secret:
             expected = f"Apikey {secret}"
             if not authorization or authorization.strip() != expected:
@@ -568,17 +636,17 @@ async def webhook_sepay(request: Request, authorization: Optional[str] = Header(
             return {"success": True, "ignored": "outgoing"}
         amount = int(float(payload.get("transferAmount", 0)))
         content = str(payload.get("content") or payload.get("description") or "")
-        res = _process_incoming_transfer(conn, "SePay", amount, content)
+        res = _process_incoming_transfer(db, "SePay", amount, content)
         return {"success": True, **res}
     finally:
-        conn.close()
+        db.close()
 
 
 @app.post("/api/webhook/casso")
 async def webhook_casso(request: Request, secure_token: Optional[str] = Header(default=None, alias="secure-token")):
-    conn = get_db()
+    db = get_db()
     try:
-        secret = get_settings(conn).get("webhook_secret", "")
+        secret = get_settings(db).get("webhook_secret", "")
         if secret and (not secure_token or secure_token.strip() != secret):
             raise HTTPException(status_code=401, detail="Invalid Casso secure-token")
         payload = await request.json()
@@ -591,17 +659,17 @@ async def webhook_casso(request: Request, secure_token: Optional[str] = Header(d
             if amount <= 0:
                 continue
             content = str(tx.get("description") or "")
-            results.append(_process_incoming_transfer(conn, "Casso", amount, content))
+            results.append(_process_incoming_transfer(db, "Casso", amount, content))
         return {"success": True, "processed": results}
     finally:
-        conn.close()
+        db.close()
 
 
 @app.post("/api/webhook/payos")
 async def webhook_payos(request: Request, x_webhook_secret: Optional[str] = Header(default=None)):
-    conn = get_db()
+    db = get_db()
     try:
-        secret = get_settings(conn).get("webhook_secret", "")
+        secret = get_settings(db).get("webhook_secret", "")
         payload = await request.json()
         if payload.get("code") not in (None, "00", 0):
             return {"success": True, "ignored": "non-zero code"}
@@ -610,10 +678,10 @@ async def webhook_payos(request: Request, x_webhook_secret: Optional[str] = Head
         data = payload.get("data", payload)
         amount = int(float(data.get("amount", 0)))
         content = str(data.get("description") or data.get("orderCode") or "")
-        res = _process_incoming_transfer(conn, "PayOS", amount, content)
+        res = _process_incoming_transfer(db, "PayOS", amount, content)
         return {"success": True, **res}
     finally:
-        conn.close()
+        db.close()
 
 
 # ---------------- Admin API ----------------
@@ -629,162 +697,166 @@ def admin_login(req: AdminLoginReq):
 
 @app.get("/api/admin/stats", dependencies=[Depends(require_admin)])
 def admin_stats():
-    conn = get_db()
-    rev = conn.execute("SELECT COALESCE(SUM(amount_vnd), 0) FROM orders WHERE status='approved'").fetchone()[0]
-    pending = conn.execute("SELECT COUNT(*) FROM orders WHERE status='pending'").fetchone()[0]
-    active_keys = conn.execute("SELECT COUNT(*) FROM license_keys WHERE status='active'").fetchone()[0]
-    total_keys = conn.execute("SELECT COUNT(*) FROM license_keys").fetchone()[0]
-    trials = conn.execute("SELECT COUNT(*) FROM trial_claims").fetchone()[0]
-    conn.close()
+    db = get_db()
+    rev = db.fetchval("SELECT COALESCE(SUM(amount_vnd), 0) FROM orders WHERE status='approved'")
+    pending = db.fetchval("SELECT COUNT(*) FROM orders WHERE status='pending'")
+    active_keys = db.fetchval("SELECT COUNT(*) FROM license_keys WHERE status='active'")
+    total_keys = db.fetchval("SELECT COUNT(*) FROM license_keys")
+    trials = db.fetchval("SELECT COUNT(*) FROM trial_claims")
+    db.close()
     return {
         "revenue_vnd": rev,
         "pending_orders": pending,
         "active_keys": active_keys,
         "total_keys": total_keys,
         "total_trials": trials,
+        "db_engine": "postgresql" if USE_PG else "sqlite",
     }
 
 
 @app.get("/api/admin/orders", dependencies=[Depends(require_admin)])
 def admin_list_orders():
-    conn = get_db()
-    rows = conn.execute(
+    db = get_db()
+    rows = db.fetchall(
         """
         SELECT o.*, p.name AS plan_name
         FROM orders o
         LEFT JOIN plans p ON p.id = o.plan_id
         ORDER BY o.id DESC LIMIT 200
         """
-    ).fetchall()
-    conn.close()
-    return [dict(r) for r in rows]
+    )
+    db.close()
+    return rows
 
 
 @app.post("/api/admin/orders/{order_id}/approve", dependencies=[Depends(require_admin)])
 def admin_approve_order(order_id: int):
-    conn = get_db()
-    order = conn.execute("SELECT * FROM orders WHERE id=?", (order_id,)).fetchone()
-    if not order:
-        conn.close()
-        raise HTTPException(status_code=404, detail="Không tìm thấy đơn hàng")
-    key_code = approve_order_internal(conn, order, "Admin")
-    conn.close()
-    return {"ok": True, "key_code": key_code}
+    db = get_db()
+    try:
+        order = db.fetchone("SELECT * FROM orders WHERE id=?", (order_id,))
+        if not order:
+            raise HTTPException(status_code=404, detail="Không tìm thấy đơn hàng")
+        key_code = approve_order_internal(db, order, "Admin")
+        return {"ok": True, "key_code": key_code}
+    finally:
+        db.close()
 
 
 @app.post("/api/admin/orders/{order_id}/simulate-webhook", dependencies=[Depends(require_admin)])
 def admin_simulate_webhook(order_id: int):
-    conn = get_db()
-    order = conn.execute("SELECT * FROM orders WHERE id=?", (order_id,)).fetchone()
-    if not order:
-        conn.close()
-        raise HTTPException(status_code=404, detail="Không tìm thấy đơn hàng")
-    res = _process_incoming_transfer(conn, "SePay-Test", order["amount_vnd"], f"CHUYEN KHOAN {order['order_code']}")
-    conn.close()
-    return {"ok": True, **res}
+    db = get_db()
+    try:
+        order = db.fetchone("SELECT * FROM orders WHERE id=?", (order_id,))
+        if not order:
+            raise HTTPException(status_code=404, detail="Không tìm thấy đơn hàng")
+        res = _process_incoming_transfer(db, "SePay-Test", order["amount_vnd"], f"CHUYEN KHOAN {order['order_code']}")
+        return {"ok": True, **res}
+    finally:
+        db.close()
 
 
 @app.post("/api/admin/orders/{order_id}/reject", dependencies=[Depends(require_admin)])
 def admin_reject_order(order_id: int):
-    conn = get_db()
-    conn.execute("UPDATE orders SET status='rejected', updated_at=? WHERE id=?", (iso_now(), order_id))
-    conn.commit()
-    conn.close()
+    db = get_db()
+    db.execute("UPDATE orders SET status='rejected', updated_at=? WHERE id=?", (iso_now(), order_id))
+    db.commit()
+    db.close()
     return {"ok": True}
 
 
 @app.get("/api/admin/keys", dependencies=[Depends(require_admin)])
 def admin_list_keys():
-    conn = get_db()
-    rows = conn.execute(
+    db = get_db()
+    rows = db.fetchall(
         """
         SELECT k.*, p.name AS plan_name
         FROM license_keys k
         LEFT JOIN plans p ON p.id = k.plan_id
         ORDER BY k.id DESC LIMIT 300
         """
-    ).fetchall()
-    conn.close()
-    return [dict(r) for r in rows]
+    )
+    db.close()
+    return rows
 
 
 @app.post("/api/admin/keys/generate", dependencies=[Depends(require_admin)])
 def admin_generate_keys(req: GenerateKeyReq):
     qty = max(1, min(50, req.quantity))
-    conn = get_db()
-    plan = conn.execute("SELECT * FROM plans WHERE id=?", (req.plan_id,)).fetchone()
-    if not plan:
-        conn.close()
-        raise HTTPException(status_code=404, detail="Gói không tồn tại")
+    db = get_db()
+    try:
+        plan = db.fetchone("SELECT * FROM plans WHERE id=?", (req.plan_id,))
+        if not plan:
+            raise HTTPException(status_code=404, detail="Gói không tồn tại")
 
-    now = iso_now()
-    created = []
-    for _ in range(qty):
-        kc = gen_key_code()
-        conn.execute(
-            """
-            INSERT INTO license_keys (key_code, plan_id, duration_hours, status, is_free_trial, created_at, note)
-            VALUES (?, ?, ?, 'unused', 0, ?, ?)
-            """,
-            (kc, plan["id"], plan["duration_hours"], now, req.note or "Tạo thủ công bởi Admin"),
-        )
-        created.append(kc)
-    conn.commit()
-    conn.close()
-    return {"ok": True, "keys": created}
+        now = iso_now()
+        created = []
+        for _ in range(qty):
+            kc = gen_key_code()
+            db.execute(
+                """
+                INSERT INTO license_keys (key_code, plan_id, duration_hours, status, is_free_trial, created_at, note)
+                VALUES (?, ?, ?, 'unused', 0, ?, ?)
+                """,
+                (kc, plan["id"], plan["duration_hours"], now, req.note or "Tạo thủ công bởi Admin"),
+            )
+            created.append(kc)
+        db.commit()
+        return {"ok": True, "keys": created}
+    finally:
+        db.close()
 
 
 @app.post("/api/admin/keys/{key_id}/revoke", dependencies=[Depends(require_admin)])
 def admin_revoke_key(key_id: int):
-    conn = get_db()
-    conn.execute("UPDATE license_keys SET status='revoked' WHERE id=?", (key_id,))
-    conn.commit()
-    conn.close()
+    db = get_db()
+    db.execute("UPDATE license_keys SET status='revoked' WHERE id=?", (key_id,))
+    db.commit()
+    db.close()
     return {"ok": True}
 
 
 @app.post("/api/admin/keys/{key_id}/reset-device", dependencies=[Depends(require_admin)])
 def admin_reset_device(key_id: int):
-    conn = get_db()
-    conn.execute("UPDATE license_keys SET device_id=NULL WHERE id=?", (key_id,))
-    conn.commit()
-    conn.close()
+    db = get_db()
+    db.execute("UPDATE license_keys SET device_id=NULL WHERE id=?", (key_id,))
+    db.commit()
+    db.close()
     return {"ok": True}
 
 
 @app.put("/api/admin/plans/{plan_id}", dependencies=[Depends(require_admin)])
 def admin_update_plan(plan_id: str, req: UpdatePlanReq):
-    conn = get_db()
-    conn.execute(
+    db = get_db()
+    db.execute(
         "UPDATE plans SET price_vnd=?, free_first_time=? WHERE id=?",
         (max(0, req.price_vnd), 1 if req.free_first_time else 0, plan_id),
     )
-    conn.commit()
-    conn.close()
+    db.commit()
+    db.close()
     return {"ok": True}
 
 
 @app.get("/api/admin/settings", dependencies=[Depends(require_admin)])
 def admin_get_settings():
-    conn = get_db()
-    st = get_settings(conn)
-    logs = [dict(r) for r in conn.execute("SELECT * FROM webhook_logs ORDER BY id DESC LIMIT 30").fetchall()]
-    conn.close()
+    db = get_db()
+    st = get_settings(db)
+    logs = db.fetchall("SELECT * FROM webhook_logs ORDER BY id DESC LIMIT 30")
+    db.close()
     return {"settings": st, "webhook_logs": logs}
 
 
 @app.put("/api/admin/settings", dependencies=[Depends(require_admin)])
 def admin_save_settings(req: UpdateSettingsReq):
-    conn = get_db()
+    db = get_db()
     for k, v in {
         "bank_id": req.bank_id.strip().upper(),
         "bank_account": req.bank_account.strip(),
         "bank_owner": req.bank_owner.strip().upper(),
         "webhook_secret": req.webhook_secret.strip(),
     }.items():
-        conn.execute("INSERT OR REPLACE INTO settings (k, v) VALUES (?, ?)", (k, v))
-    conn.commit()
-    conn.close()
+        upsert_setting(db, k, v)
+    db.commit()
+    db.close()
     return {"ok": True}
 
 
