@@ -250,7 +250,14 @@
       .mobile-nav { display: grid; }
       .nav-inner { padding: 0 14px; }
       .container { padding: 18px 14px; }
+      .modal { padding: 18px 14px; border-radius: 16px; }
+      .card { padding: 16px 14px; }
     }
+    .brand-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 10px; }
+    .brand-tab { background: #090c14; border: 1px solid var(--border); color: var(--muted); padding: 6px 11px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .brand-tab.active { background: var(--green-soft); color: #34d399; border-color: var(--border-strong); }
+    .notif-mock { background: #1e2433; border: 1px solid rgba(255,255,255,0.14); border-radius: 14px; padding: 12px; margin-top: 8px; }
+    .notif-mock-btn { display: inline-block; background: rgba(16,185,129,0.2); border: 1px solid #10b981; color: #34d399; padding: 5px 10px; border-radius: 8px; font-weight: 800; font-size: 12px; margin-top: 8px; }
   </style>
 </head>
 <body>
@@ -341,21 +348,21 @@
 
       <div class="card" style="margin-bottom:18px;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
-          <h3 style="font-size:17px;">Hướng dẫn kích hoạt siêu dễ (chỉ 3 bước — không cần PC)</h3>
-          <button class="btn btn-primary btn-sm" onclick="openGuideModal()">📖 Xem hướng dẫn chi tiết từng hãng máy</button>
+          <h3 style="font-size:16.5px;">Cách bật tối ưu sâu (chỉ 3 bước — mất 1 phút)</h3>
+          <button class="btn btn-primary btn-sm" onclick="openGuideModal()">📖 Hướng dẫn chi tiết theo hãng máy</button>
         </div>
         <div class="grid-3">
-          <div style="background:var(--surface-2);padding:16px;border-radius:12px;">
-            <div style="font-weight:700;margin-bottom:8px;"><span class="step-num">1</span>Cài 1 file duy nhất &amp; Mở khóa Key</div>
-            <div style="font-size:13px;color:var(--muted);line-height:1.55;">Cài <b>GameMode-Pro</b> → mở app bấm <b>Nhận Miễn Phí Lần Đầu</b> (gói Ngày/Tháng) hoặc nhập Key đã mua.</div>
+          <div style="background:var(--surface-2);padding:14px;border-radius:12px;">
+            <div style="font-weight:800;margin-bottom:6px;font-size:14px;"><span class="step-num">1</span>Cài App &amp; Mở khóa Key</div>
+            <div style="font-size:13px;color:#cbd5e1;line-height:1.6;">Cài <b>Game Mode Pro</b> → mở app bấm <b>Nhận Miễn Phí</b> (hoặc dán Key đã mua).</div>
           </div>
-          <div style="background:var(--surface-2);padding:16px;border-radius:12px;">
-            <div style="font-weight:700;margin-bottom:8px;"><span class="step-num">2</span>Bật Thông Báo Nhập Mã (1 bấm)</div>
-            <div style="font-size:13px;color:var(--muted);line-height:1.55;">Trong app bấm nút xanh <b>⚡ Bật Thông Báo Nhập Mã &amp; Mở Cài Đặt</b> (cho phép thông báo 1 lần) → bật <b>Gỡ lỗi qua Wi-Fi → Ghép nối bằng mã</b>.</div>
+          <div style="background:var(--surface-2);padding:14px;border-radius:12px;">
+            <div style="font-weight:800;margin-bottom:6px;font-size:14px;"><span class="step-num">2</span>Bật Thông Báo &amp; Lấy Mã 6 số</div>
+            <div style="font-size:13px;color:#cbd5e1;line-height:1.6;">Bấm <b>⚡ Bật Thông Báo Nhập Mã</b> → bật <b>Gỡ lỗi qua Wi-Fi</b> → chọn <b>Ghép nối bằng mã</b>.</div>
           </div>
-          <div style="background:var(--surface-2);padding:16px;border-radius:12px;">
-            <div style="font-weight:700;margin-bottom:8px;"><span class="step-num">3</span>Gõ 6 số ngay trên thanh thông báo</div>
-            <div style="font-size:13px;color:var(--muted);line-height:1.55;">Giữ nguyên màn hình mã 6 số → vuốt thanh thông báo xuống → bấm <b>⌨ NHẬP MÃ 6 SỐ</b> (bấm mũi tên ∨ nếu bị thu gọn) → gõ 6 số bấm gửi là xong!</div>
+          <div style="background:var(--surface-2);padding:14px;border-radius:12px;">
+            <div style="font-weight:800;margin-bottom:6px;font-size:14px;"><span class="step-num">3</span>Gõ 6 số trên thanh thông báo</div>
+            <div style="font-size:13px;color:#cbd5e1;line-height:1.6;"><b>Không thoát Cài đặt!</b> Vuốt thanh thông báo xuống → bấm <b>⌨ NHẬP MÃ 6 SỐ</b> → gõ 6 số bấm gửi là xong!</div>
           </div>
         </div>
       </div>
@@ -594,53 +601,57 @@
     <button id="mobAdminBtn" data-page="admin" style="display:none;color:#c084fc;" onclick="goPage('admin')"><span>⚙</span><span>Quản trị</span></button>
   </div>
 
-  <!-- Detailed All-in-One Setup Guide Modal -->
+  <!-- Mobile-Optimized Detailed Setup Guide Modal -->
   <div id="guideModal" class="modal-backdrop">
-    <div class="modal" style="max-width:680px;">
+    <div class="modal" style="max-width:620px;">
       <button class="modal-close" onclick="closeGuideModal()">✕</button>
-      <div style="font-size:19px;font-weight:900;margin-bottom:6px;padding-right:36px;">📖 Hướng Dẫn Cài Đặt Game Mode Pro v4.0 (Chi Tiết &amp; Dễ Hiểu)</div>
-      <div style="font-size:13px;color:var(--muted);margin-bottom:16px;">Chỉ cần cài DUY NHẤT 1 app • Không cần Root • Không cần tải Shizuku • Không cần vuốt thanh thông báo!</div>
+      <div style="font-size:18px;font-weight:900;margin-bottom:4px;padding-right:34px;">📖 Hướng Dẫn Cài Đặt Cực Dễ (Mobile)</div>
+      <div style="font-size:12.5px;color:var(--muted);margin-bottom:14px;">Làm 1 lần duy nhất (~1 phút) • Không cần Root • Không cần cài Shizuku</div>
 
-      <div style="display:flex;flex-direction:column;gap:14px;font-size:13.5px;line-height:1.65;color:#e2e8f0;">
-        <div style="background:var(--surface-2);padding:14px;border-radius:12px;border:1px solid var(--border);">
-          <div style="font-weight:800;color:#34d399;margin-bottom:6px;">BƯỚC 1: Tải &amp; Cài Game Mode Pro v4.0</div>
-          <div>• Bấm tải file <b>GameMode-Pro-latest.apk</b> → mở file vừa tải.</div>
-          <div>• Nếu điện thoại hỏi quyền cài đặt từ Chrome/Trình duyệt → bật <b>Cho phép từ nguồn này</b> rồi bấm <b>Cài đặt</b>.</div>
-          <div>• Mở app → bấm <b>Nhận Miễn Phí Lần Đầu</b> (gói Ngày/Tháng) hoặc dán Key đã mua để mở khóa.</div>
+      <div style="display:flex;flex-direction:column;gap:12px;font-size:13.5px;line-height:1.6;color:#e2e8f0;">
+        <div style="background:var(--surface-2);padding:13px;border-radius:12px;border:1px solid var(--border);">
+          <div style="font-weight:800;color:#34d399;margin-bottom:4px;">BƯỚC 1: Mở "Tùy chọn nhà phát triển" (chọn hãng máy bạn)</div>
+          <div class="brand-tabs">
+            <button class="brand-tab active" onclick="pickBrand('samsung', this)">Samsung</button>
+            <button class="brand-tab" onclick="pickBrand('xiaomi', this)">Xiaomi / Redmi</button>
+            <button class="brand-tab" onclick="pickBrand('oppo', this)">Oppo / Realme</button>
+            <button class="brand-tab" onclick="pickBrand('vivo', this)">Vivo / Pixel</button>
+          </div>
+          <div id="brandGuideText" style="background:#090c14;padding:10px 12px;border-radius:10px;font-size:13px;color:#f1f5f9;">
+            Vào <b>Cài đặt</b> → <b>Thông tin điện thoại</b> → <b>Thông tin phần mềm</b> → chạm nhanh <b>7 lần</b> vào <b>Số hiệu bản tạo</b> (nhập mật khẩu máy nếu hỏi).
+          </div>
         </div>
 
-        <div style="background:var(--surface-2);padding:14px;border-radius:12px;border:1px solid var(--border);">
-          <div style="font-weight:800;color:#34d399;margin-bottom:6px;">BƯỚC 2: Mở "Tùy chọn nhà phát triển" (chỉ làm 1 lần duy nhất)</div>
-          <div>• <b>Samsung:</b> Cài đặt → Thông tin điện thoại → Thông tin phần mềm → chạm <b>7 lần</b> vào <b>Số hiệu bản tạo</b>.</div>
-          <div>• <b>Xiaomi / Redmi / Poco:</b> Cài đặt → Giới thiệu điện thoại → chạm <b>7 lần</b> vào <b>Phiên bản MIUI / HyperOS</b>.</div>
-          <div>• <b>Oppo / Realme / OnePlus:</b> Cài đặt → Giới thiệu thiết bị → Phiên bản → chạm <b>7 lần</b> vào <b>Số bản dựng</b>.</div>
-          <div>• <b>Vivo / iQOO / Pixel:</b> Cài đặt → Giới thiệu điện thoại → Thông tin phần mềm → chạm <b>7 lần</b> vào <b>Số bản dựng</b>.</div>
+        <div style="background:var(--surface-2);padding:13px;border-radius:12px;border:1px solid var(--border);">
+          <div style="font-weight:800;color:#34d399;margin-bottom:6px;">BƯỚC 2: Bật Thông báo nhập mã &amp; Lấy mã 6 số</div>
+          <div>1. Kết nối <b>Wi-Fi</b> → mở <b>Game Mode Pro</b> → bấm nút xanh <b>⚡ Bật Thông Báo Nhập Mã &amp; Mở Cài Đặt</b> (bấm <b>Cho phép</b> thông báo nếu hỏi).</div>
+          <div>2. Kéo xuống tìm <b>Gỡ lỗi qua Wi-Fi</b> → gạt <b>BẬT</b> → bấm vào dòng chữ <b>Gỡ lỗi qua Wi-Fi</b>.</div>
+          <div>3. Chọn <b>Ghép nối thiết bị bằng mã ghép nối</b> → màn hình hiện <b>Mã 6 số</b> (VD: <b class="mono" style="color:#fbbf24;">694580</b>).</div>
         </div>
 
-        <div style="background:var(--surface-2);padding:14px;border-radius:12px;border:1px solid var(--border);">
-          <div style="font-weight:800;color:#34d399;margin-bottom:6px;">BƯỚC 3: Lấy Cổng (5 số) &amp; Mã ghép nối (6 số)</div>
-          <div>• Kết nối <b>Wi-Fi</b> → mở <b>Game Mode Pro</b> → bấm nút <b>⚙ Mở Gỡ lỗi</b> (mở thẳng tới Tùy chọn nhà phát triển).</div>
-          <div>• Tìm dòng <b>Gỡ lỗi không dây (Wireless Debugging)</b> → gạt <b>BẬT</b> → bấm <b>Cho phép</b>.</div>
-          <div>• Bấm vào dòng chữ <b>Gỡ lỗi không dây</b> → chọn <b>Ghép nối thiết bị bằng mã ghép nối</b>.</div>
-          <div>• Màn hình hiện 2 thông tin: <b>Mã ghép nối (6 số)</b> và <b>IP &amp; Cổng</b> (VD: <code class="mono">192.168.1.5:37123</code> → lấy 5 số sau dấu hai chấm là <b>37123</b>).</div>
+        <div style="background:var(--surface-2);padding:13px;border-radius:12px;border:1px solid var(--border);">
+          <div style="font-weight:800;color:#34d399;margin-bottom:6px;">BƯỚC 3: Gõ 6 số ngay trên thanh thông báo (QUAN TRỌNG)</div>
+          <div>• <b style="color:#fbbf24;">KHÔNG bấm nút Thoát hay chuyển app!</b> Giữ nguyên màn hình đang hiện mã 6 số.</div>
+          <div>• Vuốt từ mép trên màn hình xuống → tìm thông báo <b>Game Mode Pro</b> như hình minh họa:</div>
+          <div class="notif-mock">
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:800;color:#fff;">
+              <span>⚡ Game Mode Pro — Nhập mã 6 số</span>
+              <span style="color:#fbbf24;font-size:11px;">bấm ∨ nếu thu gọn</span>
+            </div>
+            <div style="font-size:11.5px;color:#94a3b8;margin-top:3px;">Giữ nguyên màn hình mã 6 số rồi bấm nút bên dưới...</div>
+            <div class="notif-mock-btn">⌨ NHẬP MÃ 6 SỐ  ← Bấm đúng nút này!</div>
+          </div>
+          <div style="margin-top:8px;">• Gõ đúng <b>6 số</b> → bấm nút gửi (<b>➤</b>) → đợi 2 giây thấy thông báo <b>✅ Thành công</b> là chạm vào mở app chiến game!</div>
         </div>
 
-        <div style="background:var(--surface-2);padding:14px;border-radius:12px;border:1px solid var(--border);">
-          <div style="font-weight:800;color:#34d399;margin-bottom:6px;">BƯỚC 4: Nhập thẳng vào App (Mẹo Chia Đôi Màn Hình cực dễ!)</div>
-          <div>1. Mở chế độ <b>Chia đôi màn hình</b> (hoặc Cửa sổ nổi): nửa trên để màn hình <b>Cài đặt (đang hiện mã 6 số)</b>, nửa dưới mở <b>Game Mode Pro</b>.</div>
-          <div>2. Nhập đúng <b>Cổng (5 số)</b> và <b>Mã 6 số</b> vào 2 ô trong Game Mode Pro → bấm <b>⚡ Ghép đôi &amp; Bật</b>.</div>
-          <div>3. Thấy dòng xanh <b>"● Tối ưu sâu: Sẵn sàng (ADB Tích hợp)"</b> là xong! Chọn Liên Quân / Roblox → bấm <b>⚡ TỐI ƯU SÂU &amp; VÀO GAME</b>!</div>
-        </div>
-
-        <div style="background:rgba(245,158,11,0.1);padding:12px;border-radius:12px;border:1px solid rgba(245,158,11,0.3);font-size:12.5px;">
-          <b>💡 Mẹo dùng hàng ngày:</b><br/>
-          • Bạn <b>chỉ cần nhập mã 6 số 1 LẦN DUY NHẤT</b>!<br/>
-          • Sau này nếu khởi động lại điện thoại, chỉ cần bật Wi-Fi + bật <b>Gỡ lỗi không dây</b> rồi vào app bấm nút <b>↻ Kết nối lại</b> là tự nhận ngay trong 2 giây.<br/>
-          • Chơi game xong nhớ bấm nút cam <b>🔄 KHÔI PHỤC BÌNH THƯỜNG</b> để bật lại hiệu ứng &amp; thông báo như cũ.
+        <div style="background:rgba(245,158,11,0.1);padding:11px 12px;border-radius:12px;border:1px solid rgba(245,158,11,0.3);font-size:12.5px;">
+          <b>💡 Mẹo nhỏ:</b><br/>
+          • Chỉ phải ghép đôi <b>1 lần duy nhất</b>. Lần sau khởi động lại máy chỉ cần bật <b>Gỡ lỗi qua Wi-Fi</b> rồi bấm <b>↻ Kết nối lại</b>.<br/>
+          • <b>Xiaomi/Redmi:</b> Nếu không thấy nút <i>⌨ NHẬP MÃ 6 SỐ</i>, vào Cài đặt → Thông báo → Kiểu thông báo → đổi sang <b>Android</b>.
         </div>
       </div>
 
-      <button class="btn btn-primary btn-block" style="margin-top:16px;" onclick="closeGuideModal()">Đã hiểu — Đóng hướng dẫn</button>
+      <button class="btn btn-primary btn-block" style="margin-top:14px;" onclick="closeGuideModal()">Đã hiểu — Bắt đầu ngay</button>
     </div>
   </div>
 
@@ -704,6 +715,18 @@
 
     function openGuideModal() { document.getElementById("guideModal").classList.add("open"); }
     function closeGuideModal() { document.getElementById("guideModal").classList.remove("open"); }
+
+    const BRAND_GUIDES = {
+      samsung: "Vào <b>Cài đặt</b> → <b>Thông tin điện thoại</b> → <b>Thông tin phần mềm</b> → chạm nhanh <b>7 lần</b> vào <b>Số hiệu bản tạo</b> (nhập mật khẩu máy nếu hỏi).",
+      xiaomi: "Vào <b>Cài đặt</b> → <b>Giới thiệu điện thoại</b> → chạm nhanh <b>7 lần</b> vào <b>Phiên bản MIUI / HyperOS</b>. (Sau đó mục Tùy chọn nhà phát triển nằm trong <i>Cài đặt bổ sung</i>).",
+      oppo: "Vào <b>Cài đặt</b> → <b>Giới thiệu về thiết bị</b> → <b>Phiên bản</b> → chạm nhanh <b>7 lần</b> vào <b>Số bản dựng</b>. (Tùy chọn nhà phát triển nằm trong <i>Cài đặt hệ thống / bổ sung</i>).",
+      vivo: "Vào <b>Cài đặt</b> → <b>Giới thiệu về điện thoại</b> → <b>Thông tin phần mềm</b> → chạm nhanh <b>7 lần</b> vào <b>Số bản dựng</b>."
+    };
+    function pickBrand(b, btn) {
+      document.querySelectorAll(".brand-tab").forEach(x => x.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById("brandGuideText").innerHTML = BRAND_GUIDES[b] || BRAND_GUIDES.samsung;
+    }
 
     function isAdmin() { return currentUser && currentUser.role === "admin"; }
 
