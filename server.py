@@ -355,6 +355,18 @@ def get_optional_user(db: DBConn, authorization: Optional[str]) -> Optional[Dict
     )
 
 
+ORDER_TIMEOUT_SECONDS = 600  # Tự động hủy đơn chưa thanh toán sau 10 phút
+
+
+def expire_stale_pending_orders(db: DBConn) -> None:
+    cutoff = (now_utc() - timedelta(seconds=ORDER_TIMEOUT_SECONDS)).isoformat()
+    db.execute(
+        "UPDATE orders SET status='expired', updated_at=? WHERE status='pending' AND created_at < ?",
+        (iso_now(), cutoff),
+    )
+    db.commit()
+
+
 def approve_order_internal(db: DBConn, order: Dict[str, Any], source_note: str) -> str:
     if order["status"] == "approved" and order["key_code"]:
         return order["key_code"]
@@ -512,6 +524,7 @@ def auth_me(authorization: Optional[str] = Header(default=None)):
         user = get_optional_user(db, authorization)
         if not user:
             raise HTTPException(status_code=401, detail="Chưa đăng nhập")
+        expire_stale_pending_orders(db)
 
         dev = (user.get("default_device_id") or "").strip()
         if dev:
@@ -564,6 +577,7 @@ def auth_update_profile(req: UpdateProfileReq, authorization: Optional[str] = He
         user = get_optional_user(db, authorization)
         if not user:
             raise HTTPException(status_code=401, detail="Chưa đăng nhập")
+        expire_stale_pending_orders(db)
         db.execute(
             "UPDATE users SET display_name=?, contact=?, default_device_id=? WHERE id=?",
             (req.display_name.strip() or user["username"], (req.contact or "").strip(), (req.default_device_id or "").strip(), user["id"]),
@@ -828,6 +842,7 @@ def create_order(req: CreateOrderReq, authorization: Optional[str] = Header(defa
             "bank_id": st.get("bank_id", ""),
             "bank_account": st.get("bank_account", ""),
             "bank_owner": st.get("bank_owner", ""),
+            "expires_in_seconds": ORDER_TIMEOUT_SECONDS,
         }
     finally:
         db.close()
@@ -841,6 +856,7 @@ def lookup_orders_or_device(q: str):
     clean_upper = raw.upper()
     clean_nodash = clean_upper.replace("-", "")
     db = get_db()
+    expire_stale_pending_orders(db)
     rows = db.fetchall(
         """
         SELECT o.order_code, o.plan_id, p.name AS plan_name, o.device_id, o.customer_name,
@@ -866,6 +882,7 @@ def lookup_orders_or_device(q: str):
 def check_order(order_code: str):
     code_clean = order_code.strip().upper().replace("-", "")
     db = get_db()
+    expire_stale_pending_orders(db)
     row = db.fetchone(
         """
         SELECT o.*, p.name AS plan_name
@@ -878,12 +895,41 @@ def check_order(order_code: str):
     db.close()
     if not row:
         raise HTTPException(status_code=404, detail="Không tìm thấy mã đơn hàng này")
+    if row["status"] == "pending" and row.get("created_at"):
+        try:
+            created_dt = datetime.fromisoformat(row["created_at"])
+            rem = int(ORDER_TIMEOUT_SECONDS - (now_utc() - created_dt).total_seconds())
+            row["expires_in_seconds"] = max(0, rem)
+        except Exception:
+            row["expires_in_seconds"] = ORDER_TIMEOUT_SECONDS
+    else:
+        row["expires_in_seconds"] = 0
     return row
+
+
+@app.post("/api/orders/{order_code}/cancel")
+def cancel_order(order_code: str):
+    code_clean = order_code.strip().upper().replace("-", "")
+    db = get_db()
+    try:
+        row = db.fetchone(
+            "SELECT id, order_code, status FROM orders WHERE REPLACE(UPPER(order_code), '-', '') = ?",
+            (code_clean,),
+        )
+        if not row:
+            raise HTTPException(status_code=404, detail="Không tìm thấy mã đơn hàng này")
+        if row["status"] == "pending":
+            db.execute("UPDATE orders SET status='cancelled', updated_at=? WHERE id=?", (iso_now(), row["id"]))
+            db.commit()
+        return {"ok": True, "order_code": row["order_code"], "status": "cancelled" if row["status"] == "pending" else row["status"]}
+    finally:
+        db.close()
 
 
 # ---------------- Automatic Bank Webhooks (SePay / Casso / PayOS) ----------------
 
 def _process_incoming_transfer(db: DBConn, provider: str, amount_vnd: int, content: str) -> Dict[str, Any]:
+    expire_stale_pending_orders(db)
     suffix = extract_order_code(content)
     if not suffix:
         db.execute(
@@ -908,6 +954,14 @@ def _process_incoming_transfer(db: DBConn, provider: str, amount_vnd: int, conte
 
     if order["status"] == "approved":
         return {"matched": True, "already_approved": True, "order_code": order["order_code"], "key_code": order["key_code"]}
+
+    if order["status"] in ("expired", "cancelled", "rejected"):
+        db.execute(
+            "INSERT INTO webhook_logs (provider, order_code, amount_vnd, content, result, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+            (provider, order["order_code"], amount_vnd, content[:200], f"IGNORED ({order['status'].upper()})", iso_now()),
+        )
+        db.commit()
+        return {"matched": False, "reason": f"Order is {order['status']}"}
 
     if amount_vnd < order["amount_vnd"]:
         db.execute(
@@ -1002,6 +1056,7 @@ def admin_login(req: AdminLoginReq):
 @app.get("/api/admin/stats", dependencies=[Depends(require_admin)])
 def admin_stats():
     db = get_db()
+    expire_stale_pending_orders(db)
     rev = db.fetchval("SELECT COALESCE(SUM(amount_vnd), 0) FROM orders WHERE status='approved'")
     pending = db.fetchval("SELECT COUNT(*) FROM orders WHERE status='pending'")
     active_keys = db.fetchval("SELECT COUNT(*) FROM license_keys WHERE status='active'")
@@ -1023,6 +1078,7 @@ def admin_stats():
 @app.get("/api/admin/orders", dependencies=[Depends(require_admin)])
 def admin_list_orders():
     db = get_db()
+    expire_stale_pending_orders(db)
     rows = db.fetchall(
         """
         SELECT o.*, p.name AS plan_name

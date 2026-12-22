@@ -668,9 +668,10 @@
           <button class="btn btn-ghost btn-sm btn-block" onclick="copyText(activeOrderBankAcc, 'Đã copy Số tài khoản!')">Copy STK</button>
           <button class="btn btn-amber btn-sm btn-block" onclick="copyText(activeOrderCode, 'Đã copy Nội dung CK!')">Copy Nội dung CK</button>
         </div>
-        <div style="text-align:center;font-size:12px;color:#fbbf24;margin-top:12px;">
-          <span class="pulse-dot"></span>Chuyển khoản xong giữ nguyên màn hình — Key sẽ tự động hiện ngay khi Admin xác nhận!
+        <div id="modalCountdown" style="text-align:center;font-size:13px;font-weight:700;color:#fbbf24;margin-top:12px;">
+          <span class="pulse-dot"></span>Thời gian giữ đơn còn lại: <span id="countdownClock" class="mono">10:00</span> (tự hủy nếu quá 10 phút)
         </div>
+        <button class="btn btn-danger btn-sm btn-block" style="margin-top:10px;" onclick="cancelCurrentOrder()">✕ Hủy đơn thanh toán này</button>
       </div>
       <div id="modalKeyArea" style="display:none;">
         <div id="modalKeyCode" class="key-box"></div>
@@ -685,6 +686,7 @@
     let userToken = localStorage.getItem("gm_user_token") || "";
     let currentUser = null;
     let pollTimer = null;
+    let countdownTimer = null;
     let activeKeyCode = "";
     let activeOrderCode = "";
     let activeOrderBankAcc = "";
@@ -1158,6 +1160,7 @@
           <div>Nội dung CK (bắt buộc đúng): <b class="mono" style="color:#fbbf24;font-size:15px;">${qrData.order_code}</b></div>
         `;
         qrArea.style.display = "block";
+        startCountdown(qrData.expires_in_seconds || 600);
       } else {
         qrArea.style.display = "none";
       }
@@ -1176,6 +1179,33 @@
     function closeModal() {
       document.getElementById("payModal").classList.remove("open");
       if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+      if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
+    }
+
+    function startCountdown(seconds) {
+      if (countdownTimer) clearInterval(countdownTimer);
+      let rem = Math.max(0, Number(seconds) || 600);
+      const clock = document.getElementById("countdownClock");
+      const tick = () => {
+        const m = String(Math.floor(rem / 60)).padStart(2, "0");
+        const s = String(rem % 60).padStart(2, "0");
+        if (clock) clock.innerText = `${m}:${s}`;
+        if (rem <= 0) {
+          clearInterval(countdownTimer);
+          countdownTimer = null;
+        }
+        rem--;
+      };
+      tick();
+      countdownTimer = setInterval(tick, 1000);
+    }
+
+    async function cancelCurrentOrder() {
+      if (!activeOrderCode) return closeModal();
+      await fetch("/api/orders/" + encodeURIComponent(activeOrderCode) + "/cancel", { method: "POST" });
+      closeModal();
+      showToast("Đã hủy đơn thanh toán " + activeOrderCode);
+      if (userToken) loadAccountData();
     }
 
     async function submitOrder(planId, isFree) {
@@ -1229,9 +1259,16 @@
             null, d.key_code
           );
           if (userToken) loadAccountData();
-        } else if (d.status === "rejected") {
+        } else if (d.status === "expired") {
           clearInterval(pollTimer);
-          openModal("Đơn hàng đã bị hủy", `Mã đơn <b class="mono">${d.order_code}</b> đã bị từ chối.`, null, "");
+          if (countdownTimer) clearInterval(countdownTimer);
+          openModal("⌛ Đơn hàng đã tự động hủy", `Đơn <b class="mono">${d.order_code}</b> đã quá 10 phút chưa thanh toán nên hệ thống tự động hủy.`, null, "");
+          if (userToken) loadAccountData();
+        } else if (d.status === "cancelled" || d.status === "rejected") {
+          clearInterval(pollTimer);
+          if (countdownTimer) clearInterval(countdownTimer);
+          openModal("Đơn hàng đã bị hủy", `Mã đơn <b class="mono">${d.order_code}</b> đã được hủy.`, null, "");
+          if (userToken) loadAccountData();
         }
       }, 2000);
     }
@@ -1258,7 +1295,7 @@
                 <tr>
                   <td class="mono"><b>${o.order_code}</b><br/><span style="font-size:11px;color:var(--muted);">${fmtTime(o.created_at)}</span></td>
                   <td>${o.plan_name || o.plan_id}<br/><span class="mono" style="font-size:11px;color:#93c5fd;">${o.device_id}</span></td>
-                  <td><span class="pill ${tagCls(o.status)}" style="margin:0;">${o.status === "approved" ? "Đã duyệt" : o.status === "pending" ? "Chờ duyệt" : "Đã hủy"}</span></td>
+                  <td><span class="pill ${tagCls(o.status)}" style="margin:0;">${o.status === "approved" ? "Đã duyệt" : o.status === "pending" ? "Chờ duyệt" : (o.status === "expired" ? "Quá hạn 10p" : "Đã hủy")}</span></td>
                   <td class="mono" style="color:#34d399;font-weight:800;">${o.key_code || "—"}</td>
                   <td style="font-size:12px;">${o.key_expires_at ? fmtTime(o.key_expires_at) : (o.key_code ? "Chưa kích hoạt" : "—")}</td>
                   <td>${o.key_code ? `<button class="btn btn-primary btn-sm" onclick="copyText('${o.key_code}','Đã copy Key!')">Copy Key</button>` : (o.status === "pending" ? `<button class="btn btn-ghost btn-sm" onclick="startPolling('${o.order_code}');openModal('Đang chờ duyệt','Mã đơn <b class=mono>${o.order_code}</b> • Số tiền: <b>${fmtVND(o.amount_vnd)}</b>',null,'')">Theo dõi</button>` : "—")}</td>
