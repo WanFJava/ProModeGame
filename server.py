@@ -268,9 +268,9 @@ def init_db() -> None:
         "bank_account": "",
         "bank_owner": "",
         "webhook_secret": "GM_WEBHOOK_SECRET_2026",
-        "android_version": "4.4 (All-in-One)",
-        "android_version_code": "10",
-        "android_changelog": "Tích hợp Thông báo nhập mã 6 số trực tiếp (RemoteInput) chuẩn Android 13-15 — không bị chặn trên Samsung One UI!",
+        "android_version": "4.5 (All-in-One)",
+        "android_version_code": "11",
+        "android_changelog": "Giao diện v4.5 mới: gọn gàng hơn, nút thẳng hàng, hướng dẫn chi tiết mở ngay trong app!",
         "android_force_update": "0",
     }
     for k, v in default_settings.items():
