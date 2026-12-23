@@ -270,9 +270,9 @@ def init_db() -> None:
         "bank_account": "",
         "bank_owner": "",
         "webhook_secret": "GM_WEBHOOK_SECRET_2026",
-        "android_version": "5.3 (All-in-One)",
-        "android_version_code": "25",
-        "android_changelog": "v5.3 PRO (64-bit / 32-bit / Galaxy A11): Sửa lỗi lưu Switch cấu hình, thêm chế độ 'Cắt hết cả app đang gọi & Recents', Cảnh báo quá nhiệt chạy ngầm 15s khi đang trong trận, DNS Gaming hệ thống (1.1.1.1/8.8.8.8 không VPN), chọn mức GPU Downscale (0.85x/0.8x) & Khôi phục nguyên trạng 100%!",
+        "android_version": "5.4 (All-in-One)",
+        "android_version_code": "26",
+        "android_changelog": "v5.4 PRO (64-bit / 32-bit / Galaxy A11): Gom cụm lệnh ADB/Shizuku chạy siêu nhanh ~1.5–3s (hỗ trợ cả không cần Shizuku & Shizuku), bảo vệ WebView/Bàn phím/Launcher hết lag & lỗi 401 khi thoát game, tách 2 pha Khôi phục nguyên trạng 100% hiệu ứng vuốt!",
         "android_force_update": "0",
         "ios_version": "5.3 (TrollStore / JB)",
         "ios_version_code": "21",
@@ -290,7 +290,7 @@ def init_db() -> None:
         cur_code = int(cur_v["v"]) if cur_v else 0
     except Exception:
         cur_code = 0
-    if cur_code < 25:
+    if cur_code < 26:
         for k in ("android_version", "android_version_code", "android_changelog"):
             db.execute("UPDATE settings SET v=? WHERE k=?", (default_settings[k], k))
 
