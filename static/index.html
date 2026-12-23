@@ -3,7 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Game Mode Pro — Tối Ưu Game Android & Hệ Thống Key Tự Động 24/7</title>
+  <title>Game Mode Pro — Tối Ưu Game Android &amp; Hệ Thống Key Tự Động 24/7</title>
+  <link rel="icon" type="image/png" href="/static/icon.png" />
+  <link rel="apple-touch-icon" href="/static/icon.png" />
   <style>
     :root {
       --bg: #07090f;
@@ -45,12 +47,15 @@
       display: flex; align-items: center; justify-content: space-between; gap: 16px;
     }
     .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 17px; letter-spacing: -0.3px; cursor: pointer; }
+    .ico { width: 17px; height: 17px; display: inline-block; vertical-align: -3px; flex-shrink: 0; }
+    .ico-lg { width: 22px; height: 22px; }
     .brand-icon {
       width: 34px; height: 34px; border-radius: 10px;
-      background: linear-gradient(135deg, #10b981, #059669);
-      display: grid; place-items: center; color: #04130d; font-weight: 900; font-size: 16px;
-      box-shadow: 0 4px 16px rgba(16, 185, 129, 0.35);
+      overflow: hidden; display: grid; place-items: center;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      box-shadow: 0 4px 16px rgba(16, 185, 129, 0.28);
     }
+    .brand-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .nav-links { display: flex; align-items: center; gap: 6px; }
     .nav-btn {
       background: transparent; border: none; color: var(--muted);
@@ -130,9 +135,11 @@
     .sec-sub { color: var(--muted); font-size: 14px; margin-bottom: 20px; }
 
     .feat-icon {
-      width: 40px; height: 40px; border-radius: 11px;
-      background: var(--green-soft); color: #34d399;
-      display: grid; place-items: center; font-size: 18px; font-weight: 800; margin-bottom: 12px;
+      width: 46px; height: 46px; border-radius: 13px;
+      background: linear-gradient(135deg, rgba(16,185,129,0.16), rgba(56,189,248,0.08));
+      border: 1px solid rgba(16,185,129,0.28);
+      color: #34d399;
+      display: grid; place-items: center; margin-bottom: 12px;
     }
     .feat-title { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
     .feat-desc { font-size: 13.5px; color: var(--muted); line-height: 1.55; }
@@ -240,9 +247,10 @@
     }
     .mobile-nav button {
       background: transparent; border: none; color: var(--muted);
-      padding: 8px 4px; border-radius: 10px; font-size: 11.5px; font-weight: 700;
-      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
+      padding: 7px 4px; border-radius: 11px; font-size: 11px; font-weight: 700;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer;
     }
+    .mobile-nav button svg { width: 20px; height: 20px; }
     .mobile-nav button.active { color: #34d399; background: var(--green-soft); }
 
     @media (max-width: 760px) {
@@ -265,7 +273,7 @@
   <nav class="navbar">
     <div class="nav-inner">
       <div class="brand" onclick="goPage('home')">
-        <div class="brand-icon">G</div>
+        <div class="brand-icon"><img src="/static/icon.png" alt="Game Mode Pro" /></div>
         <span>GAME MODE <span style="color:#34d399;">PRO</span></span>
       </div>
 
@@ -286,14 +294,14 @@
     <!-- PAGE 1: HOME -->
     <section id="page-home" class="page active">
       <div class="hero">
-        <div class="hero-badge">⚡ Phiên bản All-in-One v4.0 • Chỉ 1 App duy nhất — Không cần cài Shizuku</div>
+        <div class="hero-badge"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg> Phiên bản All-in-One • Chỉ 1 App duy nhất — Không cần Shizuku</div>
         <h1>Tối Ưu Game Android Chuyên Sâu<br/>Mượt Hơn, Mát Hơn, Ổn Định Ping</h1>
         <p>
           Tích hợp sẵn động cơ <b>ADB Shell ngay bên trong app (không cần Root, không cần tải thêm Shizuku)</b>. Ép dừng triệt để app chạy ngầm, tắt hoạt ảnh hệ thống, ưu tiên mạng Wi-Fi &amp; 4G/5G và khôi phục bình thường chỉ với 1 chạm.
         </p>
         <div class="hero-cta">
-          <button class="btn btn-primary" onclick="goPage('download')">⬇ Tải App All-in-One (.apk)</button>
-          <button class="btn btn-amber" onclick="goPage('pricing')">🔑 Nhận Miễn Phí / Mua Key</button>
+          <button class="btn btn-primary" onclick="goPage('download')"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Tải App All-in-One (.apk)</button>
+          <button class="btn btn-amber" onclick="goPage('pricing')"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg> Nhận Miễn Phí / Mua Key</button>
         </div>
       </div>
 
@@ -308,22 +316,22 @@
       <div class="sec-sub">Thiết kế riêng cho game thủ Liên Quân, Roblox, PUBG, Free Fire trên Android 11+</div>
       <div class="grid-4">
         <div class="card">
-          <div class="feat-icon">🚀</div>
+          <div class="feat-icon"><svg class="ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg></div>
           <div class="feat-title">Dừng Triệt Để App Ngầm</div>
-          <div class="feat-desc">Dùng quyền Shell qua Shizuku để ép dừng toàn bộ app chạy ngầm và bloatware, giải phóng tối đa RAM.</div>
+          <div class="feat-desc">Tích hợp ADB Shell nội bộ ép dừng app chạy ngầm, khóa hồi sinh và giữ xung CPU/GPU ổn định.</div>
         </div>
         <div class="card">
-          <div class="feat-icon">📶</div>
+          <div class="feat-icon"><svg class="ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1"/></svg></div>
           <div class="feat-title">Ưu Tiên Mạng Wi-Fi &amp; 4G</div>
           <div class="feat-desc">Chặn đồng bộ nền và tắt tiết kiệm pin Wi-Fi giúp giữ ping ổn định suốt trận giao tranh.</div>
         </div>
         <div class="card">
-          <div class="feat-icon">🔄</div>
+          <div class="feat-icon"><svg class="ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg></div>
           <div class="feat-title">Khôi Phục 1 Chạm</div>
-          <div class="feat-desc">Chơi xong bấm Khôi phục bình thường để bật lại hoạt ảnh, thông báo và đồng bộ như ban đầu.</div>
+          <div class="feat-desc">Chơi xong bấm Khôi phục bình thường ngay trong app hoặc thanh thông báo để hoàn tác toàn bộ.</div>
         </div>
         <div class="card">
-          <div class="feat-icon">🔐</div>
+          <div class="feat-icon"><svg class="ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></div>
           <div class="feat-title">Bảo Mật Key Thương Mại</div>
           <div class="feat-desc">Khóa cứng 1 Key = 1 Thiết bị, xác thực chữ ký HMAC-SHA256 chống giả mạo, quản lý tập trung.</div>
         </div>
@@ -343,13 +351,13 @@
           • Giao diện Pro mới có thanh đo RAM trực quan, tự động kiểm tra cập nhật OTA và nút Khôi phục bình thường 1 chạm.<br/>
           • Khóa bản quyền thương mại HTTPS + chữ ký số HMAC-SHA256.
         </p>
-        <a id="btnDlAndroid" class="btn btn-primary" style="min-width:280px;" href="/download/android">⬇ Tải GameMode-Pro v4.0 All-in-One (.apk)</a>
+        <a id="btnDlAndroid" class="btn btn-primary" style="min-width:280px;" href="/download/android"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Tải GameMode-Pro All-in-One (.apk)</a>
       </div>
 
       <div class="card" style="margin-bottom:18px;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
           <h3 style="font-size:16.5px;">Cách bật tối ưu sâu (chỉ 3 bước — mất 1 phút)</h3>
-          <button class="btn btn-primary btn-sm" onclick="openGuideModal()">📖 Hướng dẫn chi tiết theo hãng máy</button>
+          <button class="btn btn-primary btn-sm" onclick="openGuideModal()"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg> Hướng dẫn chi tiết theo hãng máy</button>
         </div>
         <div class="grid-3">
           <div style="background:var(--surface-2);padding:14px;border-radius:12px;">
@@ -381,7 +389,7 @@
 
       <!-- Lookup Card moved to TOP -->
       <div class="card" style="margin-bottom:20px;border-color:rgba(99,102,241,0.35);background:linear-gradient(135deg, rgba(99,102,241,0.08), var(--surface));">
-        <div style="font-weight:800;font-size:15px;margin-bottom:4px;">🔍 Tra cứu nhanh Đơn hàng &amp; Key đã tạo</div>
+        <div style="font-weight:800;font-size:15px;margin-bottom:4px;display:flex;align-items:center;gap:7px;"><svg class="ico" style="color:#818cf8;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg> Tra cứu nhanh Đơn hàng &amp; Key đã tạo</div>
         <div style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">Nhập <b>Mã thiết bị (GMA-... / GM-...)</b> hoặc <b>Mã đơn hàng (ORD...)</b> để lấy lại Key bất cứ lúc nào</div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;">
           <input id="lookupCode" class="input mono" style="flex:1;min-width:220px;" placeholder="Nhập Mã thiết bị (VD: GMA-XXXX-XXXX-XXXX) hoặc Mã đơn (ORD...)" onkeydown="if(event.key==='Enter')lookupOrder()" />
@@ -594,18 +602,33 @@
 
   <!-- Mobile Bottom Navigation -->
   <div id="mobileNav" class="mobile-nav">
-    <button class="active" data-page="home" onclick="goPage('home')"><span>🏠</span><span>Trang chủ</span></button>
-    <button data-page="download" onclick="goPage('download')"><span>⬇</span><span>Tải App</span></button>
-    <button data-page="pricing" onclick="goPage('pricing')"><span>🔑</span><span>Mua Key</span></button>
-    <button data-page="account" onclick="goPage('account')"><span>👤</span><span>Tài khoản</span></button>
-    <button id="mobAdminBtn" data-page="admin" style="display:none;color:#c084fc;" onclick="goPage('admin')"><span>⚙</span><span>Quản trị</span></button>
+    <button class="active" data-page="home" onclick="goPage('home')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Trang chủ</span>
+    </button>
+    <button data-page="download" onclick="goPage('download')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+      <span>Tải App</span>
+    </button>
+    <button data-page="pricing" onclick="goPage('pricing')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+      <span>Mua Key</span>
+    </button>
+    <button data-page="account" onclick="goPage('account')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <span>Tài khoản</span>
+    </button>
+    <button id="mobAdminBtn" data-page="admin" style="display:none;color:#c084fc;" onclick="goPage('admin')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <span>Quản trị</span>
+    </button>
   </div>
 
   <!-- Mobile-Optimized Detailed Setup Guide Modal -->
   <div id="guideModal" class="modal-backdrop">
     <div class="modal" style="max-width:620px;">
       <button class="modal-close" onclick="closeGuideModal()">✕</button>
-      <div style="font-size:18px;font-weight:900;margin-bottom:4px;padding-right:34px;">📖 Hướng Dẫn Cài Đặt Cực Dễ (Mobile)</div>
+      <div style="font-size:18px;font-weight:900;margin-bottom:4px;padding-right:34px;display:flex;align-items:center;gap:8px;"><svg class="ico-lg" style="color:#34d399;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg> Hướng Dẫn Cài Đặt Cực Dễ (Mobile)</div>
       <div style="font-size:12.5px;color:var(--muted);margin-bottom:14px;">Làm 1 lần duy nhất (~1 phút) • Không cần Root • Không cần cài Shizuku</div>
 
       <div style="display:flex;flex-direction:column;gap:12px;font-size:13.5px;line-height:1.6;color:#e2e8f0;">
@@ -1102,7 +1125,7 @@
 
       if (info.android_apk_ready) {
         const mb = (info.android_apk_size_kb / 1024).toFixed(2);
-        document.getElementById("btnDlAndroid").innerText = `⬇ Tải GameMode-Pro v${info.android_version} (${mb} MB)`;
+        document.getElementById("btnDlAndroid").innerHTML = `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Tải GameMode-Pro v${info.android_version} (${mb} MB)`;
       }
 
       document.getElementById("plansGrid").innerHTML = plans.map(p => {
