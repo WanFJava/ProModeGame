@@ -389,10 +389,18 @@
         </div>
       </div>
 
-      <div class="card" style="opacity:0.85;">
-        <span class="pill pill-amber">SẮP PHÁT HÀNH ĐẠI TRÀ</span>
-        <h3 style="font-size:17px;margin-bottom:4px;">Game Mode Pro iOS (TrollStore / Jailbreak)</h3>
-        <p style="font-size:13px;color:var(--muted);">Phiên bản iOS Anti-Ban (Choicy) đang hoàn thiện gói cài đặt đại trà.</p>
+      <div id="iosCard" class="card" style="border-color:rgba(56,189,248,0.35);background:linear-gradient(160deg, rgba(56,189,248,0.10), var(--surface));">
+        <span id="iosStatusPill" class="pill pill-green">iOS TROLLSTORE / JAILBREAK • v5.0 PRO</span>
+        <h3 id="dlIosTitle" style="font-size:20px;margin-bottom:8px;">Game Mode Pro v5.0 (iOS TrollStore / Jailbreak)</h3>
+        <p id="dlIosMeta" style="color:#cbd5e1;font-size:13.5px;line-height:1.65;margin-bottom:14px;">
+          • Giao diện Cyber-Tech mới: Bảng thông số 2×2 (RAM, CPU/Kernel, GPU/Nhiệt độ, Root/Choicy) + đồ thị nhịp xung trực tiếp.<br/>
+          • Đóng băng daemon nền (mobile + root `gmroothelper UID=0`), ưu tiên CPU `-10` cho game, xả RAM sạch &amp; Anti-Ban Choicy.<br/>
+          • Mới v5.0: Giữ app liên lạc (Zalo, Messenger, Discord), cảnh báo quá nhiệt vượt Tập trung &amp; kiểm tra cập nhật OTA ngay trên app.
+        </p>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+          <a id="btnDlIos" class="btn btn-ghost" style="min-width:260px;border-color:rgba(56,189,248,0.45);color:#38bdf8;" href="/download/ios"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Tải GameMode-iOS v5.0 (.tipa)</a>
+        </div>
+        <div id="dlIosNote" style="font-size:12.5px;color:var(--muted);margin-top:10px;"></div>
       </div>
     </section>
 
@@ -1158,6 +1166,27 @@
       if (info.android_32bit_apk_ready) {
         const mb32 = (info.android_32bit_apk_size_kb / 1024).toFixed(2);
         document.getElementById("btnDlAndroid32").innerHTML = `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Tải bản 32-bit Galaxy A11 (${mb32} MB)`;
+      }
+      if (info.ios_version) {
+        const iosTitle = document.getElementById("dlIosTitle");
+        if (iosTitle) iosTitle.textContent = "Game Mode Pro v" + info.ios_version;
+      }
+      const btnIos = document.getElementById("btnDlIos");
+      const iosNote = document.getElementById("dlIosNote");
+      const iosPill = document.getElementById("iosStatusPill");
+      if (info.ios_tipa_ready && btnIos) {
+        const mbIos = (info.ios_tipa_size_kb / 1024).toFixed(2);
+        btnIos.className = "btn btn-primary";
+        btnIos.style.cssText = "min-width:260px;";
+        btnIos.innerHTML = `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Tải GameMode-iOS v${info.ios_version} (${mbIos} MB)`;
+        if (iosNote && info.ios_changelog) iosNote.textContent = "🔔 " + info.ios_changelog;
+      } else if (btnIos && iosNote && iosPill) {
+        iosPill.className = "pill pill-amber";
+        iosPill.textContent = "iOS v" + (info.ios_version || "5.0") + " • CHỜ ĐÓNG GÓI .TIPA";
+        btnIos.style.opacity = "0.6";
+        btnIos.removeAttribute("href");
+        btnIos.textContent = "Chưa có file .tipa trên server (chạy build_tipa.sh trên Mac/iPhone JB)";
+        iosNote.textContent = info.ios_changelog ? ("🔔 " + info.ios_changelog) : "";
       }
 
       document.getElementById("plansGrid").innerHTML = plans.map(p => {

@@ -274,6 +274,10 @@ def init_db() -> None:
         "android_version_code": "20",
         "android_changelog": "v5.0 PRO: Nâng cấp toàn diện lõi ADB trực tiếp (TLSv1.3 + SPAKE2 chuẩn Shizuku, không còn treo daemon 8s), ghép nối mã 6 số siêu tốc <1s cho cả máy 64-bit và 32-bit (Galaxy A11)!",
         "android_force_update": "0",
+        "ios_version": "5.0 (TrollStore / JB)",
+        "ios_version_code": "20",
+        "ios_changelog": "v5.0 PRO iOS: Giao diện Cyber-Tech mới (đồ thị xung CPU/RAM), giữ Zalo/Messenger/Discord, cảnh báo quá nhiệt vượt Tập trung, OTA Update & Anti-Ban Choicy!",
+        "ios_force_update": "0",
     }
     for k, v in default_settings.items():
         if db.is_pg:
@@ -288,6 +292,15 @@ def init_db() -> None:
         cur_code = 0
     if cur_code < 20:
         for k in ("android_version", "android_version_code", "android_changelog"):
+            db.execute("UPDATE settings SET v=? WHERE k=?", (default_settings[k], k))
+
+    cur_ios = db.execute("SELECT v FROM settings WHERE k='ios_version_code'").fetchone()
+    try:
+        cur_ios_code = int(cur_ios["v"]) if cur_ios else 0
+    except Exception:
+        cur_ios_code = 0
+    if cur_ios_code < 20:
+        for k in ("ios_version", "ios_version_code", "ios_changelog"):
             db.execute("UPDATE settings SET v=? WHERE k=?", (default_settings[k], k))
 
     db.commit()
@@ -474,6 +487,7 @@ class UpdateSettingsReq(BaseModel):
 
 
 class UpdateAppReleaseReq(BaseModel):
+    platform: str = "android"
     version_code: int
     version_name: str
     changelog: str
@@ -626,6 +640,9 @@ def public_info():
     db.close()
     apk_path = DOWNLOADS_DIR / "GameMode-Android.apk"
     apk_32_path = DOWNLOADS_DIR / "GameMode-Android-32bit.apk"
+    ios_tipa = DOWNLOADS_DIR / "GameMode-iOS-TrollStore.tipa"
+    ios_ipa = DOWNLOADS_DIR / "GameMode-iOS-TrollStore.ipa"
+    ios_pkg = ios_tipa if ios_tipa.exists() else ios_ipa
     shizuku_path = DOWNLOADS_DIR / "Shizuku.apk"
     return {
         "bank_id": st.get("bank_id", ""),
@@ -638,6 +655,11 @@ def public_info():
         "android_apk_size_kb": round(apk_path.stat().st_size / 1024, 1) if apk_path.exists() else 0,
         "android_32bit_apk_ready": apk_32_path.exists(),
         "android_32bit_apk_size_kb": round(apk_32_path.stat().st_size / 1024, 1) if apk_32_path.exists() else 0,
+        "ios_version": st.get("ios_version", "5.0 (TrollStore / JB)"),
+        "ios_version_code": st.get("ios_version_code", "20"),
+        "ios_changelog": st.get("ios_changelog", ""),
+        "ios_tipa_ready": ios_pkg.exists(),
+        "ios_tipa_size_kb": round(ios_pkg.stat().st_size / 1024, 1) if ios_pkg.exists() else 0,
         "shizuku_apk_ready": shizuku_path.exists(),
         "db_engine": "postgresql" if USE_PG else "sqlite",
     }
@@ -648,6 +670,21 @@ def check_app_update(platform: str = "android", abi: str = "64bit"):
     db = get_db()
     st = get_settings(db)
     db.close()
+    if platform == "ios":
+        try:
+            vcode = int(st.get("ios_version_code", "20"))
+        except ValueError:
+            vcode = 20
+        print(f"[APP_UPDATE] platform=ios -> vcode={vcode}", flush=True)
+        return {
+            "platform": "ios",
+            "abi": "arm64",
+            "version_code": vcode,
+            "version_name": st.get("ios_version", "5.0 (TrollStore / JB)"),
+            "changelog": st.get("ios_changelog", "Cải thiện hiệu năng & sửa lỗi."),
+            "force_update": st.get("ios_force_update", "0") == "1",
+            "download_url": "/download/ios",
+        }
     try:
         vcode = int(st.get("android_version_code", "5"))
     except ValueError:
@@ -679,6 +716,16 @@ def download_android_32bit_apk():
     if not apk_path.exists():
         raise HTTPException(status_code=404, detail="Chưa có file APK Android 32-bit trên server")
     return FileResponse(apk_path, media_type="application/vnd.android.package-archive", filename="GameMode-Pro-32bit-latest.apk")
+
+
+@app.get("/download/ios")
+def download_ios_tipa():
+    tipa_path = DOWNLOADS_DIR / "GameMode-iOS-TrollStore.tipa"
+    ipa_path = DOWNLOADS_DIR / "GameMode-iOS-TrollStore.ipa"
+    pkg = tipa_path if tipa_path.exists() else ipa_path
+    if not pkg.exists():
+        raise HTTPException(status_code=404, detail="Chưa có file .tipa/.ipa iOS trên server (cần build bằng macOS/Xcode hoặc iPhone JB qua build_tipa.sh)")
+    return FileResponse(pkg, media_type="application/octet-stream", filename=pkg.name)
 
 
 @app.get("/download/shizuku")
@@ -1299,11 +1346,12 @@ def admin_save_settings(req: UpdateSettingsReq):
 @app.put("/api/admin/app-update", dependencies=[Depends(require_admin)])
 def admin_save_app_update(req: UpdateAppReleaseReq):
     db = get_db()
+    prefix = "ios_" if req.platform == "ios" else "android_"
     for k, v in {
-        "android_version_code": str(max(1, req.version_code)),
-        "android_version": req.version_name.strip() or "3.1",
-        "android_changelog": req.changelog.strip() or "Cập nhật mới",
-        "android_force_update": "1" if req.force_update else "0",
+        prefix + "version_code": str(max(1, req.version_code)),
+        prefix + "version": req.version_name.strip() or ("5.0" if req.platform == "ios" else "3.1"),
+        prefix + "changelog": req.changelog.strip() or "Cập nhật mới",
+        prefix + "force_update": "1" if req.force_update else "0",
     }.items():
         upsert_setting(db, k, v)
     db.commit()
