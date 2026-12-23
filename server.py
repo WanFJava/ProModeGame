@@ -270,9 +270,9 @@ def init_db() -> None:
         "bank_account": "",
         "bank_owner": "",
         "webhook_secret": "GM_WEBHOOK_SECRET_2026",
-        "android_version": "4.9.4 (All-in-One)",
-        "android_version_code": "19",
-        "android_changelog": "v4.9.4 PRO: Bổ sung ANDROID_USER_HOME, kiểm tra TCP socket & ADB_TRACE để bắt chính xác nguyên nhân treo khi ghép nối!",
+        "android_version": "5.0 (All-in-One)",
+        "android_version_code": "20",
+        "android_changelog": "v5.0 PRO: Nâng cấp toàn diện lõi ADB trực tiếp (TLSv1.3 + SPAKE2 chuẩn Shizuku, không còn treo daemon 8s), ghép nối mã 6 số siêu tốc <1s cho cả máy 64-bit và 32-bit (Galaxy A11)!",
         "android_force_update": "0",
     }
     for k, v in default_settings.items():
@@ -286,7 +286,7 @@ def init_db() -> None:
         cur_code = int(cur_v["v"]) if cur_v else 0
     except Exception:
         cur_code = 0
-    if cur_code < 19:
+    if cur_code < 20:
         for k in ("android_version", "android_version_code", "android_changelog"):
             db.execute("UPDATE settings SET v=? WHERE k=?", (default_settings[k], k))
 
