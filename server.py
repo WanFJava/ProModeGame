@@ -270,9 +270,9 @@ def init_db() -> None:
         "bank_account": "",
         "bank_owner": "",
         "webhook_secret": "GM_WEBHOOK_SECRET_2026",
-        "android_version": "4.9.2 (All-in-One)",
-        "android_version_code": "17",
-        "android_changelog": "v4.9.2 PRO: Sửa lỗi treo khi kiểm tra cập nhật trên Samsung/IPv6 + log chẩn đoán lỗi NSD/ADB ghép nối!",
+        "android_version": "4.9.3 (All-in-One)",
+        "android_version_code": "18",
+        "android_changelog": "v4.9.3 PRO: Đóng stdin khi chạy adb pair (sửa treo 8s) & hiển thị đầy đủ log từng IP ghép nối!",
         "android_force_update": "0",
     }
     for k, v in default_settings.items():
@@ -286,7 +286,7 @@ def init_db() -> None:
         cur_code = int(cur_v["v"]) if cur_v else 0
     except Exception:
         cur_code = 0
-    if cur_code < 17:
+    if cur_code < 18:
         for k in ("android_version", "android_version_code", "android_changelog"):
             db.execute("UPDATE settings SET v=? WHERE k=?", (default_settings[k], k))
 
