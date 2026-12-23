@@ -270,9 +270,9 @@ def init_db() -> None:
         "bank_account": "",
         "bank_owner": "",
         "webhook_secret": "GM_WEBHOOK_SECRET_2026",
-        "android_version": "4.9.1 (All-in-One)",
-        "android_version_code": "16",
-        "android_changelog": "v4.9.1 PRO: Hiển thị chi tiết chẩn đoán NSD/ADB khi ghép nối thất bại để xử lý chính xác lỗi từng dòng máy!",
+        "android_version": "4.9.2 (All-in-One)",
+        "android_version_code": "17",
+        "android_changelog": "v4.9.2 PRO: Sửa lỗi treo khi kiểm tra cập nhật trên Samsung/IPv6 + log chẩn đoán lỗi NSD/ADB ghép nối!",
         "android_force_update": "0",
     }
     for k, v in default_settings.items():
@@ -286,7 +286,7 @@ def init_db() -> None:
         cur_code = int(cur_v["v"]) if cur_v else 0
     except Exception:
         cur_code = 0
-    if cur_code < 16:
+    if cur_code < 17:
         for k in ("android_version", "android_version_code", "android_changelog"):
             db.execute("UPDATE settings SET v=? WHERE k=?", (default_settings[k], k))
 
@@ -653,6 +653,7 @@ def check_app_update(platform: str = "android", abi: str = "64bit"):
     except ValueError:
         vcode = 5
     dl_url = "/download/android-32bit" if abi == "32bit" else "/download/android"
+    print(f"[APP_UPDATE] platform={platform} abi={abi} -> vcode={vcode}", flush=True)
     return {
         "platform": platform,
         "abi": abi,
