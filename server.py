@@ -270,9 +270,9 @@ def init_db() -> None:
         "bank_account": "",
         "bank_owner": "",
         "webhook_secret": "GM_WEBHOOK_SECRET_2026",
-        "android_version": "4.8 (All-in-One)",
-        "android_version_code": "14",
-        "android_changelog": "v4.8 PRO: Giao diện Cyber-Tech mới (sơ đồ nhịp xung CPU/RAM), cảnh báo quá nhiệt vượt DND, ghép nối mã 6 số siêu nhanh + hỗ trợ OTA cho cả bản 32-bit (Galaxy A11)!",
+        "android_version": "4.9 (All-in-One)",
+        "android_version_code": "15",
+        "android_changelog": "v4.9 PRO: Sửa lỗi ghép nối mã 6 số trên Samsung/Android 11+, dọn thông báo cũ & thêm nút Đóng, tối ưu bản 32-bit (Galaxy A11)!",
         "android_force_update": "0",
     }
     for k, v in default_settings.items():
@@ -286,7 +286,7 @@ def init_db() -> None:
         cur_code = int(cur_v["v"]) if cur_v else 0
     except Exception:
         cur_code = 0
-    if cur_code < 14:
+    if cur_code < 15:
         for k in ("android_version", "android_version_code", "android_changelog"):
             db.execute("UPDATE settings SET v=? WHERE k=?", (default_settings[k], k))
 
