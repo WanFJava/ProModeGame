@@ -270,9 +270,9 @@ def init_db() -> None:
         "bank_account": "",
         "bank_owner": "",
         "webhook_secret": "GM_WEBHOOK_SECRET_2026",
-        "android_version": "5.1.1 (All-in-One)",
-        "android_version_code": "22",
-        "android_changelog": "v5.1.1 PRO: Fix tự động kết nối cổng Gỡ lỗi Wi-Fi ngay sau khi ghép nối mã 6 số (Samsung A11 / Android 11-12), chống xung đột mDNS & hiển thị đầy đủ chẩn đoán shell.",
+        "android_version": "5.1.2 (All-in-One)",
+        "android_version_code": "23",
+        "android_changelog": "v5.1.2 PRO: Khắc phục triệt để lỗi không thấy cổng ADB khi mdnsd tắt (Samsung A11 / Android 11-12) bằng tự dò cổng loopback trực tiếp & kết nối lại tức thì <1s!",
         "android_force_update": "0",
         "ios_version": "5.0 (TrollStore / JB)",
         "ios_version_code": "20",
@@ -290,7 +290,7 @@ def init_db() -> None:
         cur_code = int(cur_v["v"]) if cur_v else 0
     except Exception:
         cur_code = 0
-    if cur_code < 22:
+    if cur_code < 23:
         for k in ("android_version", "android_version_code", "android_changelog"):
             db.execute("UPDATE settings SET v=? WHERE k=?", (default_settings[k], k))
 
