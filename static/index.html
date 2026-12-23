@@ -343,9 +343,17 @@
       <div class="sec-title">Trung Tâm Tải Ứng Dụng (All-in-One)</div>
       <div class="sec-sub">Đã hợp nhất Shizuku vào 1 file duy nhất — Chỉ cần tải &amp; cài 1 app là chạy ngay!</div>
 
+      <div id="webUpdateBanner" class="card" style="display:none;margin-bottom:16px;border-color:rgba(56,189,248,0.45);background:linear-gradient(135deg, rgba(56,189,248,0.14), rgba(16,185,129,0.08));">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
+          <span class="pill" style="background:rgba(56,189,248,0.18);color:#38bdf8;border:1px solid rgba(56,189,248,0.4);">🔔 THÔNG BÁO CẬP NHẬT MỚI (64-BIT &amp; 32-BIT)</span>
+          <span id="webUpdateBadgeVer" style="font-size:12.5px;font-weight:700;color:#10b981;"></span>
+        </div>
+        <div id="webUpdateChangelog" style="font-size:13.5px;color:#e2e8f0;line-height:1.55;"></div>
+      </div>
+
       <div class="card" style="margin-bottom:20px;border-color:var(--border-strong);background:linear-gradient(160deg, rgba(16,185,129,0.12), var(--surface));">
         <span class="pill pill-green">ANDROID 11+ • TẤT CẢ TRONG 1 (KHÔNG CẦN SHIZUKU)</span>
-        <h3 style="font-size:22px;margin-bottom:8px;">Game Mode Pro v4.7 (All-in-One)</h3>
+        <h3 id="dlAndroidTitle" style="font-size:22px;margin-bottom:8px;">Game Mode Pro v4.8 (All-in-One)</h3>
         <p id="dlAndroidMeta" style="color:#cbd5e1;font-size:14px;line-height:1.65;margin-bottom:16px;">
           • <b>Nhập mã 6 số trực tiếp trên thanh thông báo (RemoteInput chuẩn Android 13–15)</b> — không cần thoát Cài đặt, không bị đóng cổng, không cần cài thêm Shizuku!<br/>
           • Giao diện Cyber-Tech mới có sơ đồ nhịp xung CPU/RAM trực tiếp, cảnh báo quá nhiệt vượt Không làm phiền (DND) và nút Khôi phục bình thường 1 chạm.<br/>
@@ -1129,6 +1137,20 @@
       const info = await infoRes.json();
       const plans = await plansRes.json();
 
+      if (info.android_version) {
+        const titleEl = document.getElementById("dlAndroidTitle");
+        if (titleEl) titleEl.textContent = "Game Mode Pro v" + info.android_version;
+      }
+      if (info.android_changelog) {
+        const banner = document.getElementById("webUpdateBanner");
+        const verEl = document.getElementById("webUpdateBadgeVer");
+        const logEl = document.getElementById("webUpdateChangelog");
+        if (banner && verEl && logEl) {
+          verEl.textContent = "Phiên bản v" + (info.android_version || "4.8") + " (Code " + (info.android_version_code || "14") + ")";
+          logEl.textContent = info.android_changelog;
+          banner.style.display = "block";
+        }
+      }
       if (info.android_apk_ready) {
         const mb = (info.android_apk_size_kb / 1024).toFixed(2);
         document.getElementById("btnDlAndroid").innerHTML = `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Tải bản 64-bit v${info.android_version} (${mb} MB)`;

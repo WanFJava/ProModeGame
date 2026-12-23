@@ -270,9 +270,9 @@ def init_db() -> None:
         "bank_account": "",
         "bank_owner": "",
         "webhook_secret": "GM_WEBHOOK_SECRET_2026",
-        "android_version": "4.7 (All-in-One)",
-        "android_version_code": "13",
-        "android_changelog": "v4.7 PRO: Hỗ trợ Android 11+, tự nhận diện hãng máy (Xiaomi/Oppo/Samsung), giữ Zalo/Messenger/Discord & nút Khôi phục nhanh trên thanh thông báo!",
+        "android_version": "4.8 (All-in-One)",
+        "android_version_code": "14",
+        "android_changelog": "v4.8 PRO: Giao diện Cyber-Tech mới (sơ đồ nhịp xung CPU/RAM), cảnh báo quá nhiệt vượt DND, ghép nối mã 6 số siêu nhanh + hỗ trợ OTA cho cả bản 32-bit (Galaxy A11)!",
         "android_force_update": "0",
     }
     for k, v in default_settings.items():
@@ -280,6 +280,15 @@ def init_db() -> None:
             db.execute("INSERT INTO settings (k, v) VALUES (?, ?) ON CONFLICT (k) DO NOTHING", (k, v))
         else:
             db.execute("INSERT OR IGNORE INTO settings (k, v) VALUES (?, ?)", (k, v))
+
+    cur_v = db.execute("SELECT v FROM settings WHERE k='android_version_code'").fetchone()
+    try:
+        cur_code = int(cur_v["v"]) if cur_v else 0
+    except Exception:
+        cur_code = 0
+    if cur_code < 14:
+        for k in ("android_version", "android_version_code", "android_changelog"):
+            db.execute("UPDATE settings SET v=? WHERE k=?", (default_settings[k], k))
 
     db.commit()
     db.close()
@@ -623,6 +632,8 @@ def public_info():
         "bank_account": st.get("bank_account", ""),
         "bank_owner": st.get("bank_owner", ""),
         "android_version": st.get("android_version", "3.0"),
+        "android_version_code": st.get("android_version_code", "14"),
+        "android_changelog": st.get("android_changelog", ""),
         "android_apk_ready": apk_path.exists(),
         "android_apk_size_kb": round(apk_path.stat().st_size / 1024, 1) if apk_path.exists() else 0,
         "android_32bit_apk_ready": apk_32_path.exists(),
@@ -633,7 +644,7 @@ def public_info():
 
 
 @app.get("/api/app-update")
-def check_app_update(platform: str = "android"):
+def check_app_update(platform: str = "android", abi: str = "64bit"):
     db = get_db()
     st = get_settings(db)
     db.close()
@@ -641,13 +652,15 @@ def check_app_update(platform: str = "android"):
         vcode = int(st.get("android_version_code", "5"))
     except ValueError:
         vcode = 5
+    dl_url = "/download/android-32bit" if abi == "32bit" else "/download/android"
     return {
         "platform": platform,
+        "abi": abi,
         "version_code": vcode,
         "version_name": st.get("android_version", "3.1"),
         "changelog": st.get("android_changelog", "Cải thiện hiệu năng & sửa lỗi."),
         "force_update": st.get("android_force_update", "0") == "1",
-        "download_url": "/download/android",
+        "download_url": dl_url,
     }
 
 
