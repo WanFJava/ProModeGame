@@ -270,9 +270,9 @@ def init_db() -> None:
         "bank_account": "",
         "bank_owner": "",
         "webhook_secret": "GM_WEBHOOK_SECRET_2026",
-        "android_version": "5.1.2 (All-in-One)",
-        "android_version_code": "23",
-        "android_changelog": "v5.1.2 PRO: Khắc phục triệt để lỗi không thấy cổng ADB khi mdnsd tắt (Samsung A11 / Android 11-12) bằng tự dò cổng loopback trực tiếp & kết nối lại tức thì <1s!",
+        "android_version": "5.3 (All-in-One)",
+        "android_version_code": "25",
+        "android_changelog": "v5.3 PRO (64-bit / 32-bit / Galaxy A11): Sửa lỗi lưu Switch cấu hình, thêm chế độ 'Cắt hết cả app đang gọi & Recents', Cảnh báo quá nhiệt chạy ngầm 15s khi đang trong trận, DNS Gaming hệ thống (1.1.1.1/8.8.8.8 không VPN), chọn mức GPU Downscale (0.85x/0.8x) & Khôi phục nguyên trạng 100%!",
         "android_force_update": "0",
         "ios_version": "5.0 (TrollStore / JB)",
         "ios_version_code": "20",
@@ -290,7 +290,7 @@ def init_db() -> None:
         cur_code = int(cur_v["v"]) if cur_v else 0
     except Exception:
         cur_code = 0
-    if cur_code < 23:
+    if cur_code < 25:
         for k in ("android_version", "android_version_code", "android_changelog"):
             db.execute("UPDATE settings SET v=? WHERE k=?", (default_settings[k], k))
 
