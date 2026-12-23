@@ -345,13 +345,19 @@
 
       <div class="card" style="margin-bottom:20px;border-color:var(--border-strong);background:linear-gradient(160deg, rgba(16,185,129,0.12), var(--surface));">
         <span class="pill pill-green">ANDROID 11+ • TẤT CẢ TRONG 1 (KHÔNG CẦN SHIZUKU)</span>
-        <h3 style="font-size:22px;margin-bottom:8px;">Game Mode Pro v4.4 (All-in-One)</h3>
+        <h3 style="font-size:22px;margin-bottom:8px;">Game Mode Pro v4.7 (All-in-One)</h3>
         <p id="dlAndroidMeta" style="color:#cbd5e1;font-size:14px;line-height:1.65;margin-bottom:16px;">
           • <b>Nhập mã 6 số trực tiếp trên thanh thông báo (RemoteInput chuẩn Android 13–15)</b> — không cần thoát Cài đặt, không bị đóng cổng, không cần cài thêm Shizuku!<br/>
-          • Giao diện Pro mới có thanh đo RAM trực quan, tự động kiểm tra cập nhật OTA và nút Khôi phục bình thường 1 chạm.<br/>
+          • Giao diện Cyber-Tech mới có sơ đồ nhịp xung CPU/RAM trực tiếp, cảnh báo quá nhiệt vượt Không làm phiền (DND) và nút Khôi phục bình thường 1 chạm.<br/>
           • Khóa bản quyền thương mại HTTPS + chữ ký số HMAC-SHA256.
         </p>
-        <a id="btnDlAndroid" class="btn btn-primary" style="min-width:280px;" href="/download/android"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Tải GameMode-Pro All-in-One (.apk)</a>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+          <a id="btnDlAndroid" class="btn btn-primary" style="min-width:260px;" href="/download/android"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Tải bản 64-bit (Chuẩn mới)</a>
+          <a id="btnDlAndroid32" class="btn btn-ghost" style="min-width:260px;border-color:rgba(56,189,248,0.45);color:#38bdf8;" href="/download/android-32bit"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Tải bản 32-bit (Galaxy A11 / máy cũ)</a>
+        </div>
+        <div style="font-size:12.5px;color:var(--muted);margin-top:10px;">
+          💡 Nếu máy báo <b>"Ứng dụng không tương thích"</b> (ví dụ Samsung Galaxy A11, A02s, máy chạy Android 32-bit), hãy tải <b>bản 32-bit</b> ở nút bên cạnh.
+        </div>
       </div>
 
       <div class="card" style="margin-bottom:18px;">
@@ -1125,7 +1131,11 @@
 
       if (info.android_apk_ready) {
         const mb = (info.android_apk_size_kb / 1024).toFixed(2);
-        document.getElementById("btnDlAndroid").innerHTML = `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Tải GameMode-Pro v${info.android_version} (${mb} MB)`;
+        document.getElementById("btnDlAndroid").innerHTML = `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Tải bản 64-bit v${info.android_version} (${mb} MB)`;
+      }
+      if (info.android_32bit_apk_ready) {
+        const mb32 = (info.android_32bit_apk_size_kb / 1024).toFixed(2);
+        document.getElementById("btnDlAndroid32").innerHTML = `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Tải bản 32-bit Galaxy A11 (${mb32} MB)`;
       }
 
       document.getElementById("plansGrid").innerHTML = plans.map(p => {

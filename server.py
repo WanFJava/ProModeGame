@@ -616,6 +616,7 @@ def public_info():
     st = get_settings(db)
     db.close()
     apk_path = DOWNLOADS_DIR / "GameMode-Android.apk"
+    apk_32_path = DOWNLOADS_DIR / "GameMode-Android-32bit.apk"
     shizuku_path = DOWNLOADS_DIR / "Shizuku.apk"
     return {
         "bank_id": st.get("bank_id", ""),
@@ -624,6 +625,8 @@ def public_info():
         "android_version": st.get("android_version", "3.0"),
         "android_apk_ready": apk_path.exists(),
         "android_apk_size_kb": round(apk_path.stat().st_size / 1024, 1) if apk_path.exists() else 0,
+        "android_32bit_apk_ready": apk_32_path.exists(),
+        "android_32bit_apk_size_kb": round(apk_32_path.stat().st_size / 1024, 1) if apk_32_path.exists() else 0,
         "shizuku_apk_ready": shizuku_path.exists(),
         "db_engine": "postgresql" if USE_PG else "sqlite",
     }
@@ -654,6 +657,14 @@ def download_android_apk():
     if not apk_path.exists():
         raise HTTPException(status_code=404, detail="Chưa có file APK Android trên server")
     return FileResponse(apk_path, media_type="application/vnd.android.package-archive", filename="GameMode-Pro-latest.apk")
+
+
+@app.get("/download/android-32bit")
+def download_android_32bit_apk():
+    apk_path = DOWNLOADS_DIR / "GameMode-Android-32bit.apk"
+    if not apk_path.exists():
+        raise HTTPException(status_code=404, detail="Chưa có file APK Android 32-bit trên server")
+    return FileResponse(apk_path, media_type="application/vnd.android.package-archive", filename="GameMode-Pro-32bit-latest.apk")
 
 
 @app.get("/download/shizuku")
