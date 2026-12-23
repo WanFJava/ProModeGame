@@ -274,9 +274,9 @@ def init_db() -> None:
         "android_version_code": "25",
         "android_changelog": "v5.3 PRO (64-bit / 32-bit / Galaxy A11): Sửa lỗi lưu Switch cấu hình, thêm chế độ 'Cắt hết cả app đang gọi & Recents', Cảnh báo quá nhiệt chạy ngầm 15s khi đang trong trận, DNS Gaming hệ thống (1.1.1.1/8.8.8.8 không VPN), chọn mức GPU Downscale (0.85x/0.8x) & Khôi phục nguyên trạng 100%!",
         "android_force_update": "0",
-        "ios_version": "5.0 (TrollStore / JB)",
-        "ios_version_code": "20",
-        "ios_changelog": "v5.0 PRO iOS: Giao diện Cyber-Tech mới (đồ thị xung CPU/RAM), giữ Zalo/Messenger/Discord, cảnh báo quá nhiệt vượt Tập trung, OTA Update, cảm biến nhiệt CPU chính xác & ép xả RAM sâu qua gmroothelper!",
+        "ios_version": "5.3 (TrollStore / JB)",
+        "ios_version_code": "21",
+        "ios_changelog": "v5.3 PRO iOS (TrollStore / JB): Mở rộng gmroothelper UID=0 đóng băng 35+ daemon root, diệt app Apple nền + .appex + WebKit, nút 'Cắt hết cả app đang gọi', cảnh báo quá nhiệt chạy ngầm 15s khi vào game, ép game nice -15 (canh 10s) + DARWIN_BG, chọn độ sáng & 1 chạm DNS Gaming .mobileconfig!",
         "ios_force_update": "0",
     }
     for k, v in default_settings.items():
@@ -299,7 +299,7 @@ def init_db() -> None:
         cur_ios_code = int(cur_ios["v"]) if cur_ios else 0
     except Exception:
         cur_ios_code = 0
-    if cur_ios_code < 20:
+    if cur_ios_code < 21:
         for k in ("ios_version", "ios_version_code", "ios_changelog"):
             db.execute("UPDATE settings SET v=? WHERE k=?", (default_settings[k], k))
 
