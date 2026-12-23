@@ -270,13 +270,13 @@ def init_db() -> None:
         "bank_account": "",
         "bank_owner": "",
         "webhook_secret": "GM_WEBHOOK_SECRET_2026",
-        "android_version": "5.0 (All-in-One)",
-        "android_version_code": "20",
-        "android_changelog": "v5.0 PRO: Nâng cấp toàn diện lõi ADB trực tiếp (TLSv1.3 + SPAKE2 chuẩn Shizuku, không còn treo daemon 8s), ghép nối mã 6 số siêu tốc <1s cho cả máy 64-bit và 32-bit (Galaxy A11)!",
+        "android_version": "5.1 (All-in-One)",
+        "android_version_code": "21",
+        "android_changelog": "v5.1 PRO: Tối ưu siêu tốc <1s (chỉ tắt app đang chạy), dọn RAM sâu (send-trim-memory + kill-all), mở khóa cache bản quyền tức thì, hỗ trợ bloat Xiaomi/Oppo/Vivo & giảm tải đồ họa.",
         "android_force_update": "0",
         "ios_version": "5.0 (TrollStore / JB)",
         "ios_version_code": "20",
-        "ios_changelog": "v5.0 PRO iOS: Giao diện Cyber-Tech mới (đồ thị xung CPU/RAM), giữ Zalo/Messenger/Discord, cảnh báo quá nhiệt vượt Tập trung, OTA Update & Anti-Ban Choicy!",
+        "ios_changelog": "v5.0 PRO iOS: Giao diện Cyber-Tech mới (đồ thị xung CPU/RAM), giữ Zalo/Messenger/Discord, cảnh báo quá nhiệt vượt Tập trung, OTA Update, cảm biến nhiệt CPU chính xác & ép xả RAM sâu qua gmroothelper!",
         "ios_force_update": "0",
     }
     for k, v in default_settings.items():
@@ -290,7 +290,7 @@ def init_db() -> None:
         cur_code = int(cur_v["v"]) if cur_v else 0
     except Exception:
         cur_code = 0
-    if cur_code < 20:
+    if cur_code < 21:
         for k in ("android_version", "android_version_code", "android_changelog"):
             db.execute("UPDATE settings SET v=? WHERE k=?", (default_settings[k], k))
 
