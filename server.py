@@ -271,9 +271,9 @@ def init_db() -> None:
         "bank_account": "",
         "bank_owner": "",
         "webhook_secret": "GM_WEBHOOK_SECRET_2026",
-        "android_version": "5.6 (All-in-One)",
-        "android_version_code": "28",
-        "android_changelog": "v5.6 PRO: Nâng cấp Cảnh báo quá nhiệt nổi ngay trong game khi máy nóng, thêm nút Chuông thông báo nền tảng, bổ sung Gói 1 Tuần (7 ngày) & tự đồng bộ ưu đãi theo thời gian thực!",
+        "android_version": "5.7 (All-in-One)",
+        "android_version_code": "29",
+        "android_changelog": "v5.7 PRO: Cài đè cập nhật thông minh giữ nguyên ghép nối & quyền đã cấp, tự khôi phục Key còn hạn theo thiết bị, thêm hộp thoại báo sẵn sàng tối ưu & cảnh báo khi chưa bật ghép nối sâu!",
         "android_force_update": "0",
         "ios_version": "5.6 (TrollStore / JB)",
         "ios_version_code": "24",
@@ -291,7 +291,7 @@ def init_db() -> None:
         cur_code = int(cur_v["v"]) if cur_v else 0
     except Exception:
         cur_code = 0
-    if cur_code < 28:
+    if cur_code < 29:
         for k in ("android_version", "android_version_code", "android_changelog"):
             db.execute("UPDATE settings SET v=? WHERE k=?", (default_settings[k], k))
 
@@ -460,6 +460,10 @@ class UpdateProfileReq(BaseModel):
 
 class VerifyReq(BaseModel):
     key: str
+    device_id: str
+
+
+class RecoverKeyReq(BaseModel):
     device_id: str
 
 
@@ -843,6 +847,55 @@ def verify_key(req: VerifyReq):
             "timestamp": ts,
             "sig": sign_license_response(key_code, device_id, exp_iso, ts),
         }
+    finally:
+        db.close()
+
+
+@app.post("/api/recover-key")
+def recover_key(req: RecoverKeyReq):
+    device_id = (req.device_id or "").strip()
+    if len(device_id) < 8 or not (device_id.startswith("GMA-") or device_id.startswith("GM-")):
+        raise HTTPException(status_code=400, detail="Mã thiết bị không hợp lệ")
+
+    db = get_db()
+    try:
+        rows = db.fetchall(
+            """
+            SELECT k.*, p.name AS plan_name
+            FROM license_keys k
+            LEFT JOIN plans p ON p.id = k.plan_id
+            WHERE k.device_id = ? AND k.status = 'active'
+            ORDER BY k.id DESC LIMIT 10
+            """,
+            (device_id,),
+        )
+        now = now_utc()
+        for row in rows:
+            exp_iso = row["expires_at"] or ""
+            if not exp_iso:
+                continue
+            try:
+                expires = datetime.fromisoformat(exp_iso)
+            except Exception:
+                continue
+            if expires <= now:
+                db.execute("UPDATE license_keys SET status='expired' WHERE id=?", (row["id"],))
+                continue
+            db.commit()
+            ts = int(time.time())
+            return {
+                "valid": True,
+                "key_code": row["key_code"],
+                "plan_id": row["plan_id"],
+                "plan_name": row["plan_name"] or row["plan_id"],
+                "is_free_trial": bool(row["is_free_trial"]),
+                "expires_at": exp_iso,
+                "remaining_seconds": int((expires - now).total_seconds()),
+                "timestamp": ts,
+                "sig": sign_license_response(row["key_code"], device_id, exp_iso, ts),
+            }
+        db.commit()
+        raise HTTPException(status_code=404, detail="Không tìm thấy Key còn hạn cho thiết bị này")
     finally:
         db.close()
 
