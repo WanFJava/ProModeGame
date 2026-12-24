@@ -271,13 +271,13 @@ def init_db() -> None:
         "bank_account": "",
         "bank_owner": "",
         "webhook_secret": "GM_WEBHOOK_SECRET_2026",
-        "android_version": "5.5 (All-in-One)",
-        "android_version_code": "27",
-        "android_changelog": "v5.5 PRO (64-bit / 32-bit / Galaxy A11): Thêm nút Chuông Thông báo nền tảng góc phải, bổ sung Gói 1 Tuần (7 ngày), tự động đồng bộ gói miễn phí & bảng giá theo Server theo thời gian thực!",
+        "android_version": "5.6 (All-in-One)",
+        "android_version_code": "28",
+        "android_changelog": "v5.6 PRO (64-bit / 32-bit / Galaxy A11): Nâng cấp Cảnh báo quá nhiệt PowerManager ThermalStatus (Android 10+) & Heads-up Banner nổi ngay trong game khi máy nóng!",
         "android_force_update": "0",
-        "ios_version": "5.5 (TrollStore / JB)",
-        "ios_version_code": "23",
-        "ios_changelog": "v5.5 PRO iOS (TrollStore / JB): Căn chỉnh chuẩn khung Thông báo nền tảng hết lệch trên mọi màn hình, thêm Gói 1 Tuần (7 ngày), đồng bộ gói miễn phí & bảng giá trực tiếp từ Server + giữ nóng Shader chống tụt 57fps!",
+        "ios_version": "5.6 (TrollStore / JB)",
+        "ios_version_code": "24",
+        "ios_changelog": "v5.6 PRO iOS (TrollStore / JB): Fix triệt để lỗi Cảnh báo quá nhiệt không hiện trong game do fork() chết ngầm — chuyển sang posix_spawn thermaldaemon đọc nhiệt độ + ThermalPressure mỗi 10s (ngưỡng 54°C CPU / 38°C Pin) bật popup nổi ngay cả khi đang chơi toàn màn hình!",
         "ios_force_update": "0",
     }
     for k, v in default_settings.items():
@@ -291,7 +291,7 @@ def init_db() -> None:
         cur_code = int(cur_v["v"]) if cur_v else 0
     except Exception:
         cur_code = 0
-    if cur_code < 27:
+    if cur_code < 28:
         for k in ("android_version", "android_version_code", "android_changelog"):
             db.execute("UPDATE settings SET v=? WHERE k=?", (default_settings[k], k))
 
@@ -300,7 +300,7 @@ def init_db() -> None:
         cur_ios_code = int(cur_ios["v"]) if cur_ios else 0
     except Exception:
         cur_ios_code = 0
-    if cur_ios_code < 23:
+    if cur_ios_code < 24:
         for k in ("ios_version", "ios_version_code", "ios_changelog"):
             db.execute("UPDATE settings SET v=? WHERE k=?", (default_settings[k], k))
 
