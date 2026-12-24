@@ -249,9 +249,10 @@ def init_db() -> None:
             )
 
     default_plans = [
-        ("day", "Gói Ngày (24 giờ)", "Trải nghiệm tối ưu sâu Shizuku & Anti-Ban trong 24 giờ", 24, 15000, 1),
-        ("month", "Gói Tháng (30 ngày)", "Phổ biến nhất • Tối ưu toàn diện suốt 30 ngày", 720, 99000, 1),
-        ("year", "Gói Năm (365 ngày)", "Tiết kiệm tối đa • Toàn quyền sử dụng & cập nhật 1 năm", 8760, 599000, 0),
+        ("day", "Gói Ngày (24 giờ)", "Trải nghiệm tối ưu sâu Shizuku & Anti-Ban trong 24 giờ", 24, 5000, 1),
+        ("week", "Gói Tuần (7 ngày)", "Chiến game mượt mà cả tuần • Tự động kích hoạt trong 3 giây", 168, 12000, 0),
+        ("month", "Gói Tháng (30 ngày)", "Phổ biến nhất • Tối ưu toàn diện suốt 30 ngày", 720, 25000, 0),
+        ("year", "Gói Năm (365 ngày)", "Tiết kiệm tối đa • Toàn quyền sử dụng & cập nhật 1 năm", 8760, 100000, 0),
     ]
     for p in default_plans:
         if db.is_pg:
@@ -270,13 +271,13 @@ def init_db() -> None:
         "bank_account": "",
         "bank_owner": "",
         "webhook_secret": "GM_WEBHOOK_SECRET_2026",
-        "android_version": "5.4 (All-in-One)",
-        "android_version_code": "26",
-        "android_changelog": "v5.4 PRO (64-bit / 32-bit / Galaxy A11): Gom cụm lệnh ADB/Shizuku chạy siêu nhanh ~1.5–3s (hỗ trợ cả không cần Shizuku & Shizuku), bảo vệ WebView/Bàn phím/Launcher hết lag & lỗi 401 khi thoát game, tách 2 pha Khôi phục nguyên trạng 100% hiệu ứng vuốt!",
+        "android_version": "5.5 (All-in-One)",
+        "android_version_code": "27",
+        "android_changelog": "v5.5 PRO (64-bit / 32-bit / Galaxy A11): Thêm nút Chuông Thông báo nền tảng góc phải, bổ sung Gói 1 Tuần (7 ngày), tự động đồng bộ gói miễn phí & bảng giá theo Server theo thời gian thực!",
         "android_force_update": "0",
-        "ios_version": "5.3 (TrollStore / JB)",
-        "ios_version_code": "21",
-        "ios_changelog": "v5.3 PRO iOS (TrollStore / JB): Mở rộng gmroothelper UID=0 đóng băng 35+ daemon root, diệt app Apple nền + .appex + WebKit, nút 'Cắt hết cả app đang gọi', cảnh báo quá nhiệt chạy ngầm 15s khi vào game, ép game nice -15 (canh 10s) + DARWIN_BG, chọn độ sáng & 1 chạm DNS Gaming .mobileconfig!",
+        "ios_version": "5.5 (TrollStore / JB)",
+        "ios_version_code": "23",
+        "ios_changelog": "v5.5 PRO iOS (TrollStore / JB): Căn chỉnh chuẩn khung Thông báo nền tảng hết lệch trên mọi màn hình, thêm Gói 1 Tuần (7 ngày), đồng bộ gói miễn phí & bảng giá trực tiếp từ Server + giữ nóng Shader chống tụt 57fps!",
         "ios_force_update": "0",
     }
     for k, v in default_settings.items():
@@ -290,7 +291,7 @@ def init_db() -> None:
         cur_code = int(cur_v["v"]) if cur_v else 0
     except Exception:
         cur_code = 0
-    if cur_code < 26:
+    if cur_code < 27:
         for k in ("android_version", "android_version_code", "android_changelog"):
             db.execute("UPDATE settings SET v=? WHERE k=?", (default_settings[k], k))
 
@@ -299,7 +300,7 @@ def init_db() -> None:
         cur_ios_code = int(cur_ios["v"]) if cur_ios else 0
     except Exception:
         cur_ios_code = 0
-    if cur_ios_code < 21:
+    if cur_ios_code < 23:
         for k in ("ios_version", "ios_version_code", "ios_changelog"):
             db.execute("UPDATE settings SET v=? WHERE k=?", (default_settings[k], k))
 
