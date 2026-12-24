@@ -249,7 +249,7 @@ def init_db() -> None:
             )
 
     default_plans = [
-        ("day", "Gói Ngày (24 giờ)", "Trải nghiệm tối ưu sâu Shizuku & Anti-Ban trong 24 giờ", 24, 5000, 1),
+        ("day", "Gói Ngày (24 giờ)", "Trải nghiệm tối ưu toàn diện & ổn định FPS trong 24 giờ", 24, 5000, 1),
         ("week", "Gói Tuần (7 ngày)", "Chiến game mượt mà cả tuần • Tự động kích hoạt trong 3 giây", 168, 12000, 0),
         ("month", "Gói Tháng (30 ngày)", "Phổ biến nhất • Tối ưu toàn diện suốt 30 ngày", 720, 25000, 0),
         ("year", "Gói Năm (365 ngày)", "Tiết kiệm tối đa • Toàn quyền sử dụng & cập nhật 1 năm", 8760, 100000, 0),
@@ -273,11 +273,11 @@ def init_db() -> None:
         "webhook_secret": "GM_WEBHOOK_SECRET_2026",
         "android_version": "5.6 (All-in-One)",
         "android_version_code": "28",
-        "android_changelog": "v5.6 PRO (64-bit / 32-bit / Galaxy A11): Nâng cấp Cảnh báo quá nhiệt PowerManager ThermalStatus (Android 10+) & Heads-up Banner nổi ngay trong game khi máy nóng!",
+        "android_changelog": "v5.6 PRO: Nâng cấp Cảnh báo quá nhiệt nổi ngay trong game khi máy nóng, thêm nút Chuông thông báo nền tảng, bổ sung Gói 1 Tuần (7 ngày) & tự đồng bộ ưu đãi theo thời gian thực!",
         "android_force_update": "0",
         "ios_version": "5.6 (TrollStore / JB)",
         "ios_version_code": "24",
-        "ios_changelog": "v5.6 PRO iOS (TrollStore / JB): Fix triệt để lỗi Cảnh báo quá nhiệt không hiện trong game do fork() chết ngầm — chuyển sang posix_spawn thermaldaemon đọc nhiệt độ + ThermalPressure mỗi 10s (ngưỡng 54°C CPU / 38°C Pin) bật popup nổi ngay cả khi đang chơi toàn màn hình!",
+        "ios_changelog": "v5.6 PRO (iOS): Cảnh báo quá nhiệt theo thời gian thực hiển thị ngay trong trận đấu, căn chỉnh lại khung Thông báo nền tảng gọn đẹp, bổ sung Gói 1 Tuần (7 ngày) & ổn định FPS xuyên suốt trận!",
         "ios_force_update": "0",
     }
     for k, v in default_settings.items():
@@ -303,6 +303,18 @@ def init_db() -> None:
     if cur_ios_code < 24:
         for k in ("ios_version", "ios_version_code", "ios_changelog"):
             db.execute("UPDATE settings SET v=? WHERE k=?", (default_settings[k], k))
+
+    cur_and_log = db.fetchone("SELECT v FROM settings WHERE k='android_changelog'")
+    if cur_and_log and any(x in (cur_and_log["v"] or "") for x in ("Galaxy A11", "PowerManager", "Binder")):
+        db.execute("UPDATE settings SET v=? WHERE k='android_changelog'", (default_settings["android_changelog"],))
+
+    cur_ios_log = db.fetchone("SELECT v FROM settings WHERE k='ios_changelog'")
+    if cur_ios_log and any(x in (cur_ios_log["v"] or "") for x in ("fork()", "posix_spawn", "ThermalPressure", "gmroothelper")):
+        db.execute("UPDATE settings SET v=? WHERE k='ios_changelog'", (default_settings["ios_changelog"],))
+
+    cur_day_plan = db.fetchone("SELECT description FROM plans WHERE id='day'")
+    if cur_day_plan and "Shizuku" in (cur_day_plan["description"] or ""):
+        db.execute("UPDATE plans SET description=? WHERE id='day'", (default_plans[0][2],))
 
     db.commit()
     db.close()
