@@ -207,14 +207,12 @@ function detectVisitorDevice() {
     if (bar && title && sub && cta) {
       bar.style.display = "flex";
       title.textContent = "Nhận diện thiết bị: " + devLbl;
-      sub.textContent = "Đã đưa các bản iOS (TrollStore/JB & iOS Zin No-JB) lên đầu trang để bạn tải nhanh.";
-      cta.textContent = "Tải bản iOS Lite No-JB";
-      cta.href = "/download/ios-stock";
+      sub.textContent = "Đã đưa bản iOS (TrollStore / Jailbreak) lên đầu trang để bạn tải nhanh.";
+      cta.textContent = "Tải GameMode-iOS (.tipa)";
+      cta.href = "/download/ios";
     }
     if (stack) {
       const jb = document.getElementById("dlIosJbCard");
-      const st = document.getElementById("dlIosStockCard");
-      if (st) stack.prepend(st);
       if (jb) stack.prepend(jb);
     }
     return devLbl;
@@ -939,7 +937,7 @@ async function loadInit() {
   if (heroBadge && info.android_version) {
     const shortAnd = String(info.android_version).split(" ")[0];
     const shortIos = String(info.ios_version || "5.6").split(" ")[0];
-    heroBadge.textContent = `Android v${shortAnd} • iOS v${shortIos} JB & Lite No-JB`;
+    heroBadge.textContent = `Android v${shortAnd} • iOS v${shortIos} (TrollStore / JB)`;
   }
 
   if (info.android_version) {
@@ -982,12 +980,6 @@ async function loadInit() {
     iosPill.textContent = "Đang cập nhật .tipa";
     btnIos.removeAttribute("href");
     btnIos.style.opacity = "0.6";
-  }
-
-  const btnIosStock = document.getElementById("btnDlIosStock");
-  if (info.ios_stock_ipa_ready && btnIosStock) {
-    const kb = Math.round(info.ios_stock_ipa_size_kb);
-    btnIosStock.innerHTML = `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Tải iOS Lite No-JB v2.0 (${kb} KB .ipa)`;
   }
 
   const freeNames = plans.filter(p => p.free_first_time).map(p => p.name.replace(/\s*\(.*?\)/g, ""));

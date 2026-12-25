@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/styles.css?v=61" />
+  <link rel="stylesheet" href="/static/styles.css?v=62" />
 </head>
 <body>
   <!-- Sticky Top Navbar -->
@@ -38,7 +38,7 @@
     <section id="page-home" class="page active">
       <div class="hero-grid">
         <div>
-          <span id="heroVersionBadge" class="pill pill-green">Android v6.0 Adaptive • iOS JB &amp; No-JB</span>
+          <span id="heroVersionBadge" class="pill pill-green">Android v6.0 Adaptive • iOS TrollStore / JB</span>
           <h1 class="hero-title">Tối ưu game chuyên sâu cho Android &amp; iOS</h1>
           <p class="hero-desc">
             Tự nhận diện cấu hình từng máy để giải phóng RAM, đóng băng app ngầm, ổn định FPS xuyên suốt trận đấu và khôi phục nguyên trạng chỉ với 1 chạm — an toàn 100%, không sửa file game.
@@ -96,7 +96,7 @@
 
       <div class="stat-strip">
         <div class="stat-item"><div class="stat-val num">3 giây</div><div class="stat-lbl">Duyệt đơn &amp; cấp Key tự động 24/7</div></div>
-        <div class="stat-item"><div class="stat-val num">3 phiên bản</div><div class="stat-lbl">Android 64/32-bit, iOS JB &amp; iOS No-JB</div></div>
+        <div class="stat-item"><div class="stat-val num">2 nền tảng</div><div class="stat-lbl">Android 64/32-bit &amp; iOS TrollStore/JB</div></div>
         <div class="stat-item"><div class="stat-val num">100%</div><div class="stat-lbl">An toàn tài khoản, không sửa file game</div></div>
         <div class="stat-item"><div id="statFreeVal" class="stat-val num">0đ</div><div id="statFreeLbl" class="stat-lbl">Ưu đãi trải nghiệm lần đầu</div></div>
       </div>
@@ -130,7 +130,7 @@
 
       <!-- Platform Comparison -->
       <div class="sec-head">
-        <h2 class="sec-title">So sánh nhanh 3 phiên bản</h2>
+        <h2 class="sec-title">So sánh nhanh các phiên bản</h2>
         <p class="sec-sub">Chọn đúng bản tương thích với điện thoại của bạn.</p>
       </div>
       <div class="card" style="margin-bottom:26px;">
@@ -156,12 +156,6 @@
                 <td data-label="Thiết bị">iPhone / iPad đã cài TrollStore hoặc Jailbreak (iOS 14+)</td>
                 <td data-label="Điểm mạnh">Tối ưu sâu tiến trình nền hệ thống, giữ nóng bộ nhớ đồ họa, cảnh báo nhiệt nổi vượt Tập trung ngay trong trận.</td>
                 <td data-label="Cách cài">Tải file .tipa và mở trực tiếp bằng TrollStore (cài vĩnh viễn không hết hạn).</td>
-              </tr>
-              <tr>
-                <td data-label="Phiên bản"><b>iOS Lite v2.0</b><br/><span class="pill pill-blue" style="margin-top:4px;">iOS zin No-JB</span></td>
-                <td data-label="Thiết bị">Mọi iPhone / iPad nguyên bản chưa Jailbreak (iOS 15+)</td>
-                <td data-label="Điểm mạnh">100% Sandbox an toàn, xả RAM thông minh, đo Ping/Jitter 12 gói, profile DNS AdGuard/1.1.1.1, Mini HUD PiP tùy chọn.</td>
-                <td data-label="Cách cài">Tải file .ipa và cài qua Sideloadly, AltStore, ESign hoặc chứng chỉ Apple.</td>
               </tr>
             </tbody>
           </table>
@@ -280,23 +274,6 @@
             <a id="btnDlIos" class="btn btn-sky" href="/download/ios">Tải GameMode-iOS v5.6 (.tipa)</a>
           </div>
           <div id="dlIosNote" style="font-size:12.5px;color:var(--muted);margin-top:10px;"></div>
-        </div>
-
-        <!-- iOS No-JB Lite Card -->
-        <div id="dlIosStockCard" class="card">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-            <span id="iosStockPill" class="pill pill-blue">iOS 15+ Zin • Không cần Jailbreak</span>
-            <span class="muted" style="font-size:12.5px;">An toàn 100% Sandbox (.ipa)</span>
-          </div>
-          <h3 id="dlIosStockTitle" style="font-size:20px;font-weight:800;margin-bottom:8px;">Game Mode Lite v2.0 (iOS No-Jailbreak)</h3>
-          <p style="color:var(--text-2);font-size:13.5px;line-height:1.65;">
-            • <b>Tối ưu chuẩn cho máy zin chưa JB:</b> Xả RAM thông minh tránh tự văng app, kiểm tra nghẽn mạng (VPN/5G/Ping/Jitter 12 gói), cài nhanh DNS Cloudflare / Google / AdGuard và Mini HUD PiP tùy chọn (tắt mặc định).<br/>
-            • <b>Hỗ trợ cài đặt:</b> Tải file <code>.ipa</code> và ký cài qua <b>Sideloadly</b>, <b>AltStore</b>, <b>ESign</b> hoặc chứng chỉ Apple.
-          </p>
-          <div class="dl-actions">
-            <a id="btnDlIosStock" class="btn btn-ghost" href="/download/ios-stock">Tải GameMode Lite No-JB v2.0 (.ipa)</a>
-            <a class="btn btn-ghost btn-sm" href="/download/dns-adguard.mobileconfig">Tải nhanh Profile DNS AdGuard</a>
-          </div>
         </div>
       </div>
     </section>
@@ -717,7 +694,7 @@
 
   <footer>
     <div>© 2026 <b>Game Mode Pro</b> — Tối ưu hiệu năng game &amp; bản quyền tự động 24/7</div>
-    <div>Hỗ trợ Android 11+, iOS TrollStore/JB &amp; iOS No-JB</div>
+    <div>Hỗ trợ Android 11+ &amp; iOS (TrollStore / Jailbreak)</div>
   </footer>
 
   <!-- Mobile Bottom Navigation -->
@@ -770,7 +747,7 @@
       <button class="chat-chip" onclick="sendChatPrompt('Máy mình nên tải bản nào?')">Chọn bản theo máy</button>
       <button class="chat-chip" onclick="sendChatPrompt('Xem bảng giá và gói miễn phí')">Bảng giá &amp; Free</button>
       <button class="chat-chip" onclick="sendChatPrompt('Hướng dẫn ghép nối 6 số không lỗi')">Lỗi mã 6 số</button>
-      <button class="chat-chip" onclick="sendChatPrompt('iPhone chưa jailbreak dùng được không?')">iPhone No-JB</button>
+      <button class="chat-chip" onclick="sendChatPrompt('Hỗ trợ iPhone / iOS như thế nào?')">Hỗ trợ iPhone / iOS</button>
       <button class="chat-chip" onclick="sendChatPrompt('Dùng app có bị khóa nick không?')">An toàn Anti-Ban</button>
     </div>
 
@@ -854,6 +831,6 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="/static/app.js?v=61"></script>
+  <script src="/static/app.js?v=62"></script>
 </body>
 </html>

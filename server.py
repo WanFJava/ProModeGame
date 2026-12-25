@@ -319,7 +319,6 @@ def init_db() -> None:
         "ios_version_code": "24",
         "ios_changelog": "v5.6 PRO (iOS): Cảnh báo quá nhiệt theo thời gian thực hiển thị ngay trong trận đấu, căn chỉnh lại khung Thông báo nền tảng gọn đẹp, bổ sung Gói 1 Tuần (7 ngày) & ổn định FPS xuyên suốt trận!",
         "ios_force_update": "0",
-        "ios_stock_version": "2.0 (No-JB Lite)",
         "support_contact": "",
         "gemini_api_key": "",
     }
@@ -793,7 +792,6 @@ def public_info():
     ios_tipa = DOWNLOADS_DIR / "GameMode-iOS-TrollStore.tipa"
     ios_ipa = DOWNLOADS_DIR / "GameMode-iOS-TrollStore.ipa"
     ios_pkg = ios_tipa if ios_tipa.exists() else ios_ipa
-    ios_stock_ipa = DOWNLOADS_DIR / "GameModeStock-NoJB.ipa"
     shizuku_path = DOWNLOADS_DIR / "Shizuku.apk"
     return {
         "bank_id": st.get("bank_id", ""),
@@ -812,9 +810,6 @@ def public_info():
         "ios_changelog": st.get("ios_changelog", ""),
         "ios_tipa_ready": ios_pkg.exists(),
         "ios_tipa_size_kb": round(ios_pkg.stat().st_size / 1024, 1) if ios_pkg.exists() else 0,
-        "ios_stock_version": st.get("ios_stock_version", "2.0 (No-JB Lite)"),
-        "ios_stock_ipa_ready": ios_stock_ipa.exists(),
-        "ios_stock_ipa_size_kb": round(ios_stock_ipa.stat().st_size / 1024, 1) if ios_stock_ipa.exists() else 0,
         "shizuku_apk_ready": shizuku_path.exists(),
         "db_engine": "postgresql" if USE_PG else "sqlite",
     }
@@ -881,14 +876,6 @@ def download_ios_tipa():
     if not pkg.exists():
         raise HTTPException(status_code=404, detail="Chưa có file .tipa/.ipa iOS trên server (cần build bằng macOS/Xcode hoặc iPhone JB qua build_tipa.sh)")
     return FileResponse(pkg, media_type="application/octet-stream", filename=pkg.name)
-
-
-@app.get("/download/ios-stock")
-def download_ios_stock_ipa():
-    ipa_path = DOWNLOADS_DIR / "GameModeStock-NoJB.ipa"
-    if not ipa_path.exists():
-        raise HTTPException(status_code=404, detail="Chưa có file GameModeStock-NoJB.ipa trên server")
-    return FileResponse(ipa_path, media_type="application/octet-stream", filename="GameModeLite-NoJB-v2.0.ipa")
 
 
 @app.get("/download/shizuku")
@@ -1851,7 +1838,6 @@ def support_chat(req: ChatReq, request: Request):
         plans = db.fetchall("SELECT * FROM plans ORDER BY duration_hours ASC")
         and_ver = st.get("android_version", "6.0 (Adaptive Pro)")
         ios_ver = st.get("ios_version", "5.6 (TrollStore / JB)")
-        ios_stock_ver = st.get("ios_stock_version", "2.0 (No-JB Lite)")
         support_contact = (st.get("support_contact") or "").strip()
         gemini_key = (st.get("gemini_api_key") or "").strip()
 
@@ -1909,16 +1895,16 @@ def support_chat(req: ChatReq, request: Request):
                 ],
             }
 
-        if any(k in low for k in ("iphone", "ipad", "ios", "trollstore", "jailbreak", "no jb", "no-jb", "chưa jb", "chua jb", "sideload")):
+        if any(k in low for k in ("iphone", "ipad", "ios", "trollstore", "jailbreak", "chưa jb", "chua jb")):
             return {
                 "reply": (
-                    f"Với iPhone / iPad có 2 bản chuyên biệt:\n"
-                    f"• Máy đã cài TrollStore hoặc Jailbreak: dùng Game Mode Pro iOS v{ios_ver} (.tipa) — tối ưu sâu hệ thống, cảnh báo nhiệt trong trận.\n"
-                    f"• Máy iOS zin chưa Jailbreak (iOS 15+): dùng Game Mode Lite v{ios_stock_ver} (.ipa, ký qua Sideloadly / AltStore / ESign) — an toàn 100% Sandbox, xả RAM chuẩn Jetsam, DNS AdGuard/1.1.1.1 & Mini HUD tùy chọn."
+                    f"Với iPhone / iPad, hiện Game Mode Pro hỗ trợ phiên bản iOS v{ios_ver} (.tipa) dành cho máy đã cài TrollStore hoặc Jailbreak (iOS 14+):\n"
+                    f"• Tối ưu sâu tiến trình nền hệ thống, giữ nóng bộ nhớ đồ họa giúp vào trận mượt ngay.\n"
+                    f"• Cảnh báo quá nhiệt theo thời gian thực ngay trong trận, DNS Gaming & khôi phục 1 chạm."
                 ),
                 "source": "assistant",
                 "actions": [
-                    {"label": "Mở Trung tâm Tải App", "type": "page", "value": "download"},
+                    {"label": "Tải GameMode-iOS (.tipa)", "type": "page", "value": "download"},
                     {"label": "Xem Bảng giá", "type": "page", "value": "pricing"},
                 ],
             }
@@ -1995,8 +1981,7 @@ def support_chat(req: ChatReq, request: Request):
         if gemini_key:
             ctx_facts = (
                 f"Phiên bản Android mới nhất: v{and_ver} (64-bit & 32-bit, Android 11+).\n"
-                f"Phiên bản iOS JB/TrollStore: v{ios_ver} (.tipa).\n"
-                f"Phiên bản iOS chưa JB: v{ios_stock_ver} (.ipa, iOS 15+).\n"
+                f"Phiên bản iOS TrollStore/Jailbreak: v{ios_ver} (.tipa, iOS 14+).\n"
                 f"Bảng giá hiện tại:\n" + "\n".join(plan_lines) + "\n"
                 f"An toàn 100% Anti-Ban (không sửa file game). Thanh toán VietQR tự động 3 giây. Liên hệ hỗ trợ: {support_contact or 'qua mục Báo lỗi trong app'}."
             )
@@ -2015,7 +2000,7 @@ def support_chat(req: ChatReq, request: Request):
         return {
             "reply": (
                 "Mình là Trợ lý Game Mode Pro 24/7! Mình có thể giúp bạn ngay:\n"
-                "• Tư vấn chọn đúng bản cho điện thoại của bạn (Android 64/32-bit, iOS JB hoặc No-JB)\n"
+                "• Tư vấn chọn đúng bản cho điện thoại của bạn (Android 64/32-bit hoặc iOS TrollStore/JB)\n"
                 "• Xem bảng giá & gói đang Miễn phí lần đầu\n"
                 "• Sửa lỗi ghép nối 6 số, Shizuku, chống nóng/lag\n"
                 "• Tra cứu đơn hàng & Key (chỉ cần gõ mã ORD... hoặc GMA-... vào đây)"
