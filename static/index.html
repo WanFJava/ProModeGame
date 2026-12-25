@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/styles.css?v=63" />
+  <link rel="stylesheet" href="/static/styles.css?v=64" />
 </head>
 <body>
   <!-- Sticky Top Navbar -->
@@ -31,6 +31,22 @@
       <div class="nav-auth" id="navAuthArea"></div>
     </div>
   </nav>
+
+  <!-- Sticky Pending Payment Resume Bar -->
+  <div id="pendingOrderBar" class="pending-bar" role="region" aria-label="Đơn hàng đang chờ thanh toán">
+    <div class="pending-bar-info">
+      <div class="pending-bar-title">
+        <span class="pulse-dot"></span>
+        <span>Đơn <b id="pendingBarCode" class="mono">ORD------</b> đang chờ thanh toán</span>
+        <span id="pendingBarClock" class="pending-bar-clock mono num">10:00</span>
+      </div>
+      <div id="pendingBarSub" class="pending-bar-sub">Chạm "Mở lại QR" để tiếp tục thanh toán không cần tạo đơn mới</div>
+    </div>
+    <div class="pending-bar-actions">
+      <button class="btn btn-amber btn-xs" onclick="reopenPendingOrderModal()">Mở lại mã QR</button>
+      <button class="btn btn-ghost btn-xs" style="color:#fca5a5;border-color:rgba(244,63,94,0.35);" onclick="cancelPendingOrderFromBar()">Hủy đơn</button>
+    </div>
+  </div>
 
   <!-- Main Content -->
   <main class="container">
@@ -833,23 +849,37 @@
   </div>
 
   <!-- Payment / Key Result Modal -->
-  <div id="payModal" class="modal-backdrop" onclick="if(event.target===this)closeModal()">
-    <div class="modal">
-      <button class="modal-close" onclick="closeModal()">✕</button>
+  <div id="payModal" class="modal-backdrop" onclick="if(event.target===this)onPayBackdropClick()">
+    <div class="modal" id="payModalBox">
+      <button class="modal-close" onclick="closeModal()" aria-label="Thu gọn hoặc đóng cửa sổ">✕</button>
       <div id="modalTitle" style="font-size:18px;font-weight:800;margin-bottom:6px;padding-right:34px;"></div>
       <div id="modalBody" style="font-size:13.5px;color:var(--text-2);line-height:1.6;"></div>
+      <div id="modalConflictArea" style="display:none;margin-top:14px;"></div>
       <div id="modalQrArea" style="display:none;">
-        <img id="modalQrImg" class="qr-img" alt="Mã thanh toán VietQR" />
+        <div class="qr-wrap" id="modalQrWrap">
+          <div class="qr-loader" id="modalQrLoader">
+            <span class="qr-spinner"></span>
+            <span>Đang tải mã VietQR...</span>
+          </div>
+          <img id="modalQrImg" class="qr-img" alt="Mã thanh toán VietQR" />
+        </div>
         <div id="modalQrInfo" style="background:var(--inset);border:1px solid var(--border);border-radius:12px;padding:12px;font-size:13px;line-height:1.8;"></div>
         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
           <button class="btn btn-ghost btn-sm" onclick="copyText(activeOrderBankAcc, 'Đã copy Số tài khoản!')">Copy STK</button>
           <button class="btn btn-amber btn-sm" onclick="copyText(activeOrderCode, 'Đã copy Nội dung CK!')">Copy Nội dung CK</button>
         </div>
-        <button class="btn btn-sky btn-sm btn-block" style="margin-top:8px;" onclick="saveActiveQrImage()">Tải ảnh mã QR (quét trên điện thoại)</button>
+        <button id="btnSaveQr" class="btn btn-sky btn-sm btn-block" style="margin-top:8px;" onclick="saveActiveQrImage()">Lưu ảnh mã QR (quét trên điện thoại)</button>
+        <div id="iosQrHint" class="qr-ios-hint"></div>
         <div id="modalCountdown" style="text-align:center;font-size:13px;font-weight:700;color:#fbbf24;margin-top:12px;">
           <span class="pulse-dot"></span>Giữ đơn còn lại: <span id="countdownClock" class="mono num">10:00</span>
         </div>
-        <button class="btn btn-danger btn-sm btn-block" style="margin-top:10px;" onclick="cancelCurrentOrder()">Hủy đơn thanh toán này</button>
+        <div style="text-align:center;font-size:11.5px;color:var(--muted);margin-top:4px;">
+          Nếu lỡ bấm ✕ đóng cửa sổ, đơn vẫn được giữ trên thanh vàng phía trên để mở lại bất cứ lúc nào.
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
+          <button class="btn btn-ghost btn-sm" onclick="closeModal()">Thu gọn (giữ đơn)</button>
+          <button class="btn btn-danger btn-sm" onclick="cancelCurrentOrder()">Hủy đơn này</button>
+        </div>
       </div>
       <div id="modalKeyArea" style="display:none;">
         <div id="modalKeyCode" class="key-box"></div>
@@ -860,6 +890,6 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="/static/app.js?v=63"></script>
+  <script src="/static/app.js?v=64"></script>
 </body>
 </html>

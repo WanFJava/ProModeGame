@@ -7,6 +7,18 @@ let activeKeyCode = "";
 let activeOrderCode = "";
 let activeOrderBankAcc = "";
 let activeQrUrl = "";
+let activeQrPngBlob = null;
+let activeQrPngCode = "";
+let pendingOrder = null;
+let isSubmittingOrder = false;
+let isSavingQr = false;
+let lastOrderSubmitAt = 0;
+const PENDING_ORDER_STORAGE_KEY = "gm_pending_order_v1";
+
+function isIosDevice() {
+  const ua = navigator.userAgent || "";
+  return /iPad|iPhone|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+}
 
 // Admin state cache for instant client-side search & filtering
 let adminCache = {
@@ -353,7 +365,9 @@ async function loadAccountData() {
       <td data-label="Gói">${escHtml(o.plan_name || o.plan_id)}</td>
       <td data-label="Số tiền" class="num">${fmtVND(o.amount_vnd)}</td>
       <td data-label="Trạng thái">${statusPill(o.status)}</td>
-      <td data-label="Key" class="mono" style="color:var(--accent-bright);">${escHtml(o.key_code || "—")}</td>
+      <td data-label="Key" class="mono" style="color:var(--accent-bright);">
+        ${o.key_code ? escHtml(o.key_code) : (o.status === "pending" ? `<button class="btn btn-amber btn-xs" onclick="reopenOrderByCode('${escHtml(o.order_code)}')">Mở lại QR</button>` : "—")}
+      </td>
       <td data-label="Thời gian" style="font-size:12px;">${fmtTime(o.created_at)}</td>
     </tr>
   `).join("") || '<tr class="empty-row"><td class="cell-empty" colspan="6" style="color:var(--muted);">Chưa có lịch sử đơn hàng.</td></tr>';
@@ -1010,8 +1024,8 @@ async function loadInit() {
           </ul>
         </div>
         <div style="display:flex;flex-direction:column;gap:8px;">
-          ${p.free_first_time ? `<button class="btn btn-primary btn-block" onclick="submitOrder('${escHtml(p.id)}', true)">Nhận Miễn phí lần đầu (0đ)</button>` : ""}
-          <button class="btn ${p.free_first_time ? "btn-ghost" : "btn-amber"} btn-block" onclick="submitOrder('${escHtml(p.id)}', false)">Mua qua VietQR</button>
+          ${p.free_first_time ? `<button class="btn btn-primary btn-block plan-buy-btn" onclick="submitOrder('${escHtml(p.id)}', true, this)">Nhận Miễn phí lần đầu (0đ)</button>` : ""}
+          <button class="btn ${p.free_first_time ? "btn-ghost" : "btn-amber"} btn-block plan-buy-btn" onclick="submitOrder('${escHtml(p.id)}', false, this)">Mua qua VietQR</button>
         </div>
       </div>
     `;
@@ -1028,19 +1042,161 @@ async function loadInit() {
   } else if (urlParams.get("device")) {
     goPage("pricing");
   }
+
+  restorePendingOrderOnBoot();
 }
 
-function openModal(title, bodyHtml, qrData, keyCode) {
+/* ---------------- Persistent Pending Order + iOS QR Save + Anti-Spam Checkout ---------------- */
+
+function getPendingRemainingSeconds() {
+  if (!pendingOrder || !pendingOrder.expires_at_ms) return 0;
+  return Math.max(0, Math.floor((pendingOrder.expires_at_ms - Date.now()) / 1000));
+}
+
+function fmtMMSS(sec) {
+  const s = Math.max(0, Number(sec) || 0);
+  return `${String(Math.floor(s / 60)).padStart(2, "0")}:${String(s % 60).padStart(2, "0")}`;
+}
+
+function savePendingOrder(data) {
+  if (!data || !data.order_code) return;
+  const remSec = Math.max(0, Number(data.expires_in_seconds ?? 600));
+  pendingOrder = {
+    order_code: data.order_code,
+    plan_id: data.plan_id || "",
+    plan_name: data.plan_name || data.plan_id || "Gói bản quyền",
+    device_id: data.device_id || (document.getElementById("deviceId")?.value.trim() || ""),
+    amount_vnd: Number(data.amount_vnd || 0),
+    bank_id: data.bank_id || "",
+    bank_account: data.bank_account || "",
+    bank_owner: data.bank_owner || "",
+    qr_url: data.qr_url || `/api/orders/${encodeURIComponent(data.order_code)}/qr`,
+    expires_at_ms: Date.now() + remSec * 1000
+  };
+  try {
+    localStorage.setItem(PENDING_ORDER_STORAGE_KEY, JSON.stringify(pendingOrder));
+  } catch (e) {}
+  updatePendingBarUI();
+  startCountdownLoop();
+  startPolling(pendingOrder.order_code);
+}
+
+function clearPendingOrder() {
+  pendingOrder = null;
+  activeOrderCode = "";
+  activeQrUrl = "";
+  try { localStorage.removeItem(PENDING_ORDER_STORAGE_KEY); } catch (e) {}
+  if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+  if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
+  updatePendingBarUI();
+}
+
+function updatePendingBarUI() {
+  const bar = document.getElementById("pendingOrderBar");
+  if (!bar) return;
+  const modalOpen = document.getElementById("payModal")?.classList.contains("open");
+  const rem = getPendingRemainingSeconds();
+  if (!pendingOrder || rem <= 0 || modalOpen) {
+    bar.classList.remove("visible");
+    return;
+  }
+  const codeEl = document.getElementById("pendingBarCode");
+  const clockEl = document.getElementById("pendingBarClock");
+  const subEl = document.getElementById("pendingBarSub");
+  if (codeEl) codeEl.textContent = pendingOrder.order_code;
+  if (clockEl) clockEl.textContent = fmtMMSS(rem);
+  if (subEl) subEl.textContent = `${pendingOrder.plan_name} • ${fmtVND(pendingOrder.amount_vnd)} — Chạm "Mở lại mã QR" để quét tiếp`;
+  bar.classList.add("visible");
+}
+
+function startCountdownLoop() {
+  if (countdownTimer) clearInterval(countdownTimer);
+  const tick = () => {
+    if (!pendingOrder) {
+      clearInterval(countdownTimer);
+      countdownTimer = null;
+      return;
+    }
+    const rem = getPendingRemainingSeconds();
+    const formatted = fmtMMSS(rem);
+    const modalClock = document.getElementById("countdownClock");
+    const barClock = document.getElementById("pendingBarClock");
+    if (modalClock) modalClock.textContent = formatted;
+    if (barClock) barClock.textContent = formatted;
+    if (rem <= 0) {
+      clearInterval(countdownTimer);
+      countdownTimer = null;
+      pollOrderOnce(pendingOrder.order_code);
+    }
+  };
+  tick();
+  countdownTimer = setInterval(tick, 1000);
+}
+
+function isPayModalShowingQr() {
+  const modal = document.getElementById("payModal");
+  const qrArea = document.getElementById("modalQrArea");
+  return !!(modal && modal.classList.contains("open") && qrArea && qrArea.style.display !== "none" && pendingOrder);
+}
+
+function onPayBackdropClick() {
+  if (isPayModalShowingQr()) {
+    const box = document.getElementById("payModalBox");
+    if (box) {
+      box.classList.remove("nudge");
+      void box.offsetWidth;
+      box.classList.add("nudge");
+    }
+    showToast("Bấm nút ✕ hoặc 'Thu gọn' để ẩn cửa sổ — đơn vẫn được giữ nguyên!");
+    return;
+  }
+  closeModal();
+}
+
+function openModal(title, bodyHtml, qrData, keyCode, conflictHtml = "") {
   document.getElementById("modalTitle").textContent = title;
   document.getElementById("modalBody").innerHTML = bodyHtml;
   const qrArea = document.getElementById("modalQrArea");
   const keyArea = document.getElementById("modalKeyArea");
+  const conflictArea = document.getElementById("modalConflictArea");
+
+  if (conflictArea) {
+    if (conflictHtml) {
+      conflictArea.innerHTML = conflictHtml;
+      conflictArea.style.display = "block";
+    } else {
+      conflictArea.innerHTML = "";
+      conflictArea.style.display = "none";
+    }
+  }
 
   if (qrData && qrData.bank_account) {
     activeOrderCode = qrData.order_code;
     activeOrderBankAcc = qrData.bank_account;
-    activeQrUrl = `https://img.vietqr.io/image/${encodeURIComponent(qrData.bank_id)}-${encodeURIComponent(qrData.bank_account)}-compact2.png?amount=${qrData.amount_vnd}&addInfo=${encodeURIComponent(qrData.order_code)}&accountName=${encodeURIComponent(qrData.bank_owner || "")}`;
-    document.getElementById("modalQrImg").src = activeQrUrl;
+    activeQrUrl = qrData.qr_url || `/api/orders/${encodeURIComponent(qrData.order_code)}/qr`;
+
+    const qrWrap = document.getElementById("modalQrWrap");
+    const qrImg = document.getElementById("modalQrImg");
+    const qrLoader = document.getElementById("modalQrLoader");
+    if (qrWrap && qrImg) {
+      qrWrap.classList.add("loading");
+      if (qrLoader) qrLoader.innerHTML = '<span class="qr-spinner"></span><span>Đang tải mã VietQR...</span>';
+      qrImg.onload = () => {
+        qrWrap.classList.remove("loading");
+        prefetchActiveQrPng(activeOrderCode, activeQrUrl);
+      };
+      qrImg.onerror = () => {
+        if (qrLoader) {
+          qrLoader.innerHTML = `<span style="color:#dc2626;">Không tải được ảnh QR</span><button class="btn btn-amber btn-xs" onclick="reloadModalQrImg()">Tải lại ảnh</button>`;
+        }
+      };
+      qrImg.src = activeQrUrl;
+      if (qrImg.complete && qrImg.naturalWidth > 0) {
+        qrWrap.classList.remove("loading");
+        prefetchActiveQrPng(activeOrderCode, activeQrUrl);
+      }
+    }
+
     document.getElementById("modalQrInfo").innerHTML = `
       <div>Ngân hàng: <b>${escHtml(qrData.bank_id)}</b></div>
       <div>Số tài khoản: <b class="mono">${escHtml(qrData.bank_account)}</b></div>
@@ -1048,8 +1204,18 @@ function openModal(title, bodyHtml, qrData, keyCode) {
       <div>Số tiền: <b class="num" style="color:var(--accent-bright);">${fmtVND(qrData.amount_vnd)}</b></div>
       <div>Nội dung CK (bắt buộc đúng): <b class="mono" style="color:#fbbf24;font-size:15px;">${escHtml(qrData.order_code)}</b></div>
     `;
+
+    const saveBtn = document.getElementById("btnSaveQr");
+    const hintEl = document.getElementById("iosQrHint");
+    if (isIosDevice()) {
+      if (saveBtn) saveBtn.textContent = "Lưu ảnh mã QR vào Thư viện ảnh";
+      if (hintEl) hintEl.innerHTML = "<b>Mẹo iPhone:</b> Bấm nút trên rồi chọn <b>Lưu hình ảnh</b>, hoặc <b>nhấn giữ trực tiếp</b> lên mã QR phía trên để lưu vào Thư viện ảnh.";
+    } else {
+      if (saveBtn) saveBtn.textContent = "Tải ảnh mã QR (.PNG) về máy";
+      if (hintEl) hintEl.innerHTML = "Mở App Ngân hàng → chọn <b>Quét mã QR</b> → chọn <b>ảnh từ thư viện</b> để thanh toán nhanh.";
+    }
+
     qrArea.style.display = "block";
-    startCountdown(qrData.expires_in_seconds || 600);
   } else {
     qrArea.style.display = "none";
   }
@@ -1063,53 +1229,326 @@ function openModal(title, bodyHtml, qrData, keyCode) {
   }
 
   document.getElementById("payModal").classList.add("open");
+  updatePendingBarUI();
 }
 
-function saveActiveQrImage() {
-  if (!activeQrUrl) return;
-  fetch(activeQrUrl).then(r => r.blob()).then(blob => {
-    const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
-    a.download = `VietQR-${activeOrderCode || "GameModePro"}.png`;
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
-    showToast("Đã tải ảnh QR! Mở app ngân hàng chọn quét từ ảnh.");
-  }).catch(() => {
-    window.open(activeQrUrl, "_blank");
+function reloadModalQrImg() {
+  const qrWrap = document.getElementById("modalQrWrap");
+  const qrImg = document.getElementById("modalQrImg");
+  const qrLoader = document.getElementById("modalQrLoader");
+  if (!qrImg || !activeQrUrl) return;
+  if (qrWrap) qrWrap.classList.add("loading");
+  if (qrLoader) qrLoader.innerHTML = '<span class="qr-spinner"></span><span>Đang tải lại mã QR...</span>';
+  qrImg.src = activeQrUrl + (activeQrUrl.includes("?") ? "&" : "?") + "t=" + Date.now();
+}
+
+function rasterizeSvgBlobToPng(svgBlob) {
+  return new Promise((resolve, reject) => {
+    const objUrl = URL.createObjectURL(svgBlob);
+    const img = new Image();
+    img.onload = () => {
+      try {
+        const w = Math.max(img.naturalWidth || 540, 540) * 2;
+        const h = Math.max(img.naturalHeight || 640, 640) * 2;
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        URL.revokeObjectURL(objUrl);
+        canvas.toBlob(pngBlob => {
+          if (pngBlob) resolve(pngBlob);
+          else reject(new Error("Canvas export failed"));
+        }, "image/png");
+      } catch (err) {
+        URL.revokeObjectURL(objUrl);
+        reject(err);
+      }
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(objUrl);
+      reject(new Error("SVG load failed"));
+    };
+    img.src = objUrl;
   });
 }
 
-function closeModal() {
-  document.getElementById("payModal").classList.remove("open");
-  if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
-  if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
+async function prefetchActiveQrPng(orderCode, qrUrl) {
+  if (!orderCode || !qrUrl) return;
+  if (activeQrPngCode === orderCode && activeQrPngBlob) return;
+  try {
+    const res = await fetch(qrUrl);
+    if (!res.ok) return;
+    let blob = await res.blob();
+    if (!blob.type || blob.type.includes("svg")) {
+      blob = await rasterizeSvgBlobToPng(blob);
+    }
+    if (activeOrderCode === orderCode) {
+      activeQrPngBlob = blob;
+      activeQrPngCode = orderCode;
+    }
+  } catch (e) {}
 }
 
-function startCountdown(seconds) {
-  if (countdownTimer) clearInterval(countdownTimer);
-  let rem = Math.max(0, Number(seconds) || 600);
-  const clock = document.getElementById("countdownClock");
-  const tick = () => {
-    const m = String(Math.floor(rem / 60)).padStart(2, "0");
-    const s = String(rem % 60).padStart(2, "0");
-    if (clock) clock.textContent = `${m}:${s}`;
-    if (rem <= 0) { clearInterval(countdownTimer); countdownTimer = null; }
-    rem--;
-  };
-  tick();
-  countdownTimer = setInterval(tick, 1000);
+async function saveActiveQrImage() {
+  if (!activeQrUrl || isSavingQr) return;
+
+  // Fast-path for iOS Safari: invoke navigator.share() synchronously inside user gesture using pre-cached PNG!
+  if (isIosDevice() && navigator.share && activeQrPngBlob && activeQrPngCode === activeOrderCode) {
+    const ext = activeQrPngBlob.type.includes("jpeg") ? "jpg" : "png";
+    const file = new File([activeQrPngBlob], `VietQR-${activeOrderCode || "GameModePro"}.${ext}`, {
+      type: activeQrPngBlob.type || "image/png"
+    });
+    const canShareFiles = !navigator.canShare || navigator.canShare({ files: [file] });
+    if (canShareFiles) {
+      isSavingQr = true;
+      try {
+        await navigator.share({
+          files: [file],
+          title: `Mã VietQR ${activeOrderCode || ""}`.trim()
+        });
+        showToast("Chọn 'Lưu hình ảnh' để lưu mã QR vào Thư viện ảnh!");
+        return;
+      } catch (shareErr) {
+        if (shareErr && shareErr.name === "AbortError") return;
+      } finally {
+        isSavingQr = false;
+      }
+    }
+  }
+
+  isSavingQr = true;
+  const btn = document.getElementById("btnSaveQr");
+  const oldHtml = btn ? btn.innerHTML : "";
+  if (btn) {
+    btn.disabled = true;
+    btn.innerHTML = '<span class="btn-spin"></span><span>Đang chuẩn bị ảnh PNG...</span>';
+  }
+
+  try {
+    let blob = (activeQrPngBlob && activeQrPngCode === activeOrderCode) ? activeQrPngBlob : null;
+    if (!blob) {
+      const res = await fetch(activeQrUrl);
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      blob = await res.blob();
+      // Ensure 100% real raster PNG (never SVG, so iOS Photos & banking apps always accept it!)
+      if (!blob.type || blob.type.includes("svg")) {
+        blob = await rasterizeSvgBlobToPng(blob);
+      }
+      activeQrPngBlob = blob;
+      activeQrPngCode = activeOrderCode;
+    }
+
+    const ext = blob.type.includes("jpeg") ? "jpg" : "png";
+    const fileName = `VietQR-${activeOrderCode || "GameModePro"}.${ext}`;
+    const file = new File([blob], fileName, { type: blob.type || "image/png" });
+
+    // iOS Safari / Mobile: open native Share Sheet so 1 tap on "Lưu hình ảnh" saves straight into Photos!
+    if (isIosDevice() && navigator.share) {
+      const canShareFiles = !navigator.canShare || navigator.canShare({ files: [file] });
+      if (canShareFiles) {
+        try {
+          await navigator.share({
+            files: [file],
+            title: `Mã VietQR ${activeOrderCode || ""}`.trim()
+          });
+          showToast("Chọn 'Lưu hình ảnh' trong bảng chia sẻ để lưu vào Thư viện ảnh!");
+          return;
+        } catch (shareErr) {
+          if (shareErr && shareErr.name === "AbortError") return;
+        }
+      }
+      // Fallback on older iOS in-app webviews (NEVER redirect away to img.vietqr.io!)
+      showToast("Nhấn giữ trực tiếp vào ảnh QR phía trên → chọn 'Lưu vào Ảnh'!");
+      return;
+    }
+
+    // Desktop & Android Chrome: clean same-origin PNG blob download
+    const objUrl = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = objUrl;
+    a.download = fileName;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(objUrl), 10000);
+    showToast("Đã tải ảnh mã QR! Mở app ngân hàng chọn quét từ ảnh.");
+  } catch (e) {
+    if (isIosDevice()) {
+      showToast("Nhấn giữ trực tiếp vào ảnh mã QR phía trên → chọn 'Lưu vào Ảnh'!", true);
+    } else {
+      window.location.href = activeQrUrl + (activeQrUrl.includes("?") ? "&" : "?") + "download=1";
+    }
+  } finally {
+    isSavingQr = false;
+    if (btn) {
+      btn.disabled = false;
+      btn.innerHTML = oldHtml || (isIosDevice() ? "Lưu ảnh mã QR vào Thư viện ảnh" : "Tải ảnh mã QR (.PNG) về máy");
+    }
+  }
+}
+
+function closeModal() {
+  const wasQr = isPayModalShowingQr();
+  document.getElementById("payModal").classList.remove("open");
+  if (pendingOrder && getPendingRemainingSeconds() > 0) {
+    updatePendingBarUI();
+    if (wasQr) {
+      showToast(`Đã thu gọn đơn ${pendingOrder.order_code} — bấm "Mở lại mã QR" trên thanh vàng bất cứ lúc nào!`);
+    }
+  } else {
+    if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
+    if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
+    updatePendingBarUI();
+  }
+}
+
+function reopenPendingOrderModal(showReuseToast = false) {
+  if (!pendingOrder || getPendingRemainingSeconds() <= 0) {
+    clearPendingOrder();
+    return showToast("Đơn thanh toán trước đã hết hạn, vui lòng tạo đơn mới!", true);
+  }
+  const rem = getPendingRemainingSeconds();
+  const data = { ...pendingOrder, expires_in_seconds: rem };
+  const lookupEl = document.getElementById("lookupCode");
+  if (lookupEl) lookupEl.value = data.order_code;
+  openModal(
+    "Quét mã VietQR để thanh toán",
+    `Đơn hàng <b class="mono">${escHtml(data.order_code)}</b> • Gói: <b>${escHtml(data.plan_name)}</b>`,
+    data, ""
+  );
+  startCountdownLoop();
+  startPolling(data.order_code);
+  if (showReuseToast) {
+    showToast(`Đã mở lại đơn ${data.order_code} đang chờ thanh toán!`);
+  }
+}
+
+async function reopenOrderByCode(orderCode) {
+  if (!orderCode) return;
+  try {
+    const res = await fetch("/api/orders/" + encodeURIComponent(orderCode));
+    const d = await res.json();
+    if (!res.ok) return showToast(d.detail || "Không tìm thấy đơn hàng!", true);
+    if (d.status === "approved" && d.key_code) {
+      clearPendingOrder();
+      openModal(
+        "Thanh toán thành công — Đã cấp Key",
+        `Mã đơn: <b class="mono">${escHtml(d.order_code)}</b> • Gói: <b>${escHtml(d.plan_name)}</b><br/>Sao chép Key bên dưới dán vào app để kích hoạt:`,
+        null, d.key_code
+      );
+      return;
+    }
+    if (d.status !== "pending" || (d.expires_in_seconds || 0) <= 0) {
+      return showToast(`Đơn ${d.order_code} đã ${d.status === "expired" ? "hết hạn 10 phút" : "bị hủy"}.`, true);
+    }
+    savePendingOrder(d);
+    reopenPendingOrderModal(true);
+  } catch (e) {
+    showToast("Lỗi kết nối máy chủ, thử lại sau vài giây!", true);
+  }
+}
+
+async function restorePendingOrderOnBoot() {
+  let saved = null;
+  try {
+    const raw = localStorage.getItem(PENDING_ORDER_STORAGE_KEY);
+    if (raw) saved = JSON.parse(raw);
+  } catch (e) {}
+  if (!saved || !saved.order_code) return;
+
+  try {
+    const res = await fetch("/api/orders/" + encodeURIComponent(saved.order_code));
+    if (!res.ok) return clearPendingOrder();
+    const d = await res.json();
+    if (d.status === "approved" && d.key_code) {
+      clearPendingOrder();
+      openModal(
+        "Thanh toán thành công — Đã cấp Key",
+        `Đơn <b class="mono">${escHtml(d.order_code)}</b> (${escHtml(d.plan_name)}) đã được duyệt tự động!<br/>Sao chép Key bên dưới dán vào app:`,
+        null, d.key_code
+      );
+      if (userToken) loadAccountData();
+    } else if (d.status === "pending" && (d.expires_in_seconds || 0) > 5) {
+      savePendingOrder(d);
+    } else {
+      clearPendingOrder();
+    }
+  } catch (e) {
+    // Keep saved bar if still within local timer during transient offline blip
+    if (saved.expires_at_ms && saved.expires_at_ms > Date.now() + 5000) {
+      pendingOrder = saved;
+      updatePendingBarUI();
+      startCountdownLoop();
+    } else {
+      clearPendingOrder();
+    }
+  }
 }
 
 async function cancelCurrentOrder() {
-  if (!activeOrderCode) return closeModal();
-  await fetch("/api/orders/" + encodeURIComponent(activeOrderCode) + "/cancel", { method: "POST" });
-  closeModal();
-  showToast("Đã hủy đơn " + activeOrderCode);
+  const codeToCancel = activeOrderCode || (pendingOrder ? pendingOrder.order_code : "");
+  if (!codeToCancel) return closeModal();
+  try {
+    await fetch("/api/orders/" + encodeURIComponent(codeToCancel) + "/cancel", { method: "POST" });
+  } catch (e) {}
+  clearPendingOrder();
+  document.getElementById("payModal").classList.remove("open");
+  showToast("Đã hủy đơn " + codeToCancel);
   if (userToken) loadAccountData();
 }
 
-async function submitOrder(planId, isFree) {
+async function cancelPendingOrderFromBar() {
+  if (!pendingOrder) return;
+  const code = pendingOrder.order_code;
+  try {
+    await fetch("/api/orders/" + encodeURIComponent(code) + "/cancel", { method: "POST" });
+  } catch (e) {}
+  clearPendingOrder();
+  showToast("Đã hủy đơn " + code);
+  if (userToken) loadAccountData();
+}
+
+function showPendingConflictModal(existingOrder, targetPlanId) {
+  savePendingOrder(existingOrder);
+  const rem = fmtMMSS(getPendingRemainingSeconds());
+  const html = `
+    <div style="background:var(--inset);border:1px solid rgba(245,158,11,0.4);border-radius:12px;padding:12px;font-size:13px;line-height:1.6;margin-bottom:12px;">
+      <div>Đơn đang chờ: <b class="mono" style="color:#fbbf24;">${escHtml(existingOrder.order_code)}</b></div>
+      <div>Gói: <b>${escHtml(existingOrder.plan_name)}</b> • Số tiền: <b class="num">${fmtVND(existingOrder.amount_vnd)}</b></div>
+      <div>Thời gian giữ đơn còn lại: <b class="mono" style="color:#fbbf24;">${rem}</b></div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;">
+      <button class="btn btn-amber btn-block" onclick="reopenPendingOrderModal()">Mở lại mã QR đơn cũ (${escHtml(existingOrder.order_code)})</button>
+      <button class="btn btn-ghost btn-block" onclick="submitOrder('${escHtml(targetPlanId)}', false, this, true)">Hủy đơn cũ &amp; Tạo đơn cho gói mới</button>
+    </div>
+  `;
+  openModal(
+    "Bạn đang có đơn chờ thanh toán",
+    "Thiết bị này hiện đang có một đơn VietQR chưa hoàn tất. Bạn muốn tiếp tục thanh toán đơn cũ hay hủy để đổi sang gói mới?",
+    null, "", html
+  );
+}
+
+function setPlanButtonsBusy(busy, activeBtn = null, loadingText = "Đang tạo mã QR...") {
+  document.querySelectorAll("#plansGrid .plan-buy-btn").forEach(b => {
+    b.disabled = busy;
+    if (!busy && b.dataset.origHtml) {
+      b.innerHTML = b.dataset.origHtml;
+      delete b.dataset.origHtml;
+    }
+  });
+  if (busy && activeBtn) {
+    if (!activeBtn.dataset.origHtml) activeBtn.dataset.origHtml = activeBtn.innerHTML;
+    activeBtn.innerHTML = `<span class="btn-spin"></span><span>${escHtml(loadingText)}</span>`;
+  }
+}
+
+async function submitOrder(planId, isFree, triggerBtn = null, replacePending = false) {
+  if (isSubmittingOrder) return;
+
   const device_id = document.getElementById("deviceId").value.trim();
   const customer_name = document.getElementById("custName").value.trim() || "Khách hàng";
   const customer_contact = document.getElementById("custContact").value.trim();
@@ -1119,40 +1558,97 @@ async function submitOrder(planId, isFree) {
     return;
   }
 
-  const headers = { "Content-Type": "application/json" };
-  if (userToken) headers["Authorization"] = "Bearer " + userToken;
-  const res = await fetch("/api/orders", {
-    method: "POST", headers,
-    body: JSON.stringify({ plan_id: planId, device_id, customer_name, customer_contact, is_free_trial: isFree })
-  });
-  const data = await res.json();
-  if (!res.ok) return showToast(data.detail || "Có lỗi xảy ra!", true);
+  // Instant 0ms local reopen if user already has an active pending order for this device!
+  if (!isFree && !replacePending && pendingOrder && getPendingRemainingSeconds() > 30 &&
+      (pendingOrder.device_id || "").toUpperCase() === device_id.toUpperCase()) {
+    if (pendingOrder.plan_id === planId) {
+      reopenPendingOrderModal(true);
+      return;
+    }
+    showPendingConflictModal(pendingOrder, planId);
+    return;
+  }
 
-  if (data.status === "approved" && data.key_code) {
-    openModal(
-      "Nhận Key miễn phí thành công",
-      `Gói: <b>${escHtml(data.plan_name)}</b> • Thiết bị: <b class="mono">${escHtml(device_id)}</b><br/>Sao chép Key bên dưới và dán vào App Game Mode Pro:`,
-      null, data.key_code
-    );
-  } else {
-    document.getElementById("lookupCode").value = data.order_code;
-    openModal(
-      "Quét mã VietQR để thanh toán",
-      `Đơn hàng <b class="mono">${escHtml(data.order_code)}</b> • Gói: <b>${escHtml(data.plan_name)}</b>`,
-      data, ""
-    );
-    startPolling(data.order_code);
+  const nowMs = Date.now();
+  if (!replacePending && nowMs - lastOrderSubmitAt < 1200) return;
+  lastOrderSubmitAt = nowMs;
+
+  isSubmittingOrder = true;
+  const isModalBtn = triggerBtn && !triggerBtn.closest("#plansGrid");
+  const modalBtnOrig = isModalBtn ? triggerBtn.innerHTML : "";
+  setPlanButtonsBusy(true, isModalBtn ? null : triggerBtn, isFree ? "Đang cấp Key 0đ..." : "Đang tạo mã QR...");
+  if (isModalBtn) {
+    triggerBtn.disabled = true;
+    triggerBtn.innerHTML = '<span class="btn-spin"></span><span>Đang tạo đơn mới...</span>';
+  }
+
+  try {
+    const headers = { "Content-Type": "application/json" };
+    if (userToken) headers["Authorization"] = "Bearer " + userToken;
+    const res = await fetch("/api/orders", {
+      method: "POST", headers,
+      body: JSON.stringify({
+        plan_id: planId,
+        device_id,
+        customer_name,
+        customer_contact,
+        is_free_trial: isFree,
+        replace_pending: !!replacePending
+      })
+    });
+    const data = await res.json().catch(() => ({}));
+
+    if (res.status === 409 && data.pending_order) {
+      showPendingConflictModal(data.pending_order, planId);
+      return;
+    }
+    if (!res.ok) {
+      showToast(data.detail || "Có lỗi xảy ra, thử lại sau vài giây!", true);
+      return;
+    }
+
+    if (data.status === "approved" && data.key_code) {
+      openModal(
+        "Nhận Key miễn phí thành công",
+        `Gói: <b>${escHtml(data.plan_name)}</b> • Thiết bị: <b class="mono">${escHtml(device_id)}</b><br/>Sao chép Key bên dưới và dán vào App Game Mode Pro:`,
+        null, data.key_code
+      );
+    } else {
+      savePendingOrder(data);
+      const lookupEl = document.getElementById("lookupCode");
+      if (lookupEl) lookupEl.value = data.order_code;
+      openModal(
+        "Quét mã VietQR để thanh toán",
+        `Đơn hàng <b class="mono">${escHtml(data.order_code)}</b> • Gói: <b>${escHtml(data.plan_name)}</b>`,
+        data, ""
+      );
+      if (data.reused) {
+        showToast(`Đã mở lại đơn ${data.order_code} đang chờ thanh toán!`);
+      }
+    }
+  } catch (e) {
+    showToast("Mạng đang chậm hoặc không kết nối được máy chủ, thử lại nhé!", true);
+  } finally {
+    setTimeout(() => {
+      isSubmittingOrder = false;
+      setPlanButtonsBusy(false);
+      if (isModalBtn && triggerBtn) {
+        triggerBtn.disabled = false;
+        triggerBtn.innerHTML = modalBtnOrig;
+      }
+    }, 900);
   }
 }
 
-function startPolling(code) {
-  if (pollTimer) clearInterval(pollTimer);
-  pollTimer = setInterval(async () => {
+async function pollOrderOnce(code) {
+  if (!code) return;
+  try {
     const res = await fetch("/api/orders/" + encodeURIComponent(code));
     if (!res.ok) return;
     const d = await res.json();
+    const modalOpen = document.getElementById("payModal")?.classList.contains("open");
     if (d.status === "approved" && d.key_code) {
-      clearInterval(pollTimer);
+      clearPendingOrder();
       openModal(
         "Thanh toán thành công — Đã cấp Key",
         `Mã đơn: <b class="mono">${escHtml(d.order_code)}</b> • Gói: <b>${escHtml(d.plan_name)}</b><br/>Sao chép Key bên dưới dán vào app để kích hoạt:`,
@@ -1160,17 +1656,26 @@ function startPolling(code) {
       );
       if (userToken) loadAccountData();
     } else if (d.status === "expired") {
-      clearInterval(pollTimer);
-      if (countdownTimer) clearInterval(countdownTimer);
-      openModal("Đơn hàng đã tự động hủy", `Đơn <b class="mono">${escHtml(d.order_code)}</b> đã quá 10 phút chưa thanh toán.`, null, "");
+      clearPendingOrder();
+      if (modalOpen) {
+        openModal("Đơn hàng đã tự động hủy", `Đơn <b class="mono">${escHtml(d.order_code)}</b> đã quá 10 phút chưa thanh toán.`, null, "");
+      } else {
+        showToast(`Đơn ${d.order_code} đã hết hạn 10 phút chưa thanh toán.`, true);
+      }
       if (userToken) loadAccountData();
     } else if (d.status === "cancelled" || d.status === "rejected") {
-      clearInterval(pollTimer);
-      if (countdownTimer) clearInterval(countdownTimer);
-      openModal("Đơn hàng đã hủy", `Mã đơn <b class="mono">${escHtml(d.order_code)}</b> đã bị hủy.`, null, "");
+      clearPendingOrder();
+      if (modalOpen) {
+        openModal("Đơn hàng đã hủy", `Mã đơn <b class="mono">${escHtml(d.order_code)}</b> đã bị hủy.`, null, "");
+      }
       if (userToken) loadAccountData();
     }
-  }, 2000);
+  } catch (e) {}
+}
+
+function startPolling(code) {
+  if (pollTimer) clearInterval(pollTimer);
+  pollTimer = setInterval(() => pollOrderOnce(code), 2500);
 }
 
 async function lookupOrder() {
@@ -1200,7 +1705,7 @@ async function lookupOrder() {
               <td data-label="Thao tác">
                 ${o.key_code
                   ? `<button class="btn btn-primary btn-xs" onclick="copyText('${escHtml(o.key_code)}','Đã copy Key!')">Copy Key</button>`
-                  : (o.status === "pending" ? `<button class="btn btn-ghost btn-xs" onclick="startPolling('${escHtml(o.order_code)}');openModal('Đang theo dõi đơn','Mã đơn <b class=mono>${escHtml(o.order_code)}</b> • Số tiền: <b>${fmtVND(o.amount_vnd)}</b>',null,'')">Theo dõi</button>` : "—")}
+                  : (o.status === "pending" ? `<button class="btn btn-amber btn-xs" onclick="reopenOrderByCode('${escHtml(o.order_code)}')">Mở lại QR</button>` : "—")}
               </td>
             </tr>
           `).join("")}

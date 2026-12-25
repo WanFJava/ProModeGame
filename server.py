@@ -6,6 +6,7 @@ import re
 import secrets
 import sqlite3
 import time
+import urllib.parse
 import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -13,7 +14,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 from fastapi import Depends, FastAPI, Header, HTTPException, Request
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 
@@ -40,6 +41,8 @@ LICENSE_HMAC_SECRET = os.environ.get("LICENSE_HMAC_SECRET", "GM_COMMERCIAL_HMAC_
 ADMIN_TOKENS = set()
 INCIDENT_RATE_LIMIT: Dict[str, List[float]] = {}
 CHAT_RATE_LIMIT: Dict[str, List[float]] = {}
+ORDER_RATE_LIMIT: Dict[str, List[float]] = {}
+QR_IMAGE_CACHE: Dict[str, Tuple[float, bytes, str]] = {}
 
 app = FastAPI(title="Game Mode Pro License & Store Server", version="3.0")
 app.add_middleware(
@@ -575,6 +578,7 @@ class CreateOrderReq(BaseModel):
     customer_name: str
     customer_contact: Optional[str] = ""
     is_free_trial: bool = False
+    replace_pending: bool = False
 
 
 class AdminLoginReq(BaseModel):
@@ -1112,14 +1116,145 @@ def claim_trial(req: ClaimTrialReq, authorization: Optional[str] = Header(defaul
         db.close()
 
 
+def _get_client_ip(request: Request) -> str:
+    xff = (request.headers.get("x-forwarded-for") or "").strip()
+    if xff:
+        return xff.split(",")[0].strip()
+    return request.client.host if request.client else "unknown"
+
+
+def _calc_order_remaining_seconds(created_at: Optional[str]) -> int:
+    if not created_at:
+        return ORDER_TIMEOUT_SECONDS
+    try:
+        created_dt = datetime.fromisoformat(created_at)
+        return max(0, int(ORDER_TIMEOUT_SECONDS - (now_utc() - created_dt).total_seconds()))
+    except Exception:
+        return ORDER_TIMEOUT_SECONDS
+
+
+def _check_order_rate_limit(client_ip: str, device_id: str) -> None:
+    now_ts = time.time()
+    window = 120.0
+    if len(ORDER_RATE_LIMIT) > 500:
+        stale = [k for k, vals in ORDER_RATE_LIMIT.items() if not vals or vals[-1] < now_ts - window]
+        for k in stale:
+            ORDER_RATE_LIMIT.pop(k, None)
+
+    ip_key = f"ip:{client_ip}"
+    dev_key = f"dev:{device_id.upper()}"
+    ip_hist = [t for t in ORDER_RATE_LIMIT.get(ip_key, []) if now_ts - t < window]
+    dev_hist = [t for t in ORDER_RATE_LIMIT.get(dev_key, []) if now_ts - t < window]
+    if len(ip_hist) >= 6 or len(dev_hist) >= 4:
+        raise HTTPException(
+            status_code=429,
+            detail="Bạn thao tác quá nhanh! Vui lòng đợi vài giây rồi thử lại.",
+        )
+    ip_hist.append(now_ts)
+    dev_hist.append(now_ts)
+    ORDER_RATE_LIMIT[ip_key] = ip_hist
+    ORDER_RATE_LIMIT[dev_key] = dev_hist
+
+
+def _build_order_payload(order_row: Dict[str, Any], st: Dict[str, str], reused: bool = False) -> Dict[str, Any]:
+    rem = _calc_order_remaining_seconds(order_row.get("created_at")) if order_row.get("status") == "pending" else 0
+    return {
+        "order_code": order_row["order_code"],
+        "status": order_row["status"],
+        "plan_id": order_row["plan_id"],
+        "plan_name": order_row.get("plan_name") or order_row["plan_id"],
+        "device_id": order_row.get("device_id") or "",
+        "amount_vnd": order_row["amount_vnd"],
+        "key_code": order_row.get("key_code") or "",
+        "is_free_trial": bool(order_row.get("is_free_trial")),
+        "bank_id": st.get("bank_id", ""),
+        "bank_account": st.get("bank_account", ""),
+        "bank_owner": st.get("bank_owner", ""),
+        "qr_url": f"/api/orders/{urllib.parse.quote(order_row['order_code'])}/qr",
+        "expires_in_seconds": rem,
+        "reused": reused,
+    }
+
+
+def _fetch_qr_image_bytes(
+    bank_id: str, bank_account: str, amount_vnd: int, order_code: str, bank_owner: str
+) -> Tuple[bytes, str]:
+    now_ts = time.time()
+    cache_key = f"{bank_id}|{bank_account}|{int(amount_vnd)}|{order_code}"
+    cached = QR_IMAGE_CACHE.get(cache_key)
+    if cached and (now_ts - cached[0]) < 600:
+        return cached[1], cached[2]
+
+    if len(QR_IMAGE_CACHE) > 200:
+        stale = [k for k, v in QR_IMAGE_CACHE.items() if (now_ts - v[0]) >= 600]
+        for k in stale:
+            QR_IMAGE_CACHE.pop(k, None)
+        if len(QR_IMAGE_CACHE) > 200:
+            for k in list(QR_IMAGE_CACHE.keys())[:50]:
+                QR_IMAGE_CACHE.pop(k, None)
+
+    headers = {"User-Agent": "Mozilla/5.0 (compatible; GameModePro/6.0)"}
+
+    # Primary: SePay VietQR generator returns a real binary PNG (works natively with iOS Photos & Share Sheet!)
+    sepay_qs = urllib.parse.urlencode({
+        "acc": bank_account,
+        "bank": bank_id,
+        "amount": str(int(amount_vnd)),
+        "des": order_code,
+        "template": "compact",
+    })
+    sepay_url = f"https://qr.sepay.vn/img?{sepay_qs}"
+    try:
+        req = urllib.request.Request(sepay_url, headers=headers)
+        with urllib.request.urlopen(req, timeout=8) as r:
+            data = r.read()
+        if data[:8] == b"\x89PNG\r\n\x1a\n" and len(data) > 500:
+            QR_IMAGE_CACHE[cache_key] = (now_ts, data, "image/png")
+            return data, "image/png"
+        if data[:2] == b"\xff\xd8" and len(data) > 500:
+            QR_IMAGE_CACHE[cache_key] = (now_ts, data, "image/jpeg")
+            return data, "image/jpeg"
+    except Exception:
+        pass
+
+    # Fallback: VietQR same-origin proxy (zero CORS errors; frontend rasterizes SVG -> PNG if needed)
+    vietqr_qs = urllib.parse.urlencode({
+        "amount": str(int(amount_vnd)),
+        "addInfo": order_code,
+        "accountName": bank_owner or "",
+    })
+    vietqr_url = (
+        f"https://img.vietqr.io/image/"
+        f"{urllib.parse.quote(bank_id)}-{urllib.parse.quote(bank_account)}-compact2.png?{vietqr_qs}"
+    )
+    try:
+        req = urllib.request.Request(vietqr_url, headers=headers)
+        with urllib.request.urlopen(req, timeout=8) as r:
+            data = r.read()
+        if len(data) > 200:
+            if data[:8] == b"\x89PNG\r\n\x1a\n":
+                ctype = "image/png"
+            elif data[:2] == b"\xff\xd8":
+                ctype = "image/jpeg"
+            else:
+                ctype = "image/svg+xml"
+            QR_IMAGE_CACHE[cache_key] = (now_ts, data, ctype)
+            return data, ctype
+    except Exception:
+        pass
+
+    raise HTTPException(status_code=502, detail="Không tải được ảnh mã VietQR lúc này, vui lòng thử lại!")
+
+
 @app.post("/api/orders")
-def create_order(req: CreateOrderReq, authorization: Optional[str] = Header(default=None)):
+def create_order(req: CreateOrderReq, request: Request, authorization: Optional[str] = Header(default=None)):
     device_id = req.device_id.strip()
     if not device_id or len(device_id) < 6:
         raise HTTPException(status_code=400, detail="Vui lòng nhập đúng Mã thiết bị (copy từ app Game Mode)")
 
     db = get_db()
     try:
+        expire_stale_pending_orders(db)
         user = get_optional_user(db, authorization)
         uid = user["id"] if user else None
         plan = db.fetchone("SELECT * FROM plans WHERE id=?", (req.plan_id,))
@@ -1128,6 +1263,36 @@ def create_order(req: CreateOrderReq, authorization: Optional[str] = Header(defa
 
         if req.is_free_trial:
             return _issue_free_trial(db, device_id, plan, req.customer_name or "Khách dùng thử", req.customer_contact or "", uid)
+
+        st = get_settings(db)
+        existing = db.fetchone(
+            """
+            SELECT o.*, p.name AS plan_name
+            FROM orders o
+            LEFT JOIN plans p ON p.id = o.plan_id
+            WHERE UPPER(o.device_id) = UPPER(?) AND o.status = 'pending' AND o.is_free_trial = 0
+            ORDER BY o.id DESC LIMIT 1
+            """,
+            (device_id,),
+        )
+        if existing:
+            rem = _calc_order_remaining_seconds(existing.get("created_at"))
+            if rem > 30:
+                if existing["plan_id"] == plan["id"]:
+                    return _build_order_payload(existing, st, reused=True)
+                if req.replace_pending:
+                    db.execute("UPDATE orders SET status='cancelled', updated_at=? WHERE id=?", (iso_now(), existing["id"]))
+                    db.commit()
+                else:
+                    return JSONResponse(
+                        status_code=409,
+                        content={
+                            "detail": f"Thiết bị đang có đơn {existing['order_code']} ({existing.get('plan_name') or existing['plan_id']}) chờ thanh toán!",
+                            "pending_order": _build_order_payload(existing, st, reused=True),
+                        },
+                    )
+
+        _check_order_rate_limit(_get_client_ip(request), device_id)
 
         order_code = gen_order_code()
         now = iso_now()
@@ -1139,19 +1304,21 @@ def create_order(req: CreateOrderReq, authorization: Optional[str] = Header(defa
             (order_code, plan["id"], device_id, req.customer_name or "Khách hàng", req.customer_contact or "", plan["price_vnd"], uid, now, now),
         )
         db.commit()
-        st = get_settings(db)
         return {
             "order_code": order_code,
             "status": "pending",
             "plan_id": plan["id"],
             "plan_name": plan["name"],
+            "device_id": device_id,
             "amount_vnd": plan["price_vnd"],
             "key_code": "",
             "is_free_trial": False,
             "bank_id": st.get("bank_id", ""),
             "bank_account": st.get("bank_account", ""),
             "bank_owner": st.get("bank_owner", ""),
+            "qr_url": f"/api/orders/{urllib.parse.quote(order_code)}/qr",
             "expires_in_seconds": ORDER_TIMEOUT_SECONDS,
+            "reused": False,
         }
     finally:
         db.close()
@@ -1191,29 +1358,68 @@ def lookup_orders_or_device(q: str):
 def check_order(order_code: str):
     code_clean = order_code.strip().upper().replace("-", "")
     db = get_db()
-    expire_stale_pending_orders(db)
-    row = db.fetchone(
-        """
-        SELECT o.*, p.name AS plan_name
-        FROM orders o
-        LEFT JOIN plans p ON p.id = o.plan_id
-        WHERE REPLACE(UPPER(o.order_code), '-', '') = ?
-        """,
-        (code_clean,),
+    try:
+        expire_stale_pending_orders(db)
+        row = db.fetchone(
+            """
+            SELECT o.*, p.name AS plan_name
+            FROM orders o
+            LEFT JOIN plans p ON p.id = o.plan_id
+            WHERE REPLACE(UPPER(o.order_code), '-', '') = ?
+            """,
+            (code_clean,),
+        )
+        if not row:
+            raise HTTPException(status_code=404, detail="Không tìm thấy mã đơn hàng này")
+        st = get_settings(db)
+        row["bank_id"] = st.get("bank_id", "")
+        row["bank_account"] = st.get("bank_account", "")
+        row["bank_owner"] = st.get("bank_owner", "")
+        row["qr_url"] = f"/api/orders/{urllib.parse.quote(row['order_code'])}/qr"
+        if row["status"] == "pending":
+            row["expires_in_seconds"] = _calc_order_remaining_seconds(row.get("created_at"))
+        else:
+            row["expires_in_seconds"] = 0
+        return row
+    finally:
+        db.close()
+
+
+@app.get("/api/orders/{order_code}/qr")
+def get_order_qr_image(order_code: str, download: int = 0):
+    code_clean = order_code.strip().upper().replace("-", "")
+    db = get_db()
+    try:
+        row = db.fetchone(
+            "SELECT order_code, amount_vnd, status FROM orders WHERE REPLACE(UPPER(order_code), '-', '') = ?",
+            (code_clean,),
+        )
+        if not row:
+            raise HTTPException(status_code=404, detail="Không tìm thấy mã đơn hàng này")
+        st = get_settings(db)
+    finally:
+        db.close()
+
+    bank_id = (st.get("bank_id") or "").strip()
+    bank_account = (st.get("bank_account") or "").strip()
+    bank_owner = (st.get("bank_owner") or "").strip()
+    if not bank_id or not bank_account:
+        raise HTTPException(status_code=400, detail="Hệ thống chưa cấu hình tài khoản ngân hàng VietQR!")
+
+    img_bytes, content_type = _fetch_qr_image_bytes(
+        bank_id, bank_account, int(row["amount_vnd"] or 0), row["order_code"], bank_owner
     )
-    db.close()
-    if not row:
-        raise HTTPException(status_code=404, detail="Không tìm thấy mã đơn hàng này")
-    if row["status"] == "pending" and row.get("created_at"):
-        try:
-            created_dt = datetime.fromisoformat(row["created_at"])
-            rem = int(ORDER_TIMEOUT_SECONDS - (now_utc() - created_dt).total_seconds())
-            row["expires_in_seconds"] = max(0, rem)
-        except Exception:
-            row["expires_in_seconds"] = ORDER_TIMEOUT_SECONDS
-    else:
-        row["expires_in_seconds"] = 0
-    return row
+    ext = ".png" if content_type == "image/png" else (".jpg" if content_type == "image/jpeg" else ".svg")
+    disp = "attachment" if download else "inline"
+    return Response(
+        content=img_bytes,
+        media_type=content_type,
+        headers={
+            "Content-Disposition": f'{disp}; filename="VietQR-{row["order_code"]}{ext}"',
+            "Cache-Control": "private, max-age=300",
+            "X-Content-Type-Options": "nosniff",
+        },
+    )
 
 
 @app.post("/api/orders/{order_code}/cancel")
