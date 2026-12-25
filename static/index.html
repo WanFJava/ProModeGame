@@ -9,7 +9,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/styles.css?v=62" />
+  <link rel="stylesheet" href="/static/styles.css?v=63" />
 </head>
 <body>
   <!-- Sticky Top Navbar -->
@@ -218,7 +218,7 @@
             <span class="pill pill-green">Android 11+ • Tất cả trong 1</span>
             <span class="muted" style="font-size:12.5px;">Không cần Root</span>
           </div>
-          <h3 id="dlAndroidTitle" style="font-size:21px;font-weight:800;margin-bottom:8px;">Game Mode Pro v6.0 (Adaptive Pro)</h3>
+          <h3 id="dlAndroidTitle" style="font-size:20px;font-weight:800;margin-bottom:8px;">Game Mode Pro Android v6.0</h3>
           <p id="dlAndroidMeta" style="color:var(--text-2);font-size:14px;line-height:1.65;">
             • <b>Tối ưu thích ứng 4 cấp:</b> Tự nhận diện RAM, chip SoC và tần số quét (60/90/120Hz), tối ưu gọn trong &lt; 1 giây, hỗ trợ Game Mode Android 14–15, đóng băng app nền và biên dịch tăng tốc ART.<br/>
             • <b>An toàn tuyệt đối:</b> Khôi phục tự đọc ngược kiểm chứng 100%, giữ hiệu ứng vuốt mượt 0.5x cho máy 4GB+, hỗ trợ DNS 1.1.1.1 / 8.8.8.8 / AdGuard và cài đè giữ nguyên Key + ghép nối.
@@ -226,15 +226,19 @@
           <div class="dl-actions">
             <a id="btnDlAndroid" class="btn btn-primary" href="/download/android">
               <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              Tải bản 64-bit (Chuẩn mới)
+              <span>Tải Android 64-bit v6.0</span>
             </a>
             <a id="btnDlAndroid32" class="btn btn-sky" href="/download/android-32bit">
               <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              Tải bản 32-bit (Máy phổ thông / RAM thấp)
+              <span>Tải Android 32-bit v6.0</span>
             </a>
           </div>
-          <div style="font-size:12.5px;color:var(--muted);margin-top:10px;">
-            Nếu máy báo <b>"Ứng dụng không tương thích"</b> (thiết bị Android 32-bit hoặc RAM ≤ 3GB), hãy chọn <b>bản 32-bit</b>.
+          <div class="notice-box warn" role="note">
+            <div class="n-ico">!</div>
+            <div class="n-body">
+              <span class="n-title">Lưu ý quan trọng khi cài đặt Android</span>
+              Nếu máy báo <b>"Ứng dụng không tương thích"</b> (thiết bị Android 32-bit hoặc máy RAM ≤ 3GB), hãy chọn <b>bản 32-bit</b> ở nút phía trên. Khi cập nhật bản mới, <b>cài đè trực tiếp</b> (không gỡ bản cũ) để giữ nguyên Key &amp; ghép nối.
+            </div>
           </div>
 
           <div style="border-top:1px solid var(--border);margin-top:18px;padding-top:16px;">
@@ -265,15 +269,24 @@
             <span id="iosStatusPill" class="pill pill-sky">iOS 14+ • TrollStore / Jailbreak</span>
             <span class="muted" style="font-size:12.5px;">Cài vĩnh viễn (.tipa)</span>
           </div>
-          <h3 id="dlIosTitle" style="font-size:20px;font-weight:800;margin-bottom:8px;">Game Mode Pro v5.6 (iOS TrollStore / Jailbreak)</h3>
+          <h3 id="dlIosTitle" style="font-size:20px;font-weight:800;margin-bottom:8px;">Game Mode Pro iOS v5.6</h3>
           <p id="dlIosMeta" style="color:var(--text-2);font-size:13.5px;line-height:1.65;">
             • <b>Tối ưu sâu hiệu năng &amp; đồ họa:</b> Tạm dừng tác vụ chạy ngầm tiêu tốn CPU, giữ nóng bộ nhớ đồ họa giúp vào trận mượt ngay và duy trì FPS ổn định.<br/>
             • <b>Cảnh báo nhiệt ngay trong trận:</b> Cảnh báo nổi vượt chế độ Tập trung khi máy nóng, tích hợp DNS Gaming &amp; khôi phục nguyên trạng 1 chạm.
           </p>
           <div class="dl-actions">
-            <a id="btnDlIos" class="btn btn-sky" href="/download/ios">Tải GameMode-iOS v5.6 (.tipa)</a>
+            <a id="btnDlIos" class="btn btn-sky" href="/download/ios">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Tải iOS v5.6 (.tipa)</span>
+            </a>
           </div>
-          <div id="dlIosNote" style="font-size:12.5px;color:var(--muted);margin-top:10px;"></div>
+          <div class="notice-box info" role="note">
+            <div class="n-ico">i</div>
+            <div class="n-body">
+              <span class="n-title">Yêu cầu cài đặt iOS &amp; Bản cập nhật</span>
+              <span id="dlIosNote">Cài đặt trực tiếp qua <b>TrollStore</b> (vĩnh viễn, không cần gia hạn chứng chỉ) hoặc máy đã Jailbreak (iOS 14+).</span>
+            </div>
+          </div>
         </div>
       </div>
     </section>
@@ -313,6 +326,13 @@
           </div>
         </div>
         <div id="pricingLoginHint" style="margin-top:10px;font-size:12.5px;color:var(--muted);"></div>
+        <div class="notice-box warn" style="margin-top:12px;" role="note">
+          <div class="n-ico">!</div>
+          <div class="n-body">
+            <span class="n-title">Lưu ý khi thanh toán VietQR tự động</span>
+            Hãy dán đúng <b>Mã thiết bị</b> lấy từ App Game Mode và giữ nguyên <b>Nội dung chuyển khoản (mã ORD...)</b> khi quét QR để hệ thống tự duyệt &amp; cấp Key trong 3 giây.
+          </div>
+        </div>
       </div>
 
       <div id="plansGrid" class="grid-4"></div>
@@ -797,6 +817,15 @@
           </div>
           <div style="margin-top:8px;">• Gõ đúng 6 số → bấm gửi → đợi 2 giây báo thành công là xong!</div>
         </div>
+        <div class="notice-box warn" style="margin-top:0;">
+          <div class="n-ico">!</div>
+          <div class="n-body">
+            <span class="n-title">Lưu ý quan trọng để ghép nối thành công ngay lần đầu</span>
+            • <b>KHÔNG bấm thoát màn hình mã 6 số</b> — giữ nguyên và vuốt thanh thông báo xuống nhập.<br/>
+            • Tắt chế độ <b>Chia sẻ màn hình</b> (nếu đang bật) vì Samsung/Android sẽ tự ẩn nút nhập nhanh.<br/>
+            • Máy <b>Xiaomi/Redmi</b> không thấy nút nhập nhanh: vào Cài đặt → Thông báo → đổi sang kiểu <b>Android</b>.
+          </div>
+        </div>
       </div>
 
       <button class="btn btn-primary btn-block" style="margin-top:14px;" onclick="closeGuideModal()">Đã hiểu — Bắt đầu ngay</button>
@@ -831,6 +860,6 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="/static/app.js?v=62"></script>
+  <script src="/static/app.js?v=63"></script>
 </body>
 </html>

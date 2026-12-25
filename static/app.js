@@ -933,48 +933,51 @@ async function loadInit() {
   const info = await infoRes.json();
   const plans = await plansRes.json();
 
+  const shortAndVer = String(info.android_version || "6.0").split(" ")[0];
+  const shortIosVer = String(info.ios_version || "5.6").split(" ")[0];
+
   const heroBadge = document.getElementById("heroVersionBadge");
   if (heroBadge && info.android_version) {
-    const shortAnd = String(info.android_version).split(" ")[0];
-    const shortIos = String(info.ios_version || "5.6").split(" ")[0];
-    heroBadge.textContent = `Android v${shortAnd} • iOS v${shortIos} (TrollStore / JB)`;
+    heroBadge.textContent = `Android v${shortAndVer} • iOS v${shortIosVer} (TrollStore / JB)`;
   }
 
   if (info.android_version) {
     const titleEl = document.getElementById("dlAndroidTitle");
-    if (titleEl) titleEl.textContent = "Game Mode Pro v" + info.android_version;
+    if (titleEl) titleEl.textContent = "Game Mode Pro Android v" + shortAndVer;
   }
   if (info.android_changelog) {
     const banner = document.getElementById("webUpdateBanner");
     const verEl = document.getElementById("webUpdateBadgeVer");
     const logEl = document.getElementById("webUpdateChangelog");
     if (banner && verEl && logEl) {
-      verEl.textContent = "v" + (info.android_version || "6.0") + " (Code " + (info.android_version_code || "30") + ")";
+      verEl.textContent = "v" + shortAndVer + " (Code " + (info.android_version_code || "30") + ")";
       logEl.textContent = info.android_changelog;
       banner.style.display = "block";
     }
   }
   if (info.android_apk_ready) {
     const mb = (info.android_apk_size_kb / 1024).toFixed(2);
-    document.getElementById("btnDlAndroid").innerHTML = `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Tải 64-bit v${escHtml(info.android_version)} (${mb} MB)`;
+    document.getElementById("btnDlAndroid").innerHTML = `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Tải Android 64-bit v${escHtml(shortAndVer)} (${mb} MB)</span>`;
   }
   if (info.android_32bit_apk_ready) {
     const mb32 = (info.android_32bit_apk_size_kb / 1024).toFixed(2);
-    document.getElementById("btnDlAndroid32").innerHTML = `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Tải 32-bit v${escHtml(info.android_version)} (${mb32} MB)`;
+    document.getElementById("btnDlAndroid32").innerHTML = `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Tải Android 32-bit v${escHtml(shortAndVer)} (${mb32} MB)</span>`;
   }
 
   if (info.ios_version) {
     const iosTitle = document.getElementById("dlIosTitle");
-    if (iosTitle) iosTitle.textContent = "Game Mode Pro v" + info.ios_version;
+    if (iosTitle) iosTitle.textContent = "Game Mode Pro iOS v" + shortIosVer;
   }
   const btnIos = document.getElementById("btnDlIos");
   const iosNote = document.getElementById("dlIosNote");
   const iosPill = document.getElementById("iosStatusPill");
   if (info.ios_tipa_ready && btnIos) {
-    const mbIos = (info.ios_tipa_size_kb / 1024).toFixed(2);
+    const sizeStr = info.ios_tipa_size_kb >= 1024
+      ? (info.ios_tipa_size_kb / 1024).toFixed(2) + " MB"
+      : Math.round(info.ios_tipa_size_kb) + " KB";
     btnIos.className = "btn btn-sky";
-    btnIos.innerHTML = `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Tải GameMode-iOS v${escHtml(info.ios_version)} (${mbIos} MB)`;
-    if (iosNote && info.ios_changelog) iosNote.textContent = info.ios_changelog;
+    btnIos.innerHTML = `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Tải iOS v${escHtml(shortIosVer)} (.tipa • ${sizeStr})</span>`;
+    if (iosNote && info.ios_changelog) iosNote.textContent = "Cài vĩnh viễn qua TrollStore hoặc máy Jailbreak (iOS 14+). " + info.ios_changelog;
   } else if (btnIos && iosPill) {
     iosPill.className = "pill pill-amber";
     iosPill.textContent = "Đang cập nhật .tipa";
