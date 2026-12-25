@@ -769,6 +769,14 @@ def download_dns_google():
     return FileResponse(cfg, media_type="application/x-apple-aspen-config", filename="GameMode-DNS-Google.mobileconfig")
 
 
+@app.get("/download/dns-adguard.mobileconfig")
+def download_dns_adguard():
+    cfg = DOWNLOADS_DIR / "dns-adguard.mobileconfig"
+    if not cfg.exists():
+        raise HTTPException(status_code=404, detail="Chưa có profile DNS AdGuard")
+    return FileResponse(cfg, media_type="application/x-apple-aspen-config", filename="GameMode-DNS-AdGuard.mobileconfig")
+
+
 @app.get("/api/plans")
 def list_plans():
     db = get_db()

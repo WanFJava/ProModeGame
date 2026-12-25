@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>PayloadContent</key>
+	<array>
+		<dict>
+			<key>DNSSettings</key>
+			<dict>
+				<key>DNSProtocol</key>
+				<string>HTTPS</string>
+				<key>ServerAddresses</key>
+				<array>
+					<string>94.140.14.14</string>
+					<string>94.140.15.15</string>
+				</array>
+				<key>ServerURL</key>
+				<string>https://dns.adguard-dns.com/dns-query</string>
+			</dict>
+			<key>PayloadDescription</key>
+			<string>DNS-over-HTTPS AdGuard Gaming (94.140.14.14) — chặn quảng cáo và tracker chạy ngầm cấp hệ thống, 0% hao pin</string>
+			<key>PayloadDisplayName</key>
+			<string>AdGuard Gaming &amp; AdBlock DNS</string>
+			<key>PayloadIdentifier</key>
+			<string>com.duc.gamemode.dns.adguard.inner</string>
+			<key>PayloadType</key>
+			<string>com.apple.dnsSettings.managed</string>
+			<key>PayloadUUID</key>
+			<string>D1F2A3B4-3333-4444-8888-300000000001</string>
+			<key>PayloadVersion</key>
+			<integer>1</integer>
+		</dict>
+	</array>
+	<key>PayloadDescription</key>
+	<string>Cấu hình DNS AdGuard (94.140.14.14) cho iOS — chặn quảng cáo/tracker ngầm và ổn định mạng khi chơi game</string>
+	<key>PayloadDisplayName</key>
+	<string>Game Mode DNS — AdGuard Gaming</string>
+	<key>PayloadIdentifier</key>
+	<string>com.duc.gamemode.dns.adguard</string>
+	<key>PayloadOrganization</key>
+	<string>Game Mode Pro</string>
+	<key>PayloadRemovalDisallowed</key>
+	<false/>
+	<key>PayloadType</key>
+	<string>Configuration</string>
+	<key>PayloadUUID</key>
+	<string>D1F2A3B4-3333-4444-8888-300000000000</string>
+	<key>PayloadVersion</key>
+	<integer>1</integer>
+</dict>
+</plist>
