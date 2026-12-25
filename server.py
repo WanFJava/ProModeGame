@@ -36,6 +36,7 @@ ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "admin").strip().lower()
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "admin123")
 LICENSE_HMAC_SECRET = os.environ.get("LICENSE_HMAC_SECRET", "GM_COMMERCIAL_HMAC_SECRET_2026_V3_LOCKED")
 ADMIN_TOKENS = set()
+INCIDENT_RATE_LIMIT: Dict[str, List[float]] = {}
 
 app = FastAPI(title="Game Mode Pro License & Store Server", version="3.0")
 app.add_middleware(
@@ -213,6 +214,28 @@ def init_db() -> None:
             created_at TEXT NOT NULL
         )
         """,
+        f"""
+        CREATE TABLE IF NOT EXISTS incident_reports (
+            id {pk},
+            device_id TEXT DEFAULT '',
+            app_version TEXT DEFAULT '',
+            app_version_code INTEGER DEFAULT 0,
+            abi TEXT DEFAULT '',
+            manufacturer TEXT DEFAULT '',
+            brand TEXT DEFAULT '',
+            model TEXT DEFAULT '',
+            oem TEXT DEFAULT '',
+            soc TEXT DEFAULT '',
+            android_sdk INTEGER DEFAULT 0,
+            ram_total_mb INTEGER DEFAULT 0,
+            device_tier INTEGER DEFAULT 0,
+            engine TEXT DEFAULT '',
+            event_type TEXT NOT NULL,
+            summary TEXT DEFAULT '',
+            detail TEXT DEFAULT '',
+            created_at TEXT NOT NULL
+        )
+        """,
     ]
     for st in statements:
         db.execute(st)
@@ -271,9 +294,9 @@ def init_db() -> None:
         "bank_account": "",
         "bank_owner": "",
         "webhook_secret": "GM_WEBHOOK_SECRET_2026",
-        "android_version": "5.7 (All-in-One)",
-        "android_version_code": "29",
-        "android_changelog": "v5.7 PRO: Cài đè cập nhật thông minh giữ nguyên ghép nối & quyền đã cấp, tự khôi phục Key còn hạn theo thiết bị, thêm hộp thoại báo sẵn sàng tối ưu & cảnh báo khi chưa bật ghép nối sâu!",
+        "android_version": "6.0 (Adaptive Pro)",
+        "android_version_code": "30",
+        "android_changelog": "v6.0 ADAPTIVE PRO: Tự nhận diện 4 cấp cấu hình máy & tối ưu nhanh hơn 3–5×, hỗ trợ Game Mode Android 14–15, đóng băng ứng dụng nền, tùy chọn khóa tần số quét (90/120Hz), biên dịch tăng tốc sau update, thêm DNS AdGuard & khôi phục xác thực 100% an toàn!",
         "android_force_update": "0",
         "ios_version": "5.6 (TrollStore / JB)",
         "ios_version_code": "24",
@@ -291,7 +314,7 @@ def init_db() -> None:
         cur_code = int(cur_v["v"]) if cur_v else 0
     except Exception:
         cur_code = 0
-    if cur_code < 29:
+    if cur_code < 30:
         for k in ("android_version", "android_version_code", "android_changelog"):
             db.execute("UPDATE settings SET v=? WHERE k=?", (default_settings[k], k))
 
@@ -509,6 +532,26 @@ class UpdateAppReleaseReq(BaseModel):
     version_name: str
     changelog: str
     force_update: bool = False
+
+
+class ReportIncidentReq(BaseModel):
+    device_id: Optional[str] = ""
+    app_version: Optional[str] = ""
+    app_version_code: Optional[int] = 0
+    abi: Optional[str] = ""
+    manufacturer: Optional[str] = ""
+    brand: Optional[str] = ""
+    model: Optional[str] = ""
+    oem: Optional[str] = ""
+    soc: Optional[str] = ""
+    android_sdk: Optional[int] = 0
+    ram_total_mb: Optional[int] = 0
+    device_tier: Optional[int] = 0
+    engine: Optional[str] = ""
+    event_type: str
+    summary: Optional[str] = ""
+    detail: Optional[str] = ""
+    client_ts: Optional[int] = 0
 
 
 # ---------------- Customer Auth API ----------------
@@ -1439,6 +1482,136 @@ def admin_list_users():
     rows = db.fetchall("SELECT id, username, display_name, contact, default_device_id, role, created_at FROM users ORDER BY id DESC LIMIT 200")
     db.close()
     return rows
+
+
+# ---------------- Anonymous Incident Telemetry API ----------------
+
+@app.post("/api/report-incident")
+def report_incident(req: ReportIncidentReq, request: Request):
+    client_ip = request.client.host if request.client else "unknown"
+    dev_id = (req.device_id or "").strip()[:48]
+    rl_key = f"{client_ip}|{dev_id}"
+    now_ts = time.time()
+    # Prune stale keys occasionally to keep memory bounded
+    if len(INCIDENT_RATE_LIMIT) > 500:
+        cutoff = now_ts - 600
+        stale = [k for k, vals in INCIDENT_RATE_LIMIT.items() if not vals or vals[-1] < cutoff]
+        for k in stale:
+            INCIDENT_RATE_LIMIT.pop(k, None)
+    hist = [t for t in INCIDENT_RATE_LIMIT.get(rl_key, []) if now_ts - t < 600]
+    if len(hist) >= 15:
+        raise HTTPException(status_code=429, detail="Quá nhiều báo cáo trong thời gian ngắn")
+    hist.append(now_ts)
+    INCIDENT_RATE_LIMIT[rl_key] = hist
+
+    allowed_types = {"APP_CRASH", "PAIRING_FAIL", "OPTIMIZE_FAIL", "RESTORE_VERIFY_FAIL", "MANUAL_FEEDBACK", "SESSION_SUMMARY"}
+    ev = (req.event_type or "").strip().upper()[:32]
+    if ev not in allowed_types:
+        ev = "MANUAL_FEEDBACK"
+
+    summary = (req.summary or "").strip()[:260]
+    detail = (req.detail or "").strip()[:1800]
+
+    db = get_db()
+    try:
+        db.execute(
+            """
+            INSERT INTO incident_reports (
+                device_id, app_version, app_version_code, abi,
+                manufacturer, brand, model, oem, soc,
+                android_sdk, ram_total_mb, device_tier, engine,
+                event_type, summary, detail, created_at
+            ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                dev_id,
+                (req.app_version or "").strip()[:24],
+                int(req.app_version_code or 0),
+                (req.abi or "").strip()[:16],
+                (req.manufacturer or "").strip()[:40],
+                (req.brand or "").strip()[:40],
+                (req.model or "").strip()[:60],
+                (req.oem or "").strip()[:24],
+                (req.soc or "").strip()[:60],
+                int(req.android_sdk or 0),
+                int(req.ram_total_mb or 0),
+                int(req.device_tier or 0),
+                (req.engine or "").strip()[:24],
+                ev,
+                summary,
+                detail,
+                iso_now(),
+            ),
+        )
+        # Keep DB lightweight: prune > 30 days and cap at newest 2000 records
+        cutoff_iso = (now_utc() - timedelta(days=30)).isoformat()
+        db.execute("DELETE FROM incident_reports WHERE created_at < ?", (cutoff_iso,))
+        total_cnt = db.fetchval("SELECT COUNT(*) FROM incident_reports") or 0
+        if total_cnt > 2000:
+            db.execute(
+                "DELETE FROM incident_reports WHERE id NOT IN (SELECT id FROM incident_reports ORDER BY id DESC LIMIT 2000)"
+            )
+        db.commit()
+    finally:
+        db.close()
+    return {"ok": True}
+
+
+@app.get("/api/admin/incidents", dependencies=[Depends(require_admin)])
+def admin_list_incidents(
+    event_type: Optional[str] = None,
+    oem: Optional[str] = None,
+    limit: int = 120,
+):
+    lim = max(1, min(300, int(limit)))
+    db = get_db()
+    try:
+        where = []
+        params: List[Any] = []
+        if event_type and event_type.strip():
+            where.append("event_type = ?")
+            params.append(event_type.strip().upper())
+        if oem and oem.strip():
+            where.append("oem = ?")
+            params.append(oem.strip().upper())
+        w_sql = (" WHERE " + " AND ".join(where)) if where else ""
+        items = db.fetchall(
+            f"SELECT * FROM incident_reports{w_sql} ORDER BY id DESC LIMIT {lim}",
+            tuple(params),
+        )
+        total = db.fetchval("SELECT COUNT(*) FROM incident_reports") or 0
+        by_event = db.fetchall(
+            "SELECT event_type, COUNT(*) AS cnt FROM incident_reports GROUP BY event_type ORDER BY cnt DESC"
+        )
+        top_models = db.fetchall(
+            "SELECT manufacturer, model, oem, COUNT(*) AS cnt FROM incident_reports GROUP BY manufacturer, model, oem ORDER BY cnt DESC LIMIT 10"
+        )
+    finally:
+        db.close()
+    return {
+        "total": total,
+        "by_event": by_event,
+        "top_models": top_models,
+        "items": items,
+    }
+
+
+@app.delete("/api/admin/incidents/{incident_id}", dependencies=[Depends(require_admin)])
+def admin_delete_incident(incident_id: int):
+    db = get_db()
+    db.execute("DELETE FROM incident_reports WHERE id = ?", (incident_id,))
+    db.commit()
+    db.close()
+    return {"ok": True}
+
+
+@app.delete("/api/admin/incidents", dependencies=[Depends(require_admin)])
+def admin_clear_incidents():
+    db = get_db()
+    db.execute("DELETE FROM incident_reports")
+    db.commit()
+    db.close()
+    return {"ok": True}
 
 
 # ---------------- Web UI Routes ----------------

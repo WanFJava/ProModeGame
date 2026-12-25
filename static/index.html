@@ -353,11 +353,11 @@
 
       <div class="card" style="margin-bottom:20px;border-color:var(--border-strong);background:linear-gradient(160deg, rgba(16,185,129,0.12), var(--surface));">
         <span class="pill pill-green">ANDROID 11+ • TẤT CẢ TRONG 1</span>
-        <h3 id="dlAndroidTitle" style="font-size:22px;margin-bottom:8px;">Game Mode Pro v5.7 (All-in-One)</h3>
+        <h3 id="dlAndroidTitle" style="font-size:22px;margin-bottom:8px;">Game Mode Pro v6.0 (Adaptive Pro)</h3>
         <p id="dlAndroidMeta" style="color:#cbd5e1;font-size:14px;line-height:1.65;margin-bottom:16px;">
-          • <b>Tối ưu thế hệ mới v5.7:</b> Tự động cài đè khi cập nhật giữ nguyên quyền &amp; ghép nối, tự khôi phục Key bản quyền theo máy, hỗ trợ cả chế độ trực tiếp lẫn qua Shizuku.<br/>
-          • <b>Cảnh báo nhiệt &amp; Tập trung tối đa:</b> Cảnh báo quá nhiệt nổi ngay trong trận khi máy nóng, tùy chọn tắt ứng dụng liên lạc gây xao nhương, DNS Gaming (1.1.1.1 / 8.8.8.8) &amp; Khôi phục nguyên trạng 1 chạm.<br/>
-          • <b>Thông báo nền tảng &amp; Đồng bộ Gói:</b> Nhận thông báo cập nhật ngay trên app và tự động cập nhật ưu đãi gói từ hệ thống.
+          • <b>Tối ưu thích ứng thế hệ mới v6.0:</b> Tự nhận diện cấu hình 4 cấp (từ máy phổ thông đến 120Hz/Flagship), tối ưu nhanh gọn &lt; 1 giây, hỗ trợ Game Mode Android 14–15, đóng băng app nền và biên dịch tăng tốc game sau cập nhật.<br/>
+          • <b>An toàn &amp; Mượt cả trong lẫn ngoài game:</b> Khôi phục tự xác thực 100% + cảnh báo tự cứu phiên cũ, tùy chọn khóa tần số quét (60/90/120Hz), DNS Gaming (1.1.1.1 / 8.8.8.8 / AdGuard) và giữ nguyên quyền + Key khi cài đè bản mới.<br/>
+          • <b>Thông báo nền tảng &amp; Cảnh báo nhiệt thông minh:</b> Cảnh báo quá nhiệt theo cảm biến đa hãng chip, tự nghỉ khi tắt màn hình (0% hao pin nền) và đồng bộ ưu đãi gói trực tiếp.
         </p>
         <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
           <a id="btnDlAndroid" class="btn btn-primary" style="min-width:260px;" href="/download/android"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Tải bản 64-bit (Chuẩn mới)</a>
@@ -530,6 +530,7 @@
         <button class="btn btn-ghost btn-sm adm-tab" data-admtab="payment" onclick="switchAdminTab('payment', this)">Thanh toán &amp; Webhook</button>
         <button class="btn btn-ghost btn-sm adm-tab" data-admtab="plans" onclick="switchAdminTab('plans', this)">Gói &amp; Giá</button>
         <button class="btn btn-ghost btn-sm adm-tab" data-admtab="users" onclick="switchAdminTab('users', this)">Tài khoản</button>
+        <button class="btn btn-ghost btn-sm adm-tab" data-admtab="incidents" onclick="switchAdminTab('incidents', this)">Sự cố &amp; Thiết bị</button>
       </div>
 
       <div id="adm-orders" class="card">
@@ -611,6 +612,39 @@
           <table>
             <thead><tr><th>Username</th><th>Tên hiển thị</th><th>Role</th><th>Zalo / SĐT</th><th>Device ID mặc định</th><th>Ngày tạo</th></tr></thead>
             <tbody id="admUsersBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="adm-incidents" class="card" style="display:none;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+            <select id="admIncType" class="input" style="width:auto;" onchange="loadAdminIncidents()">
+              <option value="">Tất cả loại sự cố</option>
+              <option value="APP_CRASH">APP_CRASH</option>
+              <option value="PAIRING_FAIL">PAIRING_FAIL</option>
+              <option value="OPTIMIZE_FAIL">OPTIMIZE_FAIL</option>
+              <option value="RESTORE_VERIFY_FAIL">RESTORE_VERIFY_FAIL</option>
+              <option value="MANUAL_FEEDBACK">MANUAL_FEEDBACK</option>
+            </select>
+            <select id="admIncOem" class="input" style="width:auto;" onchange="loadAdminIncidents()">
+              <option value="">Tất cả hãng máy</option>
+              <option value="SAMSUNG">Samsung</option>
+              <option value="XIAOMI">Xiaomi / Redmi / POCO</option>
+              <option value="OPLUS">OPPO / Realme / OnePlus</option>
+              <option value="VIVO">Vivo / iQOO</option>
+              <option value="PIXEL">Google Pixel</option>
+              <option value="TRANSSION">Tecno / Infinix</option>
+              <option value="GENERIC">Khác</option>
+            </select>
+          </div>
+          <button class="btn btn-danger btn-sm" onclick="admClearIncidents()">Xóa tất cả sự cố</button>
+        </div>
+        <div id="admIncSummary" style="margin-bottom:12px;font-size:12.5px;color:#cbd5e1;line-height:1.6;"></div>
+        <div class="tbl-wrap">
+          <table>
+            <thead><tr><th>Thời gian</th><th>Loại</th><th>Thiết bị / SoC / Tier</th><th>App / Động cơ</th><th>Tóm tắt &amp; Chi tiết</th><th>Xóa</th></tr></thead>
+            <tbody id="admIncidentsBody"></tbody>
           </table>
         </div>
       </div>
@@ -915,7 +949,7 @@
     }
 
     function switchAdminTab(name, btn) {
-      ["orders", "keys", "payment", "plans", "users"].forEach(t => {
+      ["orders", "keys", "payment", "plans", "users", "incidents"].forEach(t => {
         document.getElementById("adm-" + t).style.display = t === name ? "block" : "none";
       });
       document.querySelectorAll(".adm-tab").forEach(b => {
@@ -924,6 +958,7 @@
       });
       btn.classList.remove("btn-ghost");
       btn.classList.add("btn-primary");
+      if (name === "incidents") loadAdminIncidents();
     }
 
     async function loadAdminData() {
@@ -1026,7 +1061,44 @@
           <td style="font-size:12px;">${fmtTime(u.created_at)}</td>
         </tr>
       `).join("");
+      loadAdminIncidents();
     }
+
+    function escHtml(s) {
+      return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
+    }
+
+    async function loadAdminIncidents() {
+      if (!isAdmin()) return;
+      const ev = document.getElementById("admIncType") ? document.getElementById("admIncType").value : "";
+      const oem = document.getElementById("admIncOem") ? document.getElementById("admIncOem").value : "";
+      const qs = new URLSearchParams();
+      if (ev) qs.set("event_type", ev);
+      if (oem) qs.set("oem", oem);
+      const res = await admApi("/api/admin/incidents?" + qs.toString());
+      if (!res.ok) return;
+      const d = await res.json();
+      const evChips = (d.by_event || []).map(x => `<span class="pill pill-blue" style="margin:0 6px 4px 0;">${escHtml(x.event_type)}: ${x.cnt}</span>`).join("");
+      const topDev = (d.top_models || []).map(x => `${escHtml(x.manufacturer)} ${escHtml(x.model)} (${x.cnt})`).join(" • ");
+      document.getElementById("admIncSummary").innerHTML = `
+        <div><b>Tổng sự cố đã ghi nhận:</b> ${d.total || 0} &nbsp; ${evChips}</div>
+        ${topDev ? `<div style="margin-top:4px;color:var(--muted);"><b>Thiết bị gặp sự cố nhiều nhất:</b> ${topDev}</div>` : ""}
+      `;
+      const incCls = t => t === "APP_CRASH" || t === "RESTORE_VERIFY_FAIL" ? "pill-red" : t === "MANUAL_FEEDBACK" ? "pill-blue" : "pill-amber";
+      document.getElementById("admIncidentsBody").innerHTML = (d.items || []).map(it => `
+        <tr>
+          <td style="font-size:11.5px;white-space:nowrap;">${fmtTime(it.created_at)}</td>
+          <td><span class="pill ${incCls(it.event_type)}" style="margin:0;">${escHtml(it.event_type)}</span></td>
+          <td style="font-size:12px;"><b>${escHtml(it.manufacturer)} ${escHtml(it.model)}</b><br/><span style="color:var(--muted);">API ${it.android_sdk} • ${Math.round((it.ram_total_mb || 0) / 1024 * 10) / 10}GB • Tier ${it.device_tier} • ${escHtml(it.soc)}</span></td>
+          <td style="font-size:12px;">v${escHtml(it.app_version)} (${escHtml(it.abi)})<br/><span class="mono" style="color:#93c5fd;">${escHtml(it.engine)}</span></td>
+          <td style="font-size:12px;max-width:340px;word-break:break-word;"><b>${escHtml(it.summary)}</b>${it.detail ? `<pre style="white-space:pre-wrap;font-size:11px;color:#94a3b8;margin:4px 0 0;max-height:110px;overflow:auto;background:#090c14;padding:6px;border-radius:6px;">${escHtml(it.detail)}</pre>` : ""}</td>
+          <td><button class="btn btn-danger btn-sm" onclick="admDeleteIncident(${it.id})">Xóa</button></td>
+        </tr>
+      `).join("") || '<tr><td colspan="6" style="text-align:center;color:var(--muted);">Chưa có sự cố nào được ghi nhận</td></tr>';
+    }
+
+    async function admDeleteIncident(id) { await admApi(`/api/admin/incidents/${id}`, { method: "DELETE" }); loadAdminIncidents(); }
+    async function admClearIncidents() { if (!confirm("Xóa toàn bộ log sự cố?")) return; await admApi("/api/admin/incidents", { method: "DELETE" }); showToast("Đã xóa toàn bộ sự cố!"); loadAdminIncidents(); }
 
     async function admApproveOrder(id) { await admApi(`/api/admin/orders/${id}/approve`, { method: "POST" }); showToast("Đã duyệt đơn & cấp Key!"); loadAdminData(); }
     async function admSimWebhook(id) { await admApi(`/api/admin/orders/${id}/simulate-webhook`, { method: "POST" }); showToast("Đã giả lập Webhook tiền về!"); loadAdminData(); }
