@@ -2,287 +2,30 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Game Mode Pro — Tối Ưu Game Android &amp; Hệ Thống Key Tự Động 24/7</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Game Mode Pro — Tối Ưu Game Android &amp; iOS • Hệ Thống Key Tự Động 24/7</title>
   <link rel="icon" type="image/png" href="/static/icon.png" />
   <link rel="apple-touch-icon" href="/static/icon.png" />
-  <style>
-    :root {
-      --bg: #07090f;
-      --surface: #0f1420;
-      --surface-2: #161d2e;
-      --border: rgba(255, 255, 255, 0.08);
-      --border-strong: rgba(16, 185, 129, 0.45);
-      --green: #10b981;
-      --green-soft: rgba(16, 185, 129, 0.14);
-      --indigo: #6366f1;
-      --amber: #f59e0b;
-      --red: #ef4444;
-      --text: #f3f4f6;
-      --muted: #94a3b8;
-      --radius: 16px;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", sans-serif; }
-    html { scroll-behavior: smooth; }
-    body {
-      background:
-        radial-gradient(900px 420px at 15% -10%, rgba(16, 185, 129, 0.14), transparent 60%),
-        radial-gradient(700px 380px at 85% 0%, rgba(99, 102, 241, 0.14), transparent 60%),
-        var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      padding-bottom: 84px;
-    }
-    a { color: inherit; text-decoration: none; }
-
-    /* Navbar */
-    .navbar {
-      position: sticky; top: 0; z-index: 50;
-      background: rgba(7, 9, 15, 0.82);
-      backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border);
-    }
-    .nav-inner {
-      max-width: 1120px; margin: 0 auto; padding: 0 20px; height: 66px;
-      display: flex; align-items: center; justify-content: space-between; gap: 16px;
-    }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 17px; letter-spacing: -0.3px; cursor: pointer; }
-    .ico { width: 17px; height: 17px; display: inline-block; vertical-align: -3px; flex-shrink: 0; }
-    .ico-lg { width: 22px; height: 22px; }
-    .brand-icon {
-      width: 34px; height: 34px; border-radius: 10px;
-      overflow: hidden; display: grid; place-items: center;
-      border: 1px solid rgba(16, 185, 129, 0.35);
-      box-shadow: 0 4px 16px rgba(16, 185, 129, 0.28);
-    }
-    .brand-icon img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .nav-links { display: flex; align-items: center; gap: 6px; }
-    .nav-btn {
-      background: transparent; border: none; color: var(--muted);
-      padding: 9px 14px; border-radius: 10px; font-size: 14px; font-weight: 600;
-      cursor: pointer; transition: all 0.15s;
-    }
-    .nav-btn:hover { color: #fff; background: rgba(255,255,255,0.05); }
-    .nav-btn.active { color: #34d399; background: var(--green-soft); }
-    .nav-auth { display: flex; align-items: center; gap: 8px; }
-    .user-pill {
-      display: inline-flex; align-items: center; gap: 8px;
-      background: var(--surface-2); border: 1px solid var(--border);
-      padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 600; cursor: pointer;
-    }
-    .user-avatar {
-      width: 24px; height: 24px; border-radius: 50%;
-      background: linear-gradient(135deg, #10b981, #6366f1);
-      display: grid; place-items: center; font-size: 12px; font-weight: 800; color: #fff;
-    }
-
-    /* Buttons */
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      border: none; border-radius: 11px; padding: 11px 18px;
-      font-size: 14px; font-weight: 700; cursor: pointer; transition: all 0.15s;
-    }
-    .btn:hover { transform: translateY(-1px); opacity: 0.94; }
-    .btn:active { transform: translateY(0); }
-    .btn-primary { background: linear-gradient(135deg, #10b981, #059669); color: #03150e; box-shadow: 0 6px 20px rgba(16, 185, 129, 0.25); }
-    .btn-amber { background: linear-gradient(135deg, #f59e0b, #d97706); color: #1a1002; }
-    .btn-ghost { background: var(--surface-2); color: #e2e8f0; border: 1px solid var(--border); }
-    .btn-danger { background: rgba(239, 68, 68, 0.15); color: #f87171; border: 1px solid rgba(239, 68, 68, 0.3); }
-    .btn-sm { padding: 7px 12px; font-size: 12.5px; border-radius: 9px; }
-    .btn-block { width: 100%; }
-
-    /* Container & Pages */
-    .container { max-width: 1120px; margin: 0 auto; padding: 28px 20px 24px; }
-    .page { display: none; animation: fadeIn 0.22s ease; }
-    .page.active { display: block; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
-
-    /* Cards & Grids */
-    .card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); padding: 22px;
-    }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 18px; }
-    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
-    .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; }
-
-    /* Hero */
-    .hero {
-      text-align: center; padding: 42px 20px 36px;
-      background: linear-gradient(180deg, rgba(16, 185, 129, 0.08), rgba(15, 20, 32, 0.6));
-      border: 1px solid var(--border); border-radius: 22px; margin-bottom: 24px;
-    }
-    .hero-badge {
-      display: inline-flex; align-items: center; gap: 8px;
-      background: var(--green-soft); color: #34d399; border: 1px solid rgba(16, 185, 129, 0.3);
-      padding: 6px 14px; border-radius: 999px; font-size: 12px; font-weight: 700; margin-bottom: 18px;
-    }
-    .hero h1 {
-      font-size: clamp(28px, 5vw, 44px); font-weight: 900; line-height: 1.15; letter-spacing: -0.8px;
-      background: linear-gradient(90deg, #ffffff, #a7f3d0 65%, #818cf8);
-      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
-      margin-bottom: 14px;
-    }
-    .hero p { max-width: 640px; margin: 0 auto 24px; color: var(--muted); font-size: 15.5px; line-height: 1.65; }
-    .hero-cta { display: flex; justify-content: center; gap: 12px; flex-wrap: wrap; }
-
-    .stat-strip { display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 12px; margin-bottom: 24px; }
-    .stat-item { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 16px; text-align: center; }
-    .stat-val { font-size: 22px; font-weight: 900; color: #34d399; }
-    .stat-lbl { font-size: 12px; color: var(--muted); margin-top: 4px; }
-
-    .sec-title { font-size: 22px; font-weight: 800; margin-bottom: 6px; letter-spacing: -0.3px; }
-    .sec-sub { color: var(--muted); font-size: 14px; margin-bottom: 20px; }
-
-    .feat-icon {
-      width: 46px; height: 46px; border-radius: 13px;
-      background: linear-gradient(135deg, rgba(16,185,129,0.16), rgba(56,189,248,0.08));
-      border: 1px solid rgba(16,185,129,0.28);
-      color: #34d399;
-      display: grid; place-items: center; margin-bottom: 12px;
-    }
-    .feat-title { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
-    .feat-desc { font-size: 13.5px; color: var(--muted); line-height: 1.55; }
-
-    /* Pricing */
-    .plan-card {
-      display: flex; flex-direction: column; justify-content: space-between;
-      position: relative; transition: transform 0.15s, border-color 0.15s;
-    }
-    .plan-card:hover { transform: translateY(-3px); border-color: rgba(255,255,255,0.18); }
-    .plan-card.popular {
-      border-color: var(--border-strong);
-      background: linear-gradient(180deg, rgba(16, 185, 129, 0.09), var(--surface));
-      box-shadow: 0 12px 32px rgba(16, 185, 129, 0.1);
-    }
-    .pill {
-      display: inline-block; padding: 4px 10px; border-radius: 999px;
-      font-size: 11px; font-weight: 800; letter-spacing: 0.3px; margin-bottom: 12px; width: fit-content;
-    }
-    .pill-green { background: var(--green-soft); color: #34d399; }
-    .pill-amber { background: rgba(245, 158, 11, 0.15); color: #fbbf24; }
-    .pill-blue { background: rgba(99, 102, 241, 0.18); color: #a5b4fc; }
-    .pill-red { background: rgba(239, 68, 68, 0.18); color: #f87171; }
-    .plan-price { font-size: 30px; font-weight: 900; margin: 10px 0 8px; color: #fff; }
-    .plan-list { list-style: none; margin: 14px 0 20px; display: flex; flex-direction: column; gap: 8px; font-size: 13.5px; color: #cbd5e1; }
-    .plan-list li::before { content: "✓ "; color: #34d399; font-weight: 800; }
-
-    /* Forms */
-    .field { margin-bottom: 12px; }
-    .field label { display: block; font-size: 11.5px; font-weight: 700; color: var(--muted); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.4px; }
-    .input {
-      width: 100%; background: #090c14; border: 1px solid var(--border); color: #fff;
-      padding: 11px 13px; border-radius: 10px; font-size: 14px; outline: none; transition: border-color 0.15s;
-    }
-    .input:focus { border-color: var(--green); }
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
-
-    /* Tables */
-    .tbl-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
-    th, td { text-align: left; padding: 11px 10px; border-bottom: 1px solid var(--border); vertical-align: middle; }
-    th { color: var(--muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.4px; }
-
-    /* Step cards */
-    .step-num {
-      width: 28px; height: 28px; border-radius: 50%;
-      background: var(--green); color: #04130d; font-weight: 900; font-size: 13px;
-      display: inline-grid; place-items: center; margin-right: 8px;
-    }
-
-    /* Modal */
-    .modal-backdrop {
-      position: fixed; inset: 0; z-index: 100;
-      background: rgba(3, 6, 12, 0.78); backdrop-filter: blur(6px);
-      display: none; align-items: center; justify-content: center; padding: 16px;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal {
-      background: var(--surface); border: 1px solid rgba(255,255,255,0.12);
-      border-radius: 20px; max-width: 520px; width: 100%; padding: 24px;
-      max-height: 92vh; overflow-y: auto; position: relative;
-    }
-    .modal-close {
-      position: absolute; top: 16px; right: 16px;
-      background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
-      width: 32px; height: 32px; border-radius: 50%; cursor: pointer; font-size: 16px;
-    }
-    .key-box {
-      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 21px; font-weight: 900; color: #34d399;
-      background: #070b10; border: 1.5px dashed #10b981;
-      padding: 14px; border-radius: 12px; text-align: center; letter-spacing: 1px; margin: 14px 0;
-    }
-    .qr-img { width: 210px; height: 210px; border-radius: 12px; background: #fff; padding: 6px; display: block; margin: 12px auto; }
-    .pulse-dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: #fbbf24; margin-right: 6px; animation: pulse 1.2s infinite; }
-    @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.25; } }
-
-    /* Auth Tabs */
-    .seg { display: grid; grid-template-columns: 1fr 1fr; background: #090c14; padding: 4px; border-radius: 11px; margin-bottom: 18px; border: 1px solid var(--border); }
-    .seg button { background: transparent; border: none; color: var(--muted); padding: 9px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 13.5px; }
-    .seg button.active { background: var(--green); color: #04130d; }
-
-    /* Toast */
-    .toast {
-      position: fixed; bottom: 86px; right: 20px; z-index: 200;
-      background: #111827; border: 1px solid var(--border-strong); color: #fff;
-      padding: 12px 16px; border-radius: 12px; font-size: 13.5px; font-weight: 600;
-      box-shadow: 0 10px 30px rgba(0,0,0,0.5); display: none; max-width: 340px;
-    }
-    .toast.err { border-color: rgba(239, 68, 68, 0.6); color: #fecaca; }
-
-    /* Footer */
-    footer {
-      max-width: 1120px; margin: 28px auto 0; padding: 18px 20px;
-      border-top: 1px solid var(--border); display: flex; justify-content: space-between;
-      align-items: center; flex-wrap: wrap; gap: 10px; font-size: 12.5px; color: var(--muted);
-    }
-
-    /* Mobile Bottom Navbar */
-    .mobile-nav {
-      display: none; position: fixed; bottom: 0; left: 0; right: 0; z-index: 60;
-      background: rgba(10, 13, 21, 0.94); backdrop-filter: blur(14px);
-      border-top: 1px solid var(--border); padding: 6px 8px;
-      grid-template-columns: repeat(4, 1fr); gap: 4px;
-    }
-    .mobile-nav button {
-      background: transparent; border: none; color: var(--muted);
-      padding: 7px 4px; border-radius: 11px; font-size: 11px; font-weight: 700;
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; cursor: pointer;
-    }
-    .mobile-nav button svg { width: 20px; height: 20px; }
-    .mobile-nav button.active { color: #34d399; background: var(--green-soft); }
-
-    @media (max-width: 760px) {
-      .nav-links { display: none; }
-      .mobile-nav { display: grid; }
-      .nav-inner { padding: 0 14px; }
-      .container { padding: 18px 14px; }
-      .modal { padding: 18px 14px; border-radius: 16px; }
-      .card { padding: 16px 14px; }
-    }
-    .brand-tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 8px 0 10px; }
-    .brand-tab { background: #090c14; border: 1px solid var(--border); color: var(--muted); padding: 6px 11px; border-radius: 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
-    .brand-tab.active { background: var(--green-soft); color: #34d399; border-color: var(--border-strong); }
-    .notif-mock { background: #1e2433; border: 1px solid rgba(255,255,255,0.14); border-radius: 14px; padding: 12px; margin-top: 8px; }
-    .notif-mock-btn { display: inline-block; background: rgba(16,185,129,0.2); border: 1px solid #10b981; color: #34d399; padding: 5px 10px; border-radius: 8px; font-weight: 800; font-size: 12px; margin-top: 8px; }
-  </style>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css?v=61" />
 </head>
 <body>
   <!-- Sticky Top Navbar -->
   <nav class="navbar">
     <div class="nav-inner">
-      <div class="brand" onclick="goPage('home')">
+      <div class="brand" onclick="goPage('home')" role="button" tabindex="0">
         <div class="brand-icon"><img src="/static/icon.png" alt="Game Mode Pro" /></div>
-        <span>GAME MODE <span style="color:#34d399;">PRO</span></span>
+        <span class="brand-text">GAME MODE <span class="brand-accent">PRO</span></span>
       </div>
 
-      <div class="nav-links">
+      <div class="nav-links" aria-label="Điều hướng chính">
         <button class="nav-btn active" data-page="home" onclick="goPage('home')">Trang chủ</button>
         <button class="nav-btn" data-page="download" onclick="goPage('download')">Tải App</button>
         <button class="nav-btn" data-page="pricing" onclick="goPage('pricing')">Gói &amp; Mua Key</button>
         <button class="nav-btn" data-page="account" onclick="goPage('account')">Tài khoản</button>
-        <button id="navAdminBtn" class="nav-btn" data-page="admin" style="display:none;color:#c084fc;" onclick="goPage('admin')">⚙ Quản trị</button>
+        <button id="navAdminBtn" class="nav-btn staff-link" data-page="admin" style="display:none;" onclick="goPage('admin')">Quản trị</button>
       </div>
 
       <div class="nav-auth" id="navAuthArea"></div>
@@ -291,160 +34,316 @@
 
   <!-- Main Content -->
   <main class="container">
-    <!-- PAGE 1: HOME -->
+    <!-- ==================== PAGE 1: HOME ==================== -->
     <section id="page-home" class="page active">
-      <div class="hero">
-        <div class="hero-badge"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg> Phiên bản v5.6 PRO • Hỗ trợ Android 11+ &amp; iOS (TrollStore / Jailbreak)</div>
-        <h1>Tối Ưu Game Chuyên Sâu<br/>Mượt Hơn, Mát Hơn, Ổn Định FPS</h1>
-        <p>
-          Giải phóng RAM, ưu tiên tài nguyên CPU/GPU trực tiếp cho tựa game đang chơi, cảnh báo quá nhiệt theo thời gian thực và khôi phục nguyên trạng máy chỉ với 1 chạm — an toàn tuyệt đối, không can thiệp file game.
-        </p>
-        <div class="hero-cta">
-          <button class="btn btn-primary" onclick="goPage('download')"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Tải App Game Mode Pro</button>
-          <button class="btn btn-amber" onclick="goPage('pricing')"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg> Nhận Ưu Đãi / Mua Key</button>
+      <div class="hero-grid">
+        <div>
+          <span id="heroVersionBadge" class="pill pill-green">Android v6.0 Adaptive • iOS JB &amp; No-JB</span>
+          <h1 class="hero-title">Tối ưu game chuyên sâu cho Android &amp; iOS</h1>
+          <p class="hero-desc">
+            Tự nhận diện cấu hình từng máy để giải phóng RAM, đóng băng app ngầm, ổn định FPS xuyên suốt trận đấu và khôi phục nguyên trạng chỉ với 1 chạm — an toàn 100%, không sửa file game.
+          </p>
+          <div class="hero-cta">
+            <button class="btn btn-primary" onclick="goPage('download')">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Tải App ngay
+            </button>
+            <button class="btn btn-amber" onclick="goPage('pricing')">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+              Xem bảng giá &amp; Ưu đãi
+            </button>
+            <button class="btn btn-ghost" onclick="toggleChat(true)">Hỏi trợ lý 24/7</button>
+          </div>
+        </div>
+
+        <!-- Visual Focal Point: Live Telemetry Mockup matching App v6.0 -->
+        <div class="hero-preview" aria-label="Xem trước bảng thông số Game Mode Pro">
+          <div class="hp-top">
+            <div>
+              <div style="font-size:13.5px;font-weight:800;">Game Mode Pro Engine</div>
+              <div id="hpDeviceHint" style="font-size:11.5px;color:var(--muted);">Tự thích ứng 4 cấp cấu hình</div>
+            </div>
+            <span class="pill pill-green">Anti-Ban 100%</span>
+          </div>
+          <div class="hp-tiles">
+            <div class="hp-tile">
+              <div class="hp-lbl">Tốc độ tối ưu</div>
+              <div class="hp-val num" style="color:var(--accent-bright);">&lt; 1 giây</div>
+              <div class="hp-bar"><div class="hp-bar-fill" style="width:94%;"></div></div>
+            </div>
+            <div class="hp-tile">
+              <div class="hp-lbl">Ổn định khung hình</div>
+              <div class="hp-val num" style="color:var(--sky);">60–120 FPS</div>
+              <div class="hp-bar"><div class="hp-bar-fill" style="width:96%;"></div></div>
+            </div>
+            <div class="hp-tile">
+              <div class="hp-lbl">Kiểm soát nhiệt</div>
+              <div class="hp-val num">Đa hãng chip</div>
+              <div style="font-size:11px;color:var(--muted);margin-top:3px;">Cảnh báo nổi trong trận</div>
+            </div>
+            <div class="hp-tile">
+              <div class="hp-lbl">Khôi phục sau trận</div>
+              <div class="hp-val num" style="color:#fbbf24;">Xác thực 100%</div>
+              <div style="font-size:11px;color:var(--muted);margin-top:3px;">1 chạm về nguyên bản</div>
+            </div>
+          </div>
+          <div class="hp-foot">
+            <span>Cấp Key tự động VietQR sau 3 giây</span>
+            <span class="mono">24/7</span>
+          </div>
         </div>
       </div>
 
       <div class="stat-strip">
-        <div class="stat-item"><div class="stat-val">3 giây</div><div class="stat-lbl">Tự động duyệt &amp; cấp Key 24/7</div></div>
-        <div class="stat-item"><div class="stat-val">2 nền tảng</div><div class="stat-lbl">Android 11+ &amp; iOS TrollStore/JB</div></div>
-        <div class="stat-item"><div class="stat-val">100%</div><div class="stat-lbl">An toàn, không sửa file game</div></div>
-        <div class="stat-item"><div id="statFreeVal" class="stat-val">0đ</div><div id="statFreeLbl" class="stat-lbl">Ưu đãi trải nghiệm lần đầu</div></div>
+        <div class="stat-item"><div class="stat-val num">3 giây</div><div class="stat-lbl">Duyệt đơn &amp; cấp Key tự động 24/7</div></div>
+        <div class="stat-item"><div class="stat-val num">3 phiên bản</div><div class="stat-lbl">Android 64/32-bit, iOS JB &amp; iOS No-JB</div></div>
+        <div class="stat-item"><div class="stat-val num">100%</div><div class="stat-lbl">An toàn tài khoản, không sửa file game</div></div>
+        <div class="stat-item"><div id="statFreeVal" class="stat-val num">0đ</div><div id="statFreeLbl" class="stat-lbl">Ưu đãi trải nghiệm lần đầu</div></div>
       </div>
 
-      <div class="sec-title">Tính năng nổi bật</div>
-      <div class="sec-sub">Thiết kế riêng cho game thủ Liên Quân, Roblox, PUBG, Free Fire trên Android &amp; iOS</div>
-      <div class="grid-4">
+      <div class="sec-head">
+        <h2 class="sec-title">Điểm nâng cấp đáng giá</h2>
+        <p class="sec-sub">Thiết kế thực tế cho Liên Quân, Roblox, PUBG, Free Fire, Tốc Chiến trên cả máy phổ thông lẫn Flagship.</p>
+      </div>
+      <div class="grid-4" style="margin-bottom:26px;">
         <div class="card">
-          <div class="feat-icon"><svg class="ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="20" y1="14" x2="23" y2="14"/><line x1="1" y1="9" x2="4" y2="9"/><line x1="1" y1="14" x2="4" y2="14"/></svg></div>
-          <div class="feat-title">Dừng Triệt Để App Ngầm</div>
-          <div class="feat-desc">Giải phóng RAM, khóa ứng dụng chạy ngầm gây nặng máy và dồn ưu tiên tài nguyên cho game.</div>
+          <div class="feat-icon"><svg class="ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="1" y1="9" x2="4" y2="9"/></svg></div>
+          <div class="feat-title">Nhận diện 4 cấp cấu hình</div>
+          <div class="feat-desc">Tự điều chỉnh thông số riêng cho máy RAM thấp 32-bit, tầm trung 4–6GB, màn 90/120Hz và Flagship.</div>
         </div>
         <div class="card">
           <div class="feat-icon"><svg class="ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1"/></svg></div>
-          <div class="feat-title">Giảm Nhiệt &amp; Ưu Tiên Mạng</div>
-          <div class="feat-desc">Cảnh báo quá nhiệt ngay trong trận, giảm tải GPU, hỗ trợ DNS Gaming và giảm lag mạng Wi-Fi / 4G.</div>
+          <div class="feat-title">Cắt lag mạng &amp; giảm nhiệt</div>
+          <div class="feat-desc">Hỗ trợ DNS Gaming (1.1.1.1, 8.8.8.8, AdGuard chặn tracker), đóng băng app nền và cảnh báo nhiệt tức thì.</div>
         </div>
         <div class="card">
           <div class="feat-icon"><svg class="ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg></div>
-          <div class="feat-title">Khôi Phục 1 Chạm</div>
-          <div class="feat-desc">Chơi xong bấm Khôi phục bình thường ngay trong app hoặc thanh thông báo để hoàn tác toàn bộ.</div>
+          <div class="feat-title">Khôi phục xác thực 100%</div>
+          <div class="feat-desc">Tự đọc ngược kiểm chứng các cài đặt hệ thống khi thoát game; nhắc tự cứu nếu bạn quên bấm khôi phục.</div>
         </div>
         <div class="card">
           <div class="feat-icon"><svg class="ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></div>
-          <div class="feat-title">Bản Quyền Tự Động 24/7</div>
-          <div class="feat-desc">Kích hoạt nhanh theo từng thiết bị, nhận ưu đãi minh bạch và quản lý Key trực tuyến mọi lúc.</div>
+          <div class="feat-title">Cài đè giữ nguyên Key</div>
+          <div class="feat-desc">Cập nhật bản mới trực tiếp không mất quyền đã cấp, tự khôi phục Key bản quyền còn hạn theo thiết bị.</div>
+        </div>
+      </div>
+
+      <!-- Platform Comparison -->
+      <div class="sec-head">
+        <h2 class="sec-title">So sánh nhanh 3 phiên bản</h2>
+        <p class="sec-sub">Chọn đúng bản tương thích với điện thoại của bạn.</p>
+      </div>
+      <div class="card" style="margin-bottom:26px;">
+        <div class="tbl-wrap">
+          <table class="resp-table">
+            <thead>
+              <tr>
+                <th>Phiên bản</th>
+                <th>Thiết bị phù hợp</th>
+                <th>Điểm mạnh chính</th>
+                <th>Cách cài đặt</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td data-label="Phiên bản"><b>Android v6.0 Adaptive</b><br/><span class="pill pill-green" style="margin-top:4px;">64-bit &amp; 32-bit</span></td>
+                <td data-label="Thiết bị">Android 11+ (Samsung, Xiaomi, OPPO, Realme, Vivo, Pixel...)</td>
+                <td data-label="Điểm mạnh">Tự phân 4 Tier, Game Mode A14–15, đóng băng app nền, biên dịch ART, khóa 60/120Hz, DNS AdGuard, khôi phục xác thực 100%.</td>
+                <td data-label="Cách cài">Cài trực tiếp file .apk, bật ghép nối 6 số 1 lần duy nhất (không cần Root).</td>
+              </tr>
+              <tr>
+                <td data-label="Phiên bản"><b>iOS Pro v5.6</b><br/><span class="pill pill-sky" style="margin-top:4px;">TrollStore / JB</span></td>
+                <td data-label="Thiết bị">iPhone / iPad đã cài TrollStore hoặc Jailbreak (iOS 14+)</td>
+                <td data-label="Điểm mạnh">Tối ưu sâu tiến trình nền hệ thống, giữ nóng bộ nhớ đồ họa, cảnh báo nhiệt nổi vượt Tập trung ngay trong trận.</td>
+                <td data-label="Cách cài">Tải file .tipa và mở trực tiếp bằng TrollStore (cài vĩnh viễn không hết hạn).</td>
+              </tr>
+              <tr>
+                <td data-label="Phiên bản"><b>iOS Lite v2.0</b><br/><span class="pill pill-blue" style="margin-top:4px;">iOS zin No-JB</span></td>
+                <td data-label="Thiết bị">Mọi iPhone / iPad nguyên bản chưa Jailbreak (iOS 15+)</td>
+                <td data-label="Điểm mạnh">100% Sandbox an toàn, xả RAM thông minh, đo Ping/Jitter 12 gói, profile DNS AdGuard/1.1.1.1, Mini HUD PiP tùy chọn.</td>
+                <td data-label="Cách cài">Tải file .ipa và cài qua Sideloadly, AltStore, ESign hoặc chứng chỉ Apple.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Interactive FAQ -->
+      <div class="sec-head">
+        <h2 class="sec-title">Câu hỏi thường gặp</h2>
+        <p class="sec-sub">Giải đáp nhanh trước khi tải và kích hoạt.</p>
+      </div>
+      <div class="faq-list">
+        <div class="faq-item">
+          <button class="faq-q" onclick="toggleFaq(this)"><span>Dùng Game Mode Pro có bị khóa tài khoản (ban acc) game không?</span><span class="chev">▼</span></button>
+          <div class="faq-a">Không. App chỉ điều chỉnh tài nguyên ở tầng hệ điều hành (dọn app ngầm, ưu tiên mạng, giảm nhiệt màn hình, chế độ hiệu năng chuẩn Android/iOS). Tuyệt đối không sửa file game và không chèn mã vào tiến trình game.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" onclick="toggleFaq(this)"><span>Thanh toán VietQR xong bao lâu thì nhận được Key?</span><span class="chev">▼</span></button>
+          <div class="faq-a">Hệ thống kiểm tra giao dịch tự động 24/7. Chỉ cần giữ đúng nội dung chuyển khoản (mã ORD...) và đúng số tiền, Key sẽ tự động hiện ngay trên màn hình sau khoảng 3 giây.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" onclick="toggleFaq(this)"><span>Cập nhật lên bản mới có phải ghép nối lại 6 số hay mất Key không?</span><span class="chev">▼</span></button>
+          <div class="faq-a">Không. Bạn chỉ cần cài đè bản cập nhật mới lên bản cũ (không gỡ app cũ), toàn bộ Key bản quyền, quyền đã cấp và khóa ghép nối ADB được giữ nguyên. Nếu lỡ đổi máy hoặc cài lại, app vẫn hỗ trợ tự khôi phục Key còn hạn theo mã thiết bị.</div>
+        </div>
+        <div class="faq-item">
+          <button class="faq-q" onclick="toggleFaq(this)"><span>Khi chơi bằng 4G/5G (tắt Wi-Fi) trên Android thì sao?</span><span class="chev">▼</span></button>
+          <div class="faq-a">Android yêu cầu Wi-Fi cho Gỡ lỗi không dây nội bộ. Nếu bạn hay chơi bằng 4G/5G không bật Wi-Fi, chỉ cần cài thêm Shizuku (miễn phí) — Game Mode Pro v6.0 sẽ tự nhận và chạy trực tiếp qua Shizuku không cần Wi-Fi.</div>
         </div>
       </div>
     </section>
 
-    <!-- PAGE 2: DOWNLOAD -->
+    <!-- ==================== PAGE 2: DOWNLOAD ==================== -->
     <section id="page-download" class="page">
-      <div class="sec-title">Trung Tâm Tải Ứng Dụng</div>
-      <div class="sec-sub">Chọn đúng phiên bản cho thiết bị của bạn — Cài đặt đơn giản, kích hoạt nhanh trong 1 phút!</div>
+      <div class="sec-head">
+        <h1 class="sec-title">Trung tâm tải ứng dụng</h1>
+        <p class="sec-sub">Tự động nhận diện nền tảng thiết bị — cài đặt đơn giản và kích hoạt trong 1 phút.</p>
+      </div>
 
-      <div id="webUpdateBanner" class="card" style="display:none;margin-bottom:16px;border-color:rgba(56,189,248,0.45);background:linear-gradient(135deg, rgba(56,189,248,0.14), rgba(16,185,129,0.08));">
+      <!-- Smart Device Detector Banner -->
+      <div id="smartDeviceBar" class="device-detect-bar" style="display:none;">
+        <div>
+          <div id="smartDeviceTitle" style="font-weight:800;font-size:14.5px;color:#fff;"></div>
+          <div id="smartDeviceSub" style="font-size:12.5px;color:var(--text-2);margin-top:2px;"></div>
+        </div>
+        <a id="smartDeviceCta" class="btn btn-primary btn-sm" href="#dlAndroidCard">Tải bản phù hợp</a>
+      </div>
+
+      <div id="webUpdateBanner" class="card card-sky" style="display:none;margin-bottom:18px;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
-          <span class="pill" style="background:rgba(56,189,248,0.18);color:#38bdf8;border:1px solid rgba(56,189,248,0.4);">🔔 THÔNG BÁO CẬP NHẬT MỚI (64-BIT &amp; 32-BIT)</span>
-          <span id="webUpdateBadgeVer" style="font-size:12.5px;font-weight:700;color:#10b981;"></span>
+          <span class="pill pill-sky">Thông báo cập nhật mới</span>
+          <span id="webUpdateBadgeVer" style="font-size:12.5px;font-weight:700;color:var(--accent-bright);"></span>
         </div>
-        <div id="webUpdateChangelog" style="font-size:13.5px;color:#e2e8f0;line-height:1.55;"></div>
+        <div id="webUpdateChangelog" style="font-size:13.5px;color:var(--text-2);line-height:1.6;"></div>
       </div>
 
-      <div class="card" style="margin-bottom:20px;border-color:var(--border-strong);background:linear-gradient(160deg, rgba(16,185,129,0.12), var(--surface));">
-        <span class="pill pill-green">ANDROID 11+ • TẤT CẢ TRONG 1</span>
-        <h3 id="dlAndroidTitle" style="font-size:22px;margin-bottom:8px;">Game Mode Pro v6.0 (Adaptive Pro)</h3>
-        <p id="dlAndroidMeta" style="color:#cbd5e1;font-size:14px;line-height:1.65;margin-bottom:16px;">
-          • <b>Tối ưu thích ứng thế hệ mới v6.0:</b> Tự nhận diện cấu hình 4 cấp (từ máy phổ thông đến 120Hz/Flagship), tối ưu nhanh gọn &lt; 1 giây, hỗ trợ Game Mode Android 14–15, đóng băng app nền và biên dịch tăng tốc game sau cập nhật.<br/>
-          • <b>An toàn &amp; Mượt cả trong lẫn ngoài game:</b> Khôi phục tự xác thực 100% + cảnh báo tự cứu phiên cũ, tùy chọn khóa tần số quét (60/90/120Hz), DNS Gaming (1.1.1.1 / 8.8.8.8 / AdGuard) và giữ nguyên quyền + Key khi cài đè bản mới.<br/>
-          • <b>Thông báo nền tảng &amp; Cảnh báo nhiệt thông minh:</b> Cảnh báo quá nhiệt theo cảm biến đa hãng chip, tự nghỉ khi tắt màn hình (0% hao pin nền) và đồng bộ ưu đãi gói trực tiếp.
-        </p>
-        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
-          <a id="btnDlAndroid" class="btn btn-primary" style="min-width:260px;" href="/download/android"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Tải bản 64-bit (Chuẩn mới)</a>
-          <a id="btnDlAndroid32" class="btn btn-ghost" style="min-width:260px;border-color:rgba(56,189,248,0.45);color:#38bdf8;" href="/download/android-32bit"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Tải bản 32-bit (Máy phổ thông / RAM thấp)</a>
-        </div>
-        <div style="font-size:12.5px;color:var(--muted);margin-top:10px;">
-          💡 Nếu máy báo <b>"Ứng dụng không tương thích"</b> (thiết bị chạy Android 32-bit hoặc máy cấu hình thấp), hãy tải <b>bản 32-bit</b> ở nút bên cạnh.
-        </div>
-      </div>
+      <div id="dlCardsStack" class="dl-cards-stack">
+        <!-- Android Card -->
+        <div id="dlAndroidCard" class="card card-highlight">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+            <span class="pill pill-green">Android 11+ • Tất cả trong 1</span>
+            <span class="muted" style="font-size:12.5px;">Không cần Root</span>
+          </div>
+          <h3 id="dlAndroidTitle" style="font-size:21px;font-weight:800;margin-bottom:8px;">Game Mode Pro v6.0 (Adaptive Pro)</h3>
+          <p id="dlAndroidMeta" style="color:var(--text-2);font-size:14px;line-height:1.65;">
+            • <b>Tối ưu thích ứng 4 cấp:</b> Tự nhận diện RAM, chip SoC và tần số quét (60/90/120Hz), tối ưu gọn trong &lt; 1 giây, hỗ trợ Game Mode Android 14–15, đóng băng app nền và biên dịch tăng tốc ART.<br/>
+            • <b>An toàn tuyệt đối:</b> Khôi phục tự đọc ngược kiểm chứng 100%, giữ hiệu ứng vuốt mượt 0.5x cho máy 4GB+, hỗ trợ DNS 1.1.1.1 / 8.8.8.8 / AdGuard và cài đè giữ nguyên Key + ghép nối.
+          </p>
+          <div class="dl-actions">
+            <a id="btnDlAndroid" class="btn btn-primary" href="/download/android">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Tải bản 64-bit (Chuẩn mới)
+            </a>
+            <a id="btnDlAndroid32" class="btn btn-sky" href="/download/android-32bit">
+              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Tải bản 32-bit (Máy phổ thông / RAM thấp)
+            </a>
+          </div>
+          <div style="font-size:12.5px;color:var(--muted);margin-top:10px;">
+            Nếu máy báo <b>"Ứng dụng không tương thích"</b> (thiết bị Android 32-bit hoặc RAM ≤ 3GB), hãy chọn <b>bản 32-bit</b>.
+          </div>
 
-      <div class="card" style="margin-bottom:18px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
-          <h3 style="font-size:16.5px;">Cách bật tối ưu sâu (chỉ 3 bước — mất 1 phút)</h3>
-          <button class="btn btn-primary btn-sm" onclick="openGuideModal()"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg> Hướng dẫn chi tiết theo hãng máy</button>
+          <div style="border-top:1px solid var(--border);margin-top:18px;padding-top:16px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+              <div style="font-weight:800;font-size:15px;">Cách bật tối ưu sâu (3 bước — làm 1 lần duy nhất)</div>
+              <button class="btn btn-ghost btn-sm" onclick="openGuideModal()">Hướng dẫn chi tiết theo hãng máy</button>
+            </div>
+            <div class="grid-3">
+              <div style="background:var(--inset);border:1px solid var(--border);padding:13px;border-radius:12px;">
+                <div style="font-weight:700;margin-bottom:5px;font-size:13.5px;"><span class="step-num">1</span>Cài App &amp; Mở khóa Key</div>
+                <div style="font-size:12.5px;color:var(--text-2);">Cài Game Mode Pro → mở app nhận ưu đãi miễn phí lần đầu hoặc dán Key đã mua.</div>
+              </div>
+              <div style="background:var(--inset);border:1px solid var(--border);padding:13px;border-radius:12px;">
+                <div style="font-weight:700;margin-bottom:5px;font-size:13.5px;"><span class="step-num">2</span>Bật thông báo &amp; Lấy mã 6 số</div>
+                <div style="font-size:12.5px;color:var(--text-2);">Bấm <b>Bật Thông Báo Nhập Mã</b> → gạt bật <b>Gỡ lỗi qua Wi-Fi</b> → chọn <b>Ghép nối bằng mã</b>.</div>
+              </div>
+              <div style="background:var(--inset);border:1px solid var(--border);padding:13px;border-radius:12px;">
+                <div style="font-weight:700;margin-bottom:5px;font-size:13.5px;"><span class="step-num">3</span>Nhập mã ngay trên thông báo</div>
+                <div style="font-size:12.5px;color:var(--text-2);">Giữ nguyên màn hình mã 6 số → vuốt thanh thông báo xuống bấm <b>NHẬP MÃ 6 SỐ</b> gửi là xong.</div>
+              </div>
+            </div>
+          </div>
         </div>
-        <div class="grid-3">
-          <div style="background:var(--surface-2);padding:14px;border-radius:12px;">
-            <div style="font-weight:800;margin-bottom:6px;font-size:14px;"><span class="step-num">1</span>Cài App &amp; Mở khóa Key</div>
-            <div style="font-size:13px;color:#cbd5e1;line-height:1.6;">Cài <b>Game Mode Pro</b> → mở app bấm <b>Nhận Miễn Phí</b> (hoặc dán Key đã mua).</div>
-          </div>
-          <div style="background:var(--surface-2);padding:14px;border-radius:12px;">
-            <div style="font-weight:800;margin-bottom:6px;font-size:14px;"><span class="step-num">2</span>Bật Thông Báo &amp; Lấy Mã 6 số</div>
-            <div style="font-size:13px;color:#cbd5e1;line-height:1.6;">Bấm <b>⚡ Bật Thông Báo Nhập Mã</b> → bật <b>Gỡ lỗi qua Wi-Fi</b> → chọn <b>Ghép nối bằng mã</b>.</div>
-          </div>
-          <div style="background:var(--surface-2);padding:14px;border-radius:12px;">
-            <div style="font-weight:800;margin-bottom:6px;font-size:14px;"><span class="step-num">3</span>Gõ 6 số trên thanh thông báo</div>
-            <div style="font-size:13px;color:#cbd5e1;line-height:1.6;"><b>Không thoát Cài đặt!</b> Vuốt thanh thông báo xuống → bấm <b>⌨ NHẬP MÃ 6 SỐ</b> → gõ 6 số bấm gửi là xong!</div>
-          </div>
-        </div>
-      </div>
 
-      <div id="iosCard" class="card" style="border-color:rgba(56,189,248,0.35);background:linear-gradient(160deg, rgba(56,189,248,0.10), var(--surface));">
-        <span id="iosStatusPill" class="pill pill-green">iOS 14+ (TROLLSTORE / JAILBREAK) • v5.6 PRO</span>
-        <h3 id="dlIosTitle" style="font-size:20px;margin-bottom:8px;">Game Mode Pro v5.6 (iOS TrollStore / Jailbreak)</h3>
-        <p id="dlIosMeta" style="color:#cbd5e1;font-size:13.5px;line-height:1.65;margin-bottom:14px;">
-          • <b>Tối ưu hiệu năng &amp; Đồ họa v5.6:</b> Tạm dừng tác vụ chạy ngầm tiêu tốn CPU, giữ nóng bộ nhớ đồ họa giúp vào trận mượt ngay và ưu tiên tối đa tài nguyên cho game.<br/>
-          • <b>Cảnh báo nhiệt &amp; Thông báo nền tảng:</b> Theo dõi nhiệt độ theo thời gian thực ngay khi đang chơi, cảnh báo nổi vượt Tập trung khi máy nóng và cập nhật thông báo mới ngay trên app.<br/>
-          • <b>Tiện ích &amp; An toàn:</b> Tùy chọn giảm sáng mát máy, cài nhanh DNS Gaming, bảo vệ tương thích game (Anti-Ban) và khôi phục nguyên trạng 1 chạm.
-        </p>
-        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
-          <a id="btnDlIos" class="btn btn-ghost" style="min-width:260px;border-color:rgba(56,189,248,0.45);color:#38bdf8;" href="/download/ios"><svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Tải GameMode-iOS v5.6 (.tipa)</a>
+        <!-- iOS JB / TrollStore Card -->
+        <div id="dlIosJbCard" class="card card-sky">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+            <span id="iosStatusPill" class="pill pill-sky">iOS 14+ • TrollStore / Jailbreak</span>
+            <span class="muted" style="font-size:12.5px;">Cài vĩnh viễn (.tipa)</span>
+          </div>
+          <h3 id="dlIosTitle" style="font-size:20px;font-weight:800;margin-bottom:8px;">Game Mode Pro v5.6 (iOS TrollStore / Jailbreak)</h3>
+          <p id="dlIosMeta" style="color:var(--text-2);font-size:13.5px;line-height:1.65;">
+            • <b>Tối ưu sâu hiệu năng &amp; đồ họa:</b> Tạm dừng tác vụ chạy ngầm tiêu tốn CPU, giữ nóng bộ nhớ đồ họa giúp vào trận mượt ngay và duy trì FPS ổn định.<br/>
+            • <b>Cảnh báo nhiệt ngay trong trận:</b> Cảnh báo nổi vượt chế độ Tập trung khi máy nóng, tích hợp DNS Gaming &amp; khôi phục nguyên trạng 1 chạm.
+          </p>
+          <div class="dl-actions">
+            <a id="btnDlIos" class="btn btn-sky" href="/download/ios">Tải GameMode-iOS v5.6 (.tipa)</a>
+          </div>
+          <div id="dlIosNote" style="font-size:12.5px;color:var(--muted);margin-top:10px;"></div>
         </div>
-        <div id="dlIosNote" style="font-size:12.5px;color:var(--muted);margin-top:10px;"></div>
+
+        <!-- iOS No-JB Lite Card -->
+        <div id="dlIosStockCard" class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+            <span id="iosStockPill" class="pill pill-blue">iOS 15+ Zin • Không cần Jailbreak</span>
+            <span class="muted" style="font-size:12.5px;">An toàn 100% Sandbox (.ipa)</span>
+          </div>
+          <h3 id="dlIosStockTitle" style="font-size:20px;font-weight:800;margin-bottom:8px;">Game Mode Lite v2.0 (iOS No-Jailbreak)</h3>
+          <p style="color:var(--text-2);font-size:13.5px;line-height:1.65;">
+            • <b>Tối ưu chuẩn cho máy zin chưa JB:</b> Xả RAM thông minh tránh tự văng app, kiểm tra nghẽn mạng (VPN/5G/Ping/Jitter 12 gói), cài nhanh DNS Cloudflare / Google / AdGuard và Mini HUD PiP tùy chọn (tắt mặc định).<br/>
+            • <b>Hỗ trợ cài đặt:</b> Tải file <code>.ipa</code> và ký cài qua <b>Sideloadly</b>, <b>AltStore</b>, <b>ESign</b> hoặc chứng chỉ Apple.
+          </p>
+          <div class="dl-actions">
+            <a id="btnDlIosStock" class="btn btn-ghost" href="/download/ios-stock">Tải GameMode Lite No-JB v2.0 (.ipa)</a>
+            <a class="btn btn-ghost btn-sm" href="/download/dns-adguard.mobileconfig">Tải nhanh Profile DNS AdGuard</a>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- PAGE 3: PRICING -->
+    <!-- ==================== PAGE 3: PRICING ==================== -->
     <section id="page-pricing" class="page">
-      <div class="sec-title">Bảng Giá &amp; Mua Key</div>
-      <div class="sec-sub">Thanh toán VietQR tự động 24/7 • Gói Ngày (24h), Tuần (7 ngày), Tháng (30 ngày) &amp; Năm</div>
+      <div class="sec-head">
+        <h1 class="sec-title">Bảng giá &amp; Mua Key bản quyền</h1>
+        <p class="sec-sub">Thanh toán VietQR tự động 24/7 — cấp Key tức thì sau 3 giây, dùng chung cho Android &amp; iOS.</p>
+      </div>
 
-      <!-- Lookup Card moved to TOP -->
-      <div class="card" style="margin-bottom:20px;border-color:rgba(99,102,241,0.35);background:linear-gradient(135deg, rgba(99,102,241,0.08), var(--surface));">
-        <div style="font-weight:800;font-size:15px;margin-bottom:4px;display:flex;align-items:center;gap:7px;"><svg class="ico" style="color:#818cf8;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg> Tra cứu nhanh Đơn hàng &amp; Key đã tạo</div>
-        <div style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">Nhập <b>Mã thiết bị (GMA-... / GM-...)</b> hoặc <b>Mã đơn hàng (ORD...)</b> để lấy lại Key bất cứ lúc nào</div>
+      <!-- Lookup Bar -->
+      <div class="card" style="margin-bottom:16px;border-color:rgba(129, 140, 248, 0.35);">
+        <div style="font-weight:800;font-size:15px;margin-bottom:4px;">Tra cứu nhanh đơn hàng &amp; Key đã mua</div>
+        <div style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">Nhập Mã thiết bị (<span class="mono">GMA-...</span> / <span class="mono">GM-...</span>) hoặc Mã đơn (<span class="mono">ORD...</span>) để lấy lại Key mọi lúc.</div>
         <div style="display:flex;gap:10px;flex-wrap:wrap;">
-          <input id="lookupCode" class="input mono" style="flex:1;min-width:220px;" placeholder="Nhập Mã thiết bị (VD: GMA-XXXX-XXXX-XXXX) hoặc Mã đơn (ORD...)" onkeydown="if(event.key==='Enter')lookupOrder()" />
-          <button class="btn btn-primary" onclick="lookupOrder()">Tra cứu ngay</button>
+          <input id="lookupCode" class="input mono" style="flex:1;min-width:210px;" placeholder="Nhập Mã thiết bị hoặc Mã đơn (VD: ORD123456)" onkeydown="if(event.key==='Enter')lookupOrder()" />
+          <button class="btn btn-primary" onclick="lookupOrder()">Tra cứu</button>
         </div>
         <div id="lookupResults" style="display:none;margin-top:14px;"></div>
       </div>
 
-      <div class="card" style="margin-bottom:20px;">
+      <!-- Device & Customer Info -->
+      <div class="card" style="margin-bottom:18px;">
         <div class="grid-3">
-          <div class="field" style="margin-bottom:0;">
-            <label>Mã thiết bị (Device ID — Copy từ App)</label>
+          <div class="field">
+            <label for="deviceId">Mã thiết bị (Copy từ App Game Mode)</label>
             <input id="deviceId" class="input mono" placeholder="VD: GMA-A1B2-C3D4-E5F6" />
           </div>
-          <div class="field" style="margin-bottom:0;">
-            <label>Tên khách hàng</label>
+          <div class="field">
+            <label for="custName">Tên khách hàng</label>
             <input id="custName" class="input" placeholder="Nhập tên hoặc nick game" />
           </div>
-          <div class="field" style="margin-bottom:0;">
-            <label>Zalo / SĐT (tùy chọn)</label>
-            <input id="custContact" class="input" placeholder="Không bắt buộc" />
+          <div class="field">
+            <label for="custContact">Zalo / SĐT (tùy chọn)</label>
+            <input id="custContact" class="input" placeholder="Để hỗ trợ nhanh khi cần" />
           </div>
         </div>
         <div id="pricingLoginHint" style="margin-top:10px;font-size:12.5px;color:var(--muted);"></div>
       </div>
 
-      <div id="plansGrid" class="grid-4" style="margin-bottom:22px;"></div>
+      <div id="plansGrid" class="grid-4"></div>
     </section>
 
-    <!-- PAGE 4: ACCOUNT -->
+    <!-- ==================== PAGE 4: ACCOUNT ==================== -->
     <section id="page-account" class="page">
-      <!-- Logged Out View -->
-      <div id="authSection" style="max-width:440px;margin:10px auto;">
+      <div id="authSection" style="max-width:440px;margin:12px auto;">
         <div class="card">
           <div class="seg">
             <button id="tabLoginBtn" class="active" onclick="switchAuthMode('login')">Đăng nhập</button>
@@ -452,58 +351,60 @@
           </div>
 
           <div id="formLogin">
-            <div class="field"><label>Tên đăng nhập</label><input id="loginUser" class="input" placeholder="Nhập username" /></div>
-            <div class="field"><label>Mật khẩu</label><input id="loginPass" type="password" class="input" placeholder="Nhập mật khẩu" onkeydown="if(event.key==='Enter')doLogin()" /></div>
+            <div class="field"><label for="loginUser">Tên đăng nhập</label><input id="loginUser" class="input" placeholder="Nhập username" autocomplete="username" /></div>
+            <div class="field"><label for="loginPass">Mật khẩu</label><input id="loginPass" type="password" class="input" placeholder="Nhập mật khẩu" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()" /></div>
             <button class="btn btn-primary btn-block" onclick="doLogin()">Đăng nhập</button>
           </div>
 
           <div id="formRegister" style="display:none;">
-            <div class="field"><label>Tên đăng nhập (viết liền, không dấu)</label><input id="regUser" class="input" placeholder="vd: user2026" /></div>
-            <div class="field"><label>Mật khẩu (từ 4 ký tự)</label><input id="regPass" type="password" class="input" placeholder="Nhập mật khẩu" /></div>
-            <div class="field"><label>Tên hiển thị</label><input id="regName" class="input" placeholder="Tên của bạn" /></div>
-            <div class="field"><label>Mã thiết bị mặc định (tùy chọn)</label><input id="regDevice" class="input mono" placeholder="GMA-XXXX-XXXX-XXXX" /></div>
-            <button class="btn btn-primary btn-block" onclick="doRegister()">Tạo tài khoản ngay</button>
+            <div class="field"><label for="regUser">Tên đăng nhập (viết liền, không dấu)</label><input id="regUser" class="input" placeholder="vd: gamer2026" autocomplete="username" /></div>
+            <div class="field"><label for="regPass">Mật khẩu (tối thiểu 4 ký tự)</label><input id="regPass" type="password" class="input" placeholder="Nhập mật khẩu" autocomplete="new-password" /></div>
+            <div class="field"><label for="regName">Tên hiển thị</label><input id="regName" class="input" placeholder="Tên của bạn" /></div>
+            <div class="field"><label for="regDevice">Mã thiết bị mặc định (tùy chọn)</label><input id="regDevice" class="input mono" placeholder="GMA-XXXX-XXXX-XXXX" /></div>
+            <button class="btn btn-primary btn-block" onclick="doRegister()">Tạo tài khoản</button>
           </div>
         </div>
       </div>
 
-      <!-- Logged In View -->
       <div id="profileSection" style="display:none;">
         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px;">
           <div>
-            <div class="sec-title" id="profWelcome">Xin chào!</div>
-            <div class="sec-sub" style="margin-bottom:0;" id="profMeta">Quản lý thông tin, Key bản quyền và lịch sử mua hàng</div>
+            <h1 class="sec-title" id="profWelcome">Xin chào!</h1>
+            <p class="sec-sub" id="profMeta">Quản lý thông tin, kho Key bản quyền và lịch sử đơn hàng.</p>
           </div>
-          <div style="display:flex;gap:8px;">
-            <button class="btn btn-ghost btn-sm" onclick="loadAccountData()">↻ Làm mới</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button id="profGoStaffBtn" class="btn btn-sky btn-sm" style="display:none;" onclick="goPage('admin')">Mở Bảng Quản trị</button>
+            <button class="btn btn-ghost btn-sm" onclick="loadAccountData()">Làm mới</button>
             <button class="btn btn-danger btn-sm" onclick="doLogout()">Đăng xuất</button>
           </div>
         </div>
 
         <div class="card" style="margin-bottom:18px;">
-          <h3 style="font-size:16px;margin-bottom:12px;">Thông tin tài khoản &amp; Thiết bị mặc định</h3>
+          <h3 style="font-size:15.5px;font-weight:800;margin-bottom:12px;">Thông tin tài khoản &amp; Thiết bị mặc định</h3>
           <div class="grid-3">
-            <div class="field"><label>Tên hiển thị</label><input id="profDisplay" class="input" /></div>
-            <div class="field"><label>Zalo / SĐT</label><input id="profContact" class="input" /></div>
-            <div class="field"><label>Mã thiết bị mặc định (tự điền khi mua)</label><input id="profDevice" class="input mono" placeholder="GMA-XXXX-XXXX-XXXX" /></div>
+            <div class="field"><label for="profDisplay">Tên hiển thị</label><input id="profDisplay" class="input" /></div>
+            <div class="field"><label for="profContact">Zalo / SĐT</label><input id="profContact" class="input" /></div>
+            <div class="field"><label for="profDevice">Mã thiết bị mặc định</label><input id="profDevice" class="input mono" placeholder="GMA-XXXX-XXXX-XXXX" /></div>
           </div>
-          <button class="btn btn-primary btn-sm" onclick="saveProfile()">Lưu thông tin</button>
+          <div style="margin-top:12px;">
+            <button class="btn btn-primary btn-sm" onclick="saveProfile()">Lưu thông tin</button>
+          </div>
         </div>
 
         <div class="card" style="margin-bottom:18px;">
-          <h3 style="font-size:16px;margin-bottom:12px;">Key bản quyền của tôi</h3>
+          <h3 style="font-size:15.5px;font-weight:800;margin-bottom:12px;">Key bản quyền của tôi</h3>
           <div class="tbl-wrap">
-            <table>
-              <thead><tr><th>Key</th><th>Gói</th><th>Trạng thái</th><th>Thiết bị</th><th>Hết hạn</th><th>Thao tác</th></tr></thead>
+            <table class="resp-table">
+              <thead><tr><th>Key bản quyền</th><th>Gói</th><th>Trạng thái</th><th>Thiết bị</th><th>Thời hạn còn lại</th><th>Thao tác</th></tr></thead>
               <tbody id="myKeysBody"></tbody>
             </table>
           </div>
         </div>
 
         <div class="card">
-          <h3 style="font-size:16px;margin-bottom:12px;">Lịch sử Đơn hàng</h3>
+          <h3 style="font-size:15.5px;font-weight:800;margin-bottom:12px;">Lịch sử đơn hàng</h3>
           <div class="tbl-wrap">
-            <table>
+            <table class="resp-table">
               <thead><tr><th>Mã đơn</th><th>Gói</th><th>Số tiền</th><th>Trạng thái</th><th>Key</th><th>Thời gian</th></tr></thead>
               <tbody id="myOrdersBody"></tbody>
             </table>
@@ -512,152 +413,315 @@
       </div>
     </section>
 
-    <!-- PAGE 5: ADMIN (ROLE = ADMIN ONLY) -->
+    <!-- ==================== PAGE 5: CLEAN ADMIN WORKSPACE (RBAC: SUPPORT + ADMIN) ==================== -->
     <section id="page-admin" class="page">
-      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px;margin-bottom:18px;">
-        <div>
-          <div class="sec-title">Bảng Điều Khiển Quản Trị (Admin)</div>
-          <div class="sec-sub" style="margin-bottom:0;">Quản lý doanh thu, đơn hàng, Key bản quyền, thanh toán VietQR &amp; tài khoản</div>
-        </div>
-        <button class="btn btn-ghost btn-sm" onclick="loadAdminData()">↻ Làm mới dữ liệu</button>
-      </div>
+      <div class="admin-shell">
+        <!-- Left Sidebar (PC) / Horizontal Scroll Strip (Tablet & Mobile) -->
+        <aside class="admin-sidebar" aria-label="Menu quản trị">
+          <div class="adm-role-box">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <b id="admActorName" style="font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">Admin</b>
+              <span id="admActorRolePill" class="pill pill-purple">ADMIN</span>
+            </div>
+            <div id="admRoleHint" style="font-size:11.5px;color:var(--muted);margin-top:4px;">Toàn quyền quản trị hệ thống</div>
+          </div>
 
-      <div id="adminStatsGrid" class="stat-strip"></div>
+          <div class="adm-nav-group">Vận hành</div>
+          <div class="adm-nav-list">
+            <button class="adm-nav-btn active" data-admpanel="overview" onclick="switchAdminPanel('overview')">
+              <span class="lbl">Tổng quan</span>
+            </button>
+            <button class="adm-nav-btn" data-admpanel="orders" onclick="switchAdminPanel('orders')">
+              <span class="lbl">Đơn hàng</span>
+              <span id="badgePendingOrders" class="adm-badge zero">0</span>
+            </button>
+            <button class="adm-nav-btn" data-admpanel="keys" onclick="switchAdminPanel('keys')">
+              <span class="lbl">Kho Key</span>
+            </button>
+            <button class="adm-nav-btn" data-admpanel="incidents" onclick="switchAdminPanel('incidents')">
+              <span class="lbl">Sự cố thiết bị</span>
+              <span id="badgeIncidents" class="adm-badge red zero">0</span>
+            </button>
+          </div>
 
-      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;">
-        <button class="btn btn-primary btn-sm adm-tab" data-admtab="orders" onclick="switchAdminTab('orders', this)">Đơn hàng</button>
-        <button class="btn btn-ghost btn-sm adm-tab" data-admtab="keys" onclick="switchAdminTab('keys', this)">Quản lý Key</button>
-        <button class="btn btn-ghost btn-sm adm-tab" data-admtab="payment" onclick="switchAdminTab('payment', this)">Thanh toán &amp; Webhook</button>
-        <button class="btn btn-ghost btn-sm adm-tab" data-admtab="plans" onclick="switchAdminTab('plans', this)">Gói &amp; Giá</button>
-        <button class="btn btn-ghost btn-sm adm-tab" data-admtab="users" onclick="switchAdminTab('users', this)">Tài khoản</button>
-        <button class="btn btn-ghost btn-sm adm-tab" data-admtab="incidents" onclick="switchAdminTab('incidents', this)">Sự cố &amp; Thiết bị</button>
-      </div>
-
-      <div id="adm-orders" class="card">
-        <div class="tbl-wrap">
-          <table>
-            <thead><tr><th>Mã đơn</th><th>Khách / Thiết bị</th><th>Gói</th><th>Giá</th><th>Trạng thái</th><th>Key</th><th>Thao tác</th></tr></thead>
-            <tbody id="admOrdersBody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div id="adm-keys" class="card" style="display:none;">
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;align-items:center;">
-          <select id="admGenPlan" class="input" style="width:auto;">
-            <option value="day">Gói Ngày (24h)</option>
-            <option value="month" selected>Gói Tháng (30 ngày)</option>
-            <option value="year">Gói Năm (365 ngày)</option>
-          </select>
-          <input id="admGenQty" class="input" type="number" min="1" max="50" value="1" style="width:84px;" />
-          <input id="admGenNote" class="input" placeholder="Ghi chú (tùy chọn)" style="flex:1;min-width:160px;" />
-          <button class="btn btn-primary btn-sm" onclick="admGenerateKeys()">+ Tạo Key Mới</button>
-        </div>
-        <div id="admGenResult" style="margin-bottom:12px;font-size:13px;color:#34d399;"></div>
-        <div class="tbl-wrap">
-          <table>
-            <thead><tr><th>Key</th><th>Gói</th><th>Trạng thái</th><th>Thiết bị</th><th>Hết hạn</th><th>Ghi chú</th><th>Thao tác</th></tr></thead>
-            <tbody id="admKeysBody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div id="adm-payment" class="card" style="display:none;">
-        <h3 style="font-size:16px;margin-bottom:14px;">Cấu hình Ngân hàng (VietQR) &amp; Webhook Tự Động 24/7</h3>
-        <div class="grid-4" style="margin-bottom:12px;">
-          <div class="field"><label>Mã Ngân hàng (VCB, MB, TCB...)</label><input id="admBankId" class="input" /></div>
-          <div class="field"><label>Số tài khoản</label><input id="admBankAcc" class="input mono" /></div>
-          <div class="field"><label>Chủ tài khoản (Không dấu)</label><input id="admBankOwner" class="input" /></div>
-          <div class="field"><label>Webhook Secret / API Key</label><input id="admWebhookSecret" class="input mono" /></div>
-        </div>
-        <button class="btn btn-primary btn-sm" onclick="admSaveSettings()">Lưu cấu hình Thanh toán</button>
-
-        <h4 style="margin:20px 0 8px;font-size:14px;">URL Webhook để dán vào SePay / Casso / PayOS:</h4>
-        <div id="admWebhookUrls" class="mono" style="background:#090c14;border:1px solid var(--border);padding:12px;border-radius:10px;font-size:12.5px;line-height:1.8;color:#93c5fd;"></div>
-
-        <h4 style="margin:20px 0 8px;font-size:14px;">Lịch sử Webhook tiền về (30 giao dịch gần nhất):</h4>
-        <div class="tbl-wrap">
-          <table>
-            <thead><tr><th>Thời gian</th><th>Cổng</th><th>Mã đơn</th><th>Số tiền</th><th>Nội dung CK</th><th>Kết quả</th></tr></thead>
-            <tbody id="admWebhookLogsBody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div id="adm-plans" class="card" style="display:none;">
-        <div class="tbl-wrap" style="margin-bottom:22px;">
-          <table>
-            <thead><tr><th>Gói</th><th>Thời hạn</th><th>Giá (VNĐ)</th><th>Miễn phí lần đầu</th><th>Lưu</th></tr></thead>
-            <tbody id="admPlansBody"></tbody>
-          </table>
-        </div>
-        <div style="border-top:1px solid var(--border);padding-top:18px;">
-          <h3 style="font-size:16px;margin-bottom:10px;">🚀 Phát thông báo Cập nhật App Android (OTA)</h3>
-          <div style="font-size:12.5px;color:var(--muted);margin-bottom:12px;">Tăng <b>Version Code</b> lớn hơn bản hiện tại trên máy khách (hiện tại: <b>5</b>) → mọi app đang cài sẽ tự hiện popup tải bản mới!</div>
-          <div class="grid-3" style="margin-bottom:10px;">
-            <div class="field"><label>Version Code (số nguyên)</label><input id="admUpdCode" class="input mono" type="number" /></div>
-            <div class="field"><label>Tên phiên bản (VD: 3.2)</label><input id="admUpdVer" class="input" /></div>
-            <div class="field" style="display:flex;align-items:flex-end;gap:8px;padding-bottom:8px;">
-              <input id="admUpdForce" type="checkbox" style="width:18px;height:18px;" />
-              <label for="admUpdForce" style="margin:0;cursor:pointer;">Bắt buộc cập nhật (không cho bỏ qua)</label>
+          <div class="adm-admin-only">
+            <div class="adm-nav-group">Cấu hình hệ thống</div>
+            <div class="adm-nav-list">
+              <button class="adm-nav-btn" data-admpanel="plans" onclick="switchAdminPanel('plans')">
+                <span class="lbl">Gói &amp; Giá</span>
+              </button>
+              <button class="adm-nav-btn" data-admpanel="ota" onclick="switchAdminPanel('ota')">
+                <span class="lbl">Phát hành OTA</span>
+              </button>
+              <button class="adm-nav-btn" data-admpanel="settings" onclick="switchAdminPanel('settings')">
+                <span class="lbl">Thanh toán &amp; Bot</span>
+              </button>
+              <button class="adm-nav-btn" data-admpanel="users" onclick="switchAdminPanel('users')">
+                <span class="lbl">Tài khoản &amp; Quyền</span>
+              </button>
+              <button class="adm-nav-btn" data-admpanel="audit" onclick="switchAdminPanel('audit')">
+                <span class="lbl">Nhật ký thao tác</span>
+              </button>
             </div>
           </div>
-          <div class="field"><label>Nội dung cập nhật (Changelog)</label><input id="admUpdLog" class="input" placeholder="VD: Tối ưu RAM mạnh hơn, sửa lỗi..." /></div>
-          <button class="btn btn-primary btn-sm" onclick="admSaveAppUpdate()">Lưu &amp; Phát thông báo Update</button>
-        </div>
-      </div>
+        </aside>
 
-      <div id="adm-users" class="card" style="display:none;">
-        <div class="tbl-wrap">
-          <table>
-            <thead><tr><th>Username</th><th>Tên hiển thị</th><th>Role</th><th>Zalo / SĐT</th><th>Device ID mặc định</th><th>Ngày tạo</th></tr></thead>
-            <tbody id="admUsersBody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div id="adm-incidents" class="card" style="display:none;">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
-          <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
-            <select id="admIncType" class="input" style="width:auto;" onchange="loadAdminIncidents()">
-              <option value="">Tất cả loại sự cố</option>
-              <option value="APP_CRASH">APP_CRASH</option>
-              <option value="PAIRING_FAIL">PAIRING_FAIL</option>
-              <option value="OPTIMIZE_FAIL">OPTIMIZE_FAIL</option>
-              <option value="RESTORE_VERIFY_FAIL">RESTORE_VERIFY_FAIL</option>
-              <option value="MANUAL_FEEDBACK">MANUAL_FEEDBACK</option>
-            </select>
-            <select id="admIncOem" class="input" style="width:auto;" onchange="loadAdminIncidents()">
-              <option value="">Tất cả hãng máy</option>
-              <option value="SAMSUNG">Samsung</option>
-              <option value="XIAOMI">Xiaomi / Redmi / POCO</option>
-              <option value="OPLUS">OPPO / Realme / OnePlus</option>
-              <option value="VIVO">Vivo / iQOO</option>
-              <option value="PIXEL">Google Pixel</option>
-              <option value="TRANSSION">Tecno / Infinix</option>
-              <option value="GENERIC">Khác</option>
-            </select>
+        <!-- Right Main Workspace -->
+        <div class="admin-main">
+          <div class="admin-topbar">
+            <div>
+              <h1 id="admSectionTitle" style="font-size:20px;font-weight:800;letter-spacing:-0.3px;">Tổng quan vận hành</h1>
+              <div id="admSectionSub" style="font-size:12.5px;color:var(--muted);">Theo dõi đơn hàng, kho Key và sức khỏe thiết bị theo thời gian thực</div>
+            </div>
+            <div style="display:flex;gap:8px;align-items:center;">
+              <span id="admDbBadge" class="pill pill-sky">DB</span>
+              <button class="btn btn-ghost btn-sm" onclick="loadAdminData()">↻ Làm mới</button>
+            </div>
           </div>
-          <button class="btn btn-danger btn-sm" onclick="admClearIncidents()">Xóa tất cả sự cố</button>
-        </div>
-        <div id="admIncSummary" style="margin-bottom:12px;font-size:12.5px;color:#cbd5e1;line-height:1.6;"></div>
-        <div class="tbl-wrap">
-          <table>
-            <thead><tr><th>Thời gian</th><th>Loại</th><th>Thiết bị / SoC / Tier</th><th>App / Động cơ</th><th>Tóm tắt &amp; Chi tiết</th><th>Xóa</th></tr></thead>
-            <tbody id="admIncidentsBody"></tbody>
-          </table>
+
+          <!-- Panel 1: Overview -->
+          <div id="adm-panel-overview" class="admin-panel active">
+            <div id="adminStatsGrid" class="admin-kpi-grid" style="margin-bottom:16px;"></div>
+
+            <div class="grid-2">
+              <div class="card">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                  <h3 style="font-size:15px;font-weight:800;">Đơn đang chờ xử lý</h3>
+                  <button class="btn btn-ghost btn-xs" onclick="switchAdminPanel('orders')">Xem tất cả</button>
+                </div>
+                <div id="admOverviewPending"></div>
+              </div>
+
+              <div class="card">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                  <h3 style="font-size:15px;font-weight:800;">Dòng máy báo lỗi nhiều nhất</h3>
+                  <button class="btn btn-ghost btn-xs" onclick="switchAdminPanel('incidents')">Mở chi tiết</button>
+                </div>
+                <div id="admOverviewTopDevices"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel 2: Orders -->
+          <div id="adm-panel-orders" class="admin-panel">
+            <div class="card">
+              <div class="panel-toolbar">
+                <div class="filter-pills" id="admOrderFilters">
+                  <button class="filter-pill active" data-val="all" onclick="setOrderFilter('all', this)">Tất cả</button>
+                  <button class="filter-pill" data-val="pending" onclick="setOrderFilter('pending', this)">Chờ duyệt</button>
+                  <button class="filter-pill" data-val="approved" onclick="setOrderFilter('approved', this)">Đã duyệt</button>
+                  <button class="filter-pill" data-val="closed" onclick="setOrderFilter('closed', this)">Hết hạn / Hủy</button>
+                </div>
+                <input id="admOrderSearch" class="input search-box" placeholder="Tìm mã đơn, tên khách, mã máy..." oninput="renderAdminOrders()" />
+              </div>
+              <div class="tbl-wrap">
+                <table class="resp-table">
+                  <thead><tr><th>Mã đơn</th><th>Khách / Thiết bị</th><th>Gói &amp; Giá</th><th>Trạng thái</th><th>Key</th><th>Thao tác</th></tr></thead>
+                  <tbody id="admOrdersBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel 3: Keys -->
+          <div id="adm-panel-keys" class="admin-panel">
+            <div class="card" style="margin-bottom:14px;">
+              <div style="font-weight:800;font-size:14.5px;margin-bottom:10px;">Tạo Key nhanh</div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                <select id="admGenPlan" class="input" style="width:auto;min-width:170px;">
+                  <option value="day">Gói Ngày (24h)</option>
+                  <option value="week">Gói Tuần (7 ngày)</option>
+                  <option value="month" selected>Gói Tháng (30 ngày)</option>
+                  <option value="year">Gói Năm (365 ngày)</option>
+                </select>
+                <input id="admGenQty" class="input num" type="number" min="1" max="50" value="1" style="width:84px;" />
+                <input id="admGenNote" class="input" placeholder="Ghi chú (VD: Tặng khách, đại lý...)" style="flex:1;min-width:180px;" />
+                <button class="btn btn-primary btn-sm" onclick="admGenerateKeys()">+ Tạo Key</button>
+              </div>
+              <div id="admGenResult" style="margin-top:10px;font-size:13px;color:var(--accent-bright);"></div>
+            </div>
+
+            <div class="card">
+              <div class="panel-toolbar">
+                <div class="filter-pills" id="admKeyFilters">
+                  <button class="filter-pill active" data-val="all" onclick="setKeyFilter('all', this)">Tất cả</button>
+                  <button class="filter-pill" data-val="active" onclick="setKeyFilter('active', this)">Đang dùng</button>
+                  <button class="filter-pill" data-val="unused" onclick="setKeyFilter('unused', this)">Chưa kích hoạt</button>
+                  <button class="filter-pill" data-val="revoked" onclick="setKeyFilter('revoked', this)">Đã khóa</button>
+                </div>
+                <input id="admKeySearch" class="input search-box" placeholder="Tìm mã Key, mã thiết bị, ghi chú..." oninput="renderAdminKeys()" />
+              </div>
+              <div class="tbl-wrap">
+                <table class="resp-table">
+                  <thead><tr><th>Key</th><th>Gói</th><th>Trạng thái</th><th>Thiết bị</th><th>Hết hạn</th><th>Thao tác</th></tr></thead>
+                  <tbody id="admKeysBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel 4: Incidents -->
+          <div id="adm-panel-incidents" class="admin-panel">
+            <div class="card">
+              <div class="panel-toolbar">
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                  <select id="admIncType" class="input" style="width:auto;" onchange="loadAdminIncidents()">
+                    <option value="">Tất cả loại sự cố</option>
+                    <option value="APP_CRASH">APP_CRASH</option>
+                    <option value="PAIRING_FAIL">PAIRING_FAIL</option>
+                    <option value="OPTIMIZE_FAIL">OPTIMIZE_FAIL</option>
+                    <option value="RESTORE_VERIFY_FAIL">RESTORE_VERIFY_FAIL</option>
+                    <option value="MANUAL_FEEDBACK">MANUAL_FEEDBACK</option>
+                  </select>
+                  <select id="admIncOem" class="input" style="width:auto;" onchange="loadAdminIncidents()">
+                    <option value="">Tất cả hãng máy</option>
+                    <option value="SAMSUNG">Samsung</option>
+                    <option value="XIAOMI">Xiaomi / Redmi / POCO</option>
+                    <option value="OPLUS">OPPO / Realme / OnePlus</option>
+                    <option value="VIVO">Vivo / iQOO</option>
+                    <option value="PIXEL">Google Pixel</option>
+                    <option value="TRANSSION">Tecno / Infinix</option>
+                    <option value="GENERIC">Khác</option>
+                  </select>
+                </div>
+                <button class="btn btn-danger btn-sm adm-admin-only" onclick="admClearIncidents()">Xóa toàn bộ log</button>
+              </div>
+              <div id="admIncSummary" style="margin-bottom:14px;font-size:13px;color:var(--text-2);line-height:1.6;"></div>
+              <div class="tbl-wrap">
+                <table class="resp-table">
+                  <thead><tr><th>Thời gian</th><th>Loại</th><th>Thiết bị / Chip / Tier</th><th>Bản App / Động cơ</th><th>Nội dung sự cố</th><th>Thao tác</th></tr></thead>
+                  <tbody id="admIncidentsBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel 5: Plans (Admin Only) -->
+          <div id="adm-panel-plans" class="admin-panel">
+            <div class="card">
+              <h3 style="font-size:15.5px;font-weight:800;margin-bottom:12px;">Cấu hình Gói dịch vụ &amp; Ưu đãi Miễn phí lần đầu</h3>
+              <div class="tbl-wrap">
+                <table class="resp-table">
+                  <thead><tr><th>Tên gói</th><th>Thời hạn</th><th>Giá bán (VNĐ)</th><th>Miễn phí lần đầu (0đ)</th><th>Lưu</th></tr></thead>
+                  <tbody id="admPlansBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel 6: Multi-platform OTA (Admin Only) -->
+          <div id="adm-panel-ota" class="admin-panel">
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
+                <h3 style="font-size:15.5px;font-weight:800;">Phát hành thông báo cập nhật OTA</h3>
+                <div class="filter-pills">
+                  <button id="otaTabAndroid" class="filter-pill active" onclick="switchOtaPlatform('android')">Android (64 &amp; 32-bit)</button>
+                  <button id="otaTabIos" class="filter-pill" onclick="switchOtaPlatform('ios')">iOS (TrollStore / JB)</button>
+                </div>
+              </div>
+              <div class="grid-3" style="margin-bottom:12px;">
+                <div class="field"><label for="admUpdCode">Version Code (số nguyên)</label><input id="admUpdCode" class="input mono" type="number" /></div>
+                <div class="field"><label for="admUpdVer">Tên phiên bản (VD: 6.0)</label><input id="admUpdVer" class="input" /></div>
+                <div class="field" style="display:flex;align-items:flex-end;gap:8px;padding-bottom:8px;">
+                  <input id="admUpdForce" type="checkbox" style="width:18px;height:18px;" />
+                  <label for="admUpdForce" style="margin:0;cursor:pointer;">Bắt buộc cập nhật</label>
+                </div>
+              </div>
+              <div class="field"><label for="admUpdLog">Nội dung cập nhật (Changelog gửi tới app &amp; web)</label><textarea id="admUpdLog" class="input" rows="3" style="resize:vertical;"></textarea></div>
+              <div style="margin-top:14px;">
+                <button class="btn btn-primary btn-sm" onclick="admSaveAppUpdate()">Lưu &amp; Phát hành OTA</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel 7: Payment, Webhook & Chatbot Settings (Admin Only) -->
+          <div id="adm-panel-settings" class="admin-panel">
+            <div class="grid-2" style="margin-bottom:16px;">
+              <div class="card">
+                <h3 style="font-size:15.5px;font-weight:800;margin-bottom:12px;">Ngân hàng VietQR &amp; Webhook</h3>
+                <div class="grid-2">
+                  <div class="field"><label for="admBankId">Mã ngân hàng (MB, VCB...)</label><input id="admBankId" class="input" /></div>
+                  <div class="field"><label for="admBankAcc">Số tài khoản</label><input id="admBankAcc" class="input mono" /></div>
+                </div>
+                <div class="field"><label for="admBankOwner">Chủ tài khoản (không dấu)</label><input id="admBankOwner" class="input" /></div>
+                <div class="field"><label for="admWebhookSecret">Webhook Secret / API Key</label><input id="admWebhookSecret" class="input mono" /></div>
+                <div style="margin-top:14px;">
+                  <button class="btn btn-primary btn-sm" onclick="admSaveSettings()">Lưu toàn bộ cài đặt</button>
+                </div>
+              </div>
+
+              <div class="card">
+                <h3 style="font-size:15.5px;font-weight:800;margin-bottom:12px;">Chatbot &amp; Liên hệ Hỗ trợ</h3>
+                <div class="field">
+                  <label for="admSupportContact">Kênh liên hệ hỗ trợ (Zalo / SĐT / Link nhóm)</label>
+                  <input id="admSupportContact" class="input" placeholder="VD: Zalo hỗ trợ: 09xx.xxx.xxx" />
+                </div>
+                <div class="field">
+                  <label for="admGeminiKey">Gemini API Key (tùy chọn nâng cấp Chatbot AI — để trống dùng bot nội bộ 0đ)</label>
+                  <input id="admGeminiKey" class="input mono" placeholder="AIza... (để trống = tắt AI ngoài)" />
+                  <div id="admGeminiStatus" style="font-size:12px;color:var(--muted);margin-top:5px;"></div>
+                </div>
+                <div style="margin-top:12px;">
+                  <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;">URL Webhook SePay / Casso / PayOS:</div>
+                  <div id="admWebhookUrls" class="mono" style="background:var(--inset);border:1px solid var(--border);padding:10px;border-radius:10px;font-size:11.5px;line-height:1.7;color:#93c5fd;word-break:break-all;"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <h3 style="font-size:15px;font-weight:800;margin-bottom:10px;">Lịch sử Webhook tiền về (30 giao dịch gần nhất)</h3>
+              <div class="tbl-wrap">
+                <table class="resp-table">
+                  <thead><tr><th>Thời gian</th><th>Cổng</th><th>Mã đơn</th><th>Số tiền</th><th>Nội dung CK</th><th>Kết quả</th></tr></thead>
+                  <tbody id="admWebhookLogsBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel 8: Users & RBAC (Admin Only) -->
+          <div id="adm-panel-users" class="admin-panel">
+            <div class="card">
+              <div class="panel-toolbar">
+                <div>
+                  <h3 style="font-size:15.5px;font-weight:800;">Tài khoản &amp; Phân quyền (RBAC)</h3>
+                  <div style="font-size:12.5px;color:var(--muted);">Cấp quyền <b>support</b> cho cộng tác viên duyệt đơn/xem sự cố mà không lộ cấu hình ngân hàng.</div>
+                </div>
+                <input id="admUserSearch" class="input search-box" placeholder="Tìm username, tên, mã máy..." oninput="renderAdminUsers()" />
+              </div>
+              <div class="tbl-wrap">
+                <table class="resp-table">
+                  <thead><tr><th>Tài khoản</th><th>Liên hệ / Mã máy</th><th>Vai trò</th><th>Trạng thái</th><th>Ngày tạo</th><th>Thao tác</th></tr></thead>
+                  <tbody id="admUsersBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- Panel 9: Audit Log (Admin Only) -->
+          <div id="adm-panel-audit" class="admin-panel">
+            <div class="card">
+              <h3 style="font-size:15.5px;font-weight:800;margin-bottom:12px;">Nhật ký thao tác Quản trị (Audit Log)</h3>
+              <div class="tbl-wrap">
+                <table class="resp-table">
+                  <thead><tr><th>Thời gian</th><th>Người thao tác</th><th>Hành động</th><th>Đối tượng</th><th>Chi tiết</th></tr></thead>
+                  <tbody id="admAuditBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     </section>
   </main>
 
   <footer>
-    <div>© 2026 <b>Game Mode Pro</b> — Hệ thống tối ưu game &amp; bản quyền tự động 24/7</div>
-    <div style="color:var(--muted);">Hỗ trợ Android 11+ &amp; iOS (TrollStore / JB) • Thanh toán VietQR tự động 3 giây</div>
+    <div>© 2026 <b>Game Mode Pro</b> — Tối ưu hiệu năng game &amp; bản quyền tự động 24/7</div>
+    <div>Hỗ trợ Android 11+, iOS TrollStore/JB &amp; iOS No-JB</div>
   </footer>
 
   <!-- Mobile Bottom Navigation -->
-  <div id="mobileNav" class="mobile-nav">
+  <div id="mobileNav" class="mobile-nav" aria-label="Điều hướng di động">
     <button class="active" data-page="home" onclick="goPage('home')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
       <span>Trang chủ</span>
@@ -675,58 +739,86 @@
       <span>Tài khoản</span>
     </button>
     <button id="mobAdminBtn" data-page="admin" style="display:none;color:#c084fc;" onclick="goPage('admin')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
       <span>Quản trị</span>
     </button>
   </div>
 
-  <!-- Mobile-Optimized Detailed Setup Guide Modal -->
-  <div id="guideModal" class="modal-backdrop">
-    <div class="modal" style="max-width:620px;">
-      <button class="modal-close" onclick="closeGuideModal()">✕</button>
-      <div style="font-size:18px;font-weight:900;margin-bottom:4px;padding-right:34px;display:flex;align-items:center;gap:8px;"><svg class="ico-lg" style="color:#34d399;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg> Hướng Dẫn Cài Đặt Cực Dễ (Mobile)</div>
-      <div style="font-size:12.5px;color:var(--muted);margin-bottom:14px;">Làm 1 lần duy nhất (~1 phút) • Không cần Root • Không cần cài Shizuku</div>
+  <!-- Floating 24/7 Chatbot Widget -->
+  <button id="chatFab" class="chat-fab" onclick="toggleChat()" aria-label="Mở trợ lý hỗ trợ 24/7">
+    <svg class="ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+    <span class="chat-fab-txt">Trợ lý 24/7</span>
+  </button>
 
-      <div style="display:flex;flex-direction:column;gap:12px;font-size:13.5px;line-height:1.6;color:#e2e8f0;">
-        <div style="background:var(--surface-2);padding:13px;border-radius:12px;border:1px solid var(--border);">
-          <div style="font-weight:800;color:#34d399;margin-bottom:4px;">BƯỚC 1: Mở "Tùy chọn nhà phát triển" (chọn hãng máy bạn)</div>
+  <div id="chatPanel" class="chat-panel" role="dialog" aria-label="Trợ lý Game Mode Pro 24/7">
+    <div class="chat-head">
+      <div class="chat-head-left">
+        <div class="chat-avatar">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+        </div>
+        <div>
+          <div style="font-weight:800;font-size:14px;">Trợ lý Game Mode Pro</div>
+          <div style="font-size:11.5px;color:var(--accent-bright);">Trực tuyến 24/7 • Tra cứu &amp; tư vấn tức thì</div>
+        </div>
+      </div>
+      <button class="modal-close" style="position:static;" onclick="toggleChat(false)" aria-label="Đóng chat">✕</button>
+    </div>
+
+    <div id="chatMsgs" class="chat-msgs"></div>
+
+    <div class="chat-quick">
+      <button class="chat-chip" onclick="sendChatPrompt('Máy mình nên tải bản nào?')">Chọn bản theo máy</button>
+      <button class="chat-chip" onclick="sendChatPrompt('Xem bảng giá và gói miễn phí')">Bảng giá &amp; Free</button>
+      <button class="chat-chip" onclick="sendChatPrompt('Hướng dẫn ghép nối 6 số không lỗi')">Lỗi mã 6 số</button>
+      <button class="chat-chip" onclick="sendChatPrompt('iPhone chưa jailbreak dùng được không?')">iPhone No-JB</button>
+      <button class="chat-chip" onclick="sendChatPrompt('Dùng app có bị khóa nick không?')">An toàn Anti-Ban</button>
+    </div>
+
+    <div class="chat-input-bar">
+      <input id="chatInput" class="input" placeholder="Hỏi cách cài, giá gói hoặc dán mã ORD..." onkeydown="if(event.key==='Enter')sendChatMessage()" />
+      <button id="chatSendBtn" class="btn btn-primary btn-sm" onclick="sendChatMessage()">Gửi</button>
+    </div>
+  </div>
+
+  <!-- Setup Guide Modal -->
+  <div id="guideModal" class="modal-backdrop" onclick="if(event.target===this)closeGuideModal()">
+    <div class="modal" style="max-width:600px;">
+      <button class="modal-close" onclick="closeGuideModal()">✕</button>
+      <div style="font-size:18px;font-weight:800;margin-bottom:4px;padding-right:36px;">Hướng dẫn bật tối ưu sâu Android</div>
+      <div style="font-size:12.5px;color:var(--muted);margin-bottom:14px;">Làm 1 lần duy nhất (~1 phút) • Không cần Root</div>
+
+      <div style="display:flex;flex-direction:column;gap:12px;font-size:13.5px;line-height:1.6;color:var(--text-2);">
+        <div style="background:var(--panel-2);padding:13px;border-radius:12px;border:1px solid var(--border);">
+          <div style="font-weight:800;color:var(--accent-bright);margin-bottom:4px;">Bước 1: Mở "Tùy chọn nhà phát triển" theo hãng máy</div>
           <div class="brand-tabs">
             <button class="brand-tab active" onclick="pickBrand('samsung', this)">Samsung</button>
             <button class="brand-tab" onclick="pickBrand('xiaomi', this)">Xiaomi / Redmi</button>
-            <button class="brand-tab" onclick="pickBrand('oppo', this)">Oppo / Realme</button>
+            <button class="brand-tab" onclick="pickBrand('oppo', this)">OPPO / Realme</button>
             <button class="brand-tab" onclick="pickBrand('vivo', this)">Vivo / Pixel</button>
           </div>
-          <div id="brandGuideText" style="background:#090c14;padding:10px 12px;border-radius:10px;font-size:13px;color:#f1f5f9;">
-            Vào <b>Cài đặt</b> → <b>Thông tin điện thoại</b> → <b>Thông tin phần mềm</b> → chạm nhanh <b>7 lần</b> vào <b>Số hiệu bản tạo</b> (nhập mật khẩu máy nếu hỏi).
+          <div id="brandGuideText" style="background:var(--inset);padding:10px 12px;border-radius:10px;font-size:13px;color:var(--text);">
+            Vào <b>Cài đặt</b> → <b>Thông tin điện thoại</b> → <b>Thông tin phần mềm</b> → chạm nhanh <b>7 lần</b> vào <b>Số hiệu bản tạo</b>.
           </div>
         </div>
 
-        <div style="background:var(--surface-2);padding:13px;border-radius:12px;border:1px solid var(--border);">
-          <div style="font-weight:800;color:#34d399;margin-bottom:6px;">BƯỚC 2: Bật Thông báo nhập mã &amp; Lấy mã 6 số</div>
-          <div>1. Kết nối <b>Wi-Fi</b> → mở <b>Game Mode Pro</b> → bấm nút xanh <b>⚡ Bật Thông Báo Nhập Mã &amp; Mở Cài Đặt</b> (bấm <b>Cho phép</b> thông báo nếu hỏi).</div>
-          <div>2. Kéo xuống tìm <b>Gỡ lỗi qua Wi-Fi</b> → gạt <b>BẬT</b> → bấm vào dòng chữ <b>Gỡ lỗi qua Wi-Fi</b>.</div>
-          <div>3. Chọn <b>Ghép nối thiết bị bằng mã ghép nối</b> → màn hình hiện <b>Mã 6 số</b> (VD: <b class="mono" style="color:#fbbf24;">694580</b>).</div>
+        <div style="background:var(--panel-2);padding:13px;border-radius:12px;border:1px solid var(--border);">
+          <div style="font-weight:800;color:var(--accent-bright);margin-bottom:6px;">Bước 2: Bật thông báo nhập mã &amp; Lấy mã 6 số</div>
+          <div>1. Kết nối Wi-Fi → mở <b>Game Mode Pro</b> → bấm <b>Bật Thông Báo Nhập Mã &amp; Mở Cài Đặt</b>.</div>
+          <div>2. Tìm <b>Gỡ lỗi qua Wi-Fi</b> → gạt Bật → chạm vào dòng chữ đó → chọn <b>Ghép nối thiết bị bằng mã</b>.</div>
         </div>
 
-        <div style="background:var(--surface-2);padding:13px;border-radius:12px;border:1px solid var(--border);">
-          <div style="font-weight:800;color:#34d399;margin-bottom:6px;">BƯỚC 3: Gõ 6 số ngay trên thanh thông báo (QUAN TRỌNG)</div>
-          <div>• <b style="color:#fbbf24;">KHÔNG bấm nút Thoát hay chuyển app!</b> Giữ nguyên màn hình đang hiện mã 6 số.</div>
-          <div>• Vuốt từ mép trên màn hình xuống → tìm thông báo <b>Game Mode Pro</b> như hình minh họa:</div>
+        <div style="background:var(--panel-2);padding:13px;border-radius:12px;border:1px solid var(--border);">
+          <div style="font-weight:800;color:var(--accent-bright);margin-bottom:6px;">Bước 3: Gõ mã 6 số ngay trên thanh thông báo</div>
+          <div>• <b style="color:#fbbf24;">Giữ nguyên màn hình mã 6 số</b> (không bấm thoát).</div>
+          <div>• Vuốt thanh thông báo từ trên xuống → chạm nút trả lời nhanh:</div>
           <div class="notif-mock">
-            <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:800;color:#fff;">
-              <span>⚡ Game Mode Pro — Nhập mã 6 số</span>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:700;color:#fff;">
+              <span>Game Mode Pro — Nhập mã 6 số</span>
               <span style="color:#fbbf24;font-size:11px;">bấm ∨ nếu thu gọn</span>
             </div>
-            <div style="font-size:11.5px;color:#94a3b8;margin-top:3px;">Giữ nguyên màn hình mã 6 số rồi bấm nút bên dưới...</div>
-            <div class="notif-mock-btn">⌨ NHẬP MÃ 6 SỐ  ← Bấm đúng nút này!</div>
+            <div class="notif-mock-btn">⌨ NHẬP MÃ 6 SỐ</div>
           </div>
-          <div style="margin-top:8px;">• Gõ đúng <b>6 số</b> → bấm nút gửi (<b>➤</b>) → đợi 2 giây thấy thông báo <b>✅ Thành công</b> là chạm vào mở app chiến game!</div>
-        </div>
-
-        <div style="background:rgba(245,158,11,0.1);padding:11px 12px;border-radius:12px;border:1px solid rgba(245,158,11,0.3);font-size:12.5px;">
-          <b>💡 Mẹo nhỏ:</b><br/>
-          • Chỉ phải ghép đôi <b>1 lần duy nhất</b>. Lần sau khởi động lại máy chỉ cần bật <b>Gỡ lỗi qua Wi-Fi</b> rồi bấm <b>↻ Kết nối lại</b>.<br/>
-          • <b>Xiaomi/Redmi:</b> Nếu không thấy nút <i>⌨ NHẬP MÃ 6 SỐ</i>, vào Cài đặt → Thông báo → Kiểu thông báo → đổi sang <b>Android</b>.
+          <div style="margin-top:8px;">• Gõ đúng 6 số → bấm gửi → đợi 2 giây báo thành công là xong!</div>
         </div>
       </div>
 
@@ -734,745 +826,34 @@
     </div>
   </div>
 
-  <!-- Payment / Result Modal -->
-  <div id="payModal" class="modal-backdrop">
+  <!-- Payment / Key Result Modal -->
+  <div id="payModal" class="modal-backdrop" onclick="if(event.target===this)closeModal()">
     <div class="modal">
       <button class="modal-close" onclick="closeModal()">✕</button>
-      <div id="modalTitle" style="font-size:18px;font-weight:800;margin-bottom:8px;padding-right:32px;"></div>
-      <div id="modalBody" style="font-size:13.5px;color:#cbd5e1;line-height:1.6;"></div>
+      <div id="modalTitle" style="font-size:18px;font-weight:800;margin-bottom:6px;padding-right:34px;"></div>
+      <div id="modalBody" style="font-size:13.5px;color:var(--text-2);line-height:1.6;"></div>
       <div id="modalQrArea" style="display:none;">
-        <img id="modalQrImg" class="qr-img" alt="VietQR" />
-        <div id="modalQrInfo" style="background:#090c14;border:1px solid var(--border);border-radius:12px;padding:12px;font-size:13px;line-height:1.8;"></div>
-        <div style="display:flex;gap:8px;margin-top:10px;">
-          <button class="btn btn-ghost btn-sm btn-block" onclick="copyText(activeOrderBankAcc, 'Đã copy Số tài khoản!')">Copy STK</button>
-          <button class="btn btn-amber btn-sm btn-block" onclick="copyText(activeOrderCode, 'Đã copy Nội dung CK!')">Copy Nội dung CK</button>
+        <img id="modalQrImg" class="qr-img" alt="Mã thanh toán VietQR" />
+        <div id="modalQrInfo" style="background:var(--inset);border:1px solid var(--border);border-radius:12px;padding:12px;font-size:13px;line-height:1.8;"></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">
+          <button class="btn btn-ghost btn-sm" onclick="copyText(activeOrderBankAcc, 'Đã copy Số tài khoản!')">Copy STK</button>
+          <button class="btn btn-amber btn-sm" onclick="copyText(activeOrderCode, 'Đã copy Nội dung CK!')">Copy Nội dung CK</button>
         </div>
+        <button class="btn btn-sky btn-sm btn-block" style="margin-top:8px;" onclick="saveActiveQrImage()">Tải ảnh mã QR (quét trên điện thoại)</button>
         <div id="modalCountdown" style="text-align:center;font-size:13px;font-weight:700;color:#fbbf24;margin-top:12px;">
-          <span class="pulse-dot"></span>Thời gian giữ đơn còn lại: <span id="countdownClock" class="mono">10:00</span> (tự hủy nếu quá 10 phút)
+          <span class="pulse-dot"></span>Giữ đơn còn lại: <span id="countdownClock" class="mono num">10:00</span>
         </div>
-        <button class="btn btn-danger btn-sm btn-block" style="margin-top:10px;" onclick="cancelCurrentOrder()">✕ Hủy đơn thanh toán này</button>
+        <button class="btn btn-danger btn-sm btn-block" style="margin-top:10px;" onclick="cancelCurrentOrder()">Hủy đơn thanh toán này</button>
       </div>
       <div id="modalKeyArea" style="display:none;">
         <div id="modalKeyCode" class="key-box"></div>
-        <button class="btn btn-primary btn-block" onclick="copyText(activeKeyCode, 'Đã copy Key! Dán vào App để mở khóa.')">📋 Copy Key Bản Quyền</button>
+        <button class="btn btn-primary btn-block" onclick="copyText(activeKeyCode, 'Đã copy Key! Dán vào App để mở khóa.')">Copy Key bản quyền</button>
       </div>
     </div>
   </div>
 
-  <div id="toast" class="toast"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script>
-    let userToken = localStorage.getItem("gm_user_token") || "";
-    let currentUser = null;
-    let pollTimer = null;
-    let countdownTimer = null;
-    let activeKeyCode = "";
-    let activeOrderCode = "";
-    let activeOrderBankAcc = "";
-
-    const urlParams = new URLSearchParams(location.search);
-    if (urlParams.get("device")) {
-      document.getElementById("deviceId").value = urlParams.get("device");
-      document.getElementById("regDevice").value = urlParams.get("device");
-    }
-
-    function fmtVND(n) { return Number(n).toLocaleString("vi-VN") + " đ"; }
-    function fmtTime(s) { return s ? new Date(s).toLocaleString("vi-VN") : "—"; }
-
-    function showToast(msg, isErr = false) {
-      const t = document.getElementById("toast");
-      t.innerText = msg;
-      t.className = "toast" + (isErr ? " err" : "");
-      t.style.display = "block";
-      clearTimeout(t._tm);
-      t._tm = setTimeout(() => t.style.display = "none", 3200);
-    }
-
-    function copyText(text, msg) {
-      if (!text) return;
-      navigator.clipboard.writeText(text);
-      showToast(msg || "Đã copy!");
-    }
-
-    function openGuideModal() { document.getElementById("guideModal").classList.add("open"); }
-    function closeGuideModal() { document.getElementById("guideModal").classList.remove("open"); }
-
-    const BRAND_GUIDES = {
-      samsung: "Vào <b>Cài đặt</b> → <b>Thông tin điện thoại</b> → <b>Thông tin phần mềm</b> → chạm nhanh <b>7 lần</b> vào <b>Số hiệu bản tạo</b> (nhập mật khẩu máy nếu hỏi).",
-      xiaomi: "Vào <b>Cài đặt</b> → <b>Giới thiệu điện thoại</b> → chạm nhanh <b>7 lần</b> vào <b>Phiên bản MIUI / HyperOS</b>. (Sau đó mục Tùy chọn nhà phát triển nằm trong <i>Cài đặt bổ sung</i>).",
-      oppo: "Vào <b>Cài đặt</b> → <b>Giới thiệu về thiết bị</b> → <b>Phiên bản</b> → chạm nhanh <b>7 lần</b> vào <b>Số bản dựng</b>. (Tùy chọn nhà phát triển nằm trong <i>Cài đặt hệ thống / bổ sung</i>).",
-      vivo: "Vào <b>Cài đặt</b> → <b>Giới thiệu về điện thoại</b> → <b>Thông tin phần mềm</b> → chạm nhanh <b>7 lần</b> vào <b>Số bản dựng</b>."
-    };
-    function pickBrand(b, btn) {
-      document.querySelectorAll(".brand-tab").forEach(x => x.classList.remove("active"));
-      btn.classList.add("active");
-      document.getElementById("brandGuideText").innerHTML = BRAND_GUIDES[b] || BRAND_GUIDES.samsung;
-    }
-
-    function isAdmin() { return currentUser && currentUser.role === "admin"; }
-
-    function goPage(page) {
-      if (page === "admin" && !isAdmin()) {
-        page = "account";
-        showToast("Bạn cần đăng nhập tài khoản Quản trị (Admin)!", true);
-      }
-      document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
-      const target = document.getElementById("page-" + page);
-      if (target) target.classList.add("active");
-      document.querySelectorAll("[data-page]").forEach(b => {
-        b.classList.toggle("active", b.getAttribute("data-page") === page);
-      });
-      window.scrollTo({ top: 0, behavior: "smooth" });
-      if (page === "account" && userToken) loadAccountData();
-      if (page === "admin" && isAdmin()) {
-        loadAdminData();
-        if (!window._admTimer) {
-          window._admTimer = setInterval(() => {
-            if (isAdmin() && document.getElementById("page-admin").classList.contains("active")) {
-              loadAdminData();
-            }
-          }, 10000);
-        }
-      }
-    }
-
-    function switchAuthMode(mode) {
-      document.getElementById("formLogin").style.display = mode === "login" ? "block" : "none";
-      document.getElementById("formRegister").style.display = mode === "register" ? "block" : "none";
-      document.getElementById("tabLoginBtn").classList.toggle("active", mode === "login");
-      document.getElementById("tabRegBtn").classList.toggle("active", mode === "register");
-    }
-
-    function renderNavbarAuth() {
-      const el = document.getElementById("navAuthArea");
-      const hint = document.getElementById("pricingLoginHint");
-      const admNav = document.getElementById("navAdminBtn");
-      const mobAdm = document.getElementById("mobAdminBtn");
-      const mobWrap = document.getElementById("mobileNav");
-
-      const showAdm = isAdmin();
-      if (admNav) admNav.style.display = showAdm ? "inline-block" : "none";
-      if (mobAdm) mobAdm.style.display = showAdm ? "flex" : "none";
-      if (mobWrap) mobWrap.style.gridTemplateColumns = showAdm ? "repeat(5, 1fr)" : "repeat(4, 1fr)";
-
-      if (currentUser) {
-        const ch = (currentUser.display_name || currentUser.username || "U")[0].toUpperCase();
-        const roleTag = showAdm ? '<span class="pill pill-blue" style="margin:0;padding:2px 7px;font-size:10px;">ADMIN</span>' : '';
-        el.innerHTML = `
-          <div class="user-pill" onclick="goPage('${showAdm ? "admin" : "account"}')">
-            <div class="user-avatar">${ch}</div>
-            <span>${currentUser.display_name || currentUser.username}</span>
-            ${roleTag}
-          </div>
-          <button class="btn btn-danger btn-sm" onclick="doLogout()">Đăng xuất</button>
-        `;
-        hint.innerHTML = `Đã đăng nhập với <b>${currentUser.username}</b> — mọi đơn hàng &amp; Key sẽ tự động lưu vào mục <b>Tài khoản</b>.`;
-        if (!document.getElementById("custName").value) document.getElementById("custName").value = currentUser.display_name || currentUser.username;
-        if (!document.getElementById("custContact").value && currentUser.contact) document.getElementById("custContact").value = currentUser.contact;
-        if (!document.getElementById("deviceId").value && currentUser.default_device_id) document.getElementById("deviceId").value = currentUser.default_device_id;
-      } else {
-        el.innerHTML = `
-          <button class="btn btn-ghost btn-sm" onclick="goPage('account');switchAuthMode('login')">Đăng nhập</button>
-          <button class="btn btn-primary btn-sm" onclick="goPage('account');switchAuthMode('register')">Đăng ký</button>
-        `;
-        hint.innerHTML = `Mẹo: <a href="#" style="color:#34d399;text-decoration:underline;" onclick="goPage('account');return false;">Đăng nhập tài khoản</a> để tự động lưu lại lịch sử tất cả Key đã mua!`;
-      }
-    }
-
-    async function doLogin() {
-      const username = document.getElementById("loginUser").value.trim();
-      const password = document.getElementById("loginPass").value;
-      if (!username || !password) return showToast("Nhập đầy đủ tên đăng nhập và mật khẩu!", true);
-      const res = await fetch("/api/auth/login", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, password })
-      });
-      const d = await res.json();
-      if (!res.ok) return showToast(d.detail || "Đăng nhập thất bại", true);
-      userToken = d.token;
-      currentUser = d.user;
-      localStorage.setItem("gm_user_token", userToken);
-      renderNavbarAuth();
-      if (isAdmin()) {
-        showToast("Đăng nhập Quản trị viên (Admin) thành công!");
-        goPage("admin");
-      } else {
-        await loadAccountData();
-        showToast("Đăng nhập thành công!");
-      }
-    }
-
-    async function doRegister() {
-      const username = document.getElementById("regUser").value.trim();
-      const password = document.getElementById("regPass").value;
-      const display_name = document.getElementById("regName").value.trim();
-      const default_device_id = document.getElementById("regDevice").value.trim();
-      if (!username || !password) return showToast("Nhập tên đăng nhập và mật khẩu!", true);
-      const res = await fetch("/api/auth/register", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ username, password, display_name, default_device_id })
-      });
-      const d = await res.json();
-      if (!res.ok) return showToast(d.detail || "Đăng ký thất bại", true);
-      userToken = d.token;
-      currentUser = d.user;
-      localStorage.setItem("gm_user_token", userToken);
-      renderNavbarAuth();
-      loadAccountData();
-      showToast("Tạo tài khoản thành công!");
-    }
-
-    async function doLogout() {
-      if (userToken) {
-        fetch("/api/auth/logout", { method: "POST", headers: { "Authorization": "Bearer " + userToken } }).catch(() => {});
-      }
-      userToken = "";
-      currentUser = null;
-      localStorage.removeItem("gm_user_token");
-      document.getElementById("authSection").style.display = "block";
-      document.getElementById("profileSection").style.display = "none";
-      renderNavbarAuth();
-      goPage("home");
-      showToast("Đã đăng xuất!");
-    }
-
-    // ---------------- Admin Dashboard Logic (RBAC) ----------------
-    async function admApi(path, opts = {}) {
-      opts.headers = Object.assign({ "Content-Type": "application/json", "Authorization": "Bearer " + userToken }, opts.headers || {});
-      const res = await fetch(path, opts);
-      if (res.status === 401 || res.status === 403) {
-        showToast("Phiên Admin hết hạn hoặc không có quyền!", true);
-        goPage("account");
-        throw new Error("Forbidden");
-      }
-      return res;
-    }
-
-    function switchAdminTab(name, btn) {
-      ["orders", "keys", "payment", "plans", "users", "incidents"].forEach(t => {
-        document.getElementById("adm-" + t).style.display = t === name ? "block" : "none";
-      });
-      document.querySelectorAll(".adm-tab").forEach(b => {
-        b.classList.remove("btn-primary");
-        b.classList.add("btn-ghost");
-      });
-      btn.classList.remove("btn-ghost");
-      btn.classList.add("btn-primary");
-      if (name === "incidents") loadAdminIncidents();
-    }
-
-    async function loadAdminData() {
-      if (!isAdmin()) return;
-      const [sRes, oRes, kRes, pRes, stRes, uRes] = await Promise.all([
-        admApi("/api/admin/stats"), admApi("/api/admin/orders"), admApi("/api/admin/keys"),
-        fetch("/api/plans"), admApi("/api/admin/settings"), admApi("/api/admin/users")
-      ]);
-      const stats = await sRes.json();
-      const orders = await oRes.json();
-      const keys = await kRes.json();
-      const plans = await pRes.json();
-      const stData = await stRes.json();
-      const users = await uRes.json();
-
-      document.getElementById("adminStatsGrid").innerHTML = `
-        <div class="stat-item"><div class="stat-val">${fmtVND(stats.revenue_vnd)}</div><div class="stat-lbl">Doanh thu (Đã duyệt)</div></div>
-        <div class="stat-item"><div class="stat-val" style="color:#fbbf24;">${stats.pending_orders}</div><div class="stat-lbl">Đơn chờ duyệt</div></div>
-        <div class="stat-item"><div class="stat-val">${stats.active_keys} / ${stats.total_keys}</div><div class="stat-lbl">Key hoạt động</div></div>
-        <div class="stat-item"><div class="stat-val" style="color:#818cf8;">${stats.total_users || 0}</div><div class="stat-lbl">Tài khoản đăng ký</div></div>
-      `;
-
-      const tagCls = st => st === "active" || st === "approved" ? "pill-green" : st === "pending" ? "pill-amber" : st === "unused" ? "pill-blue" : "pill-red";
-
-      document.getElementById("admOrdersBody").innerHTML = orders.map(o => `
-        <tr>
-          <td><b>${o.order_code}</b><br/><span style="font-size:11px;color:var(--muted);">${fmtTime(o.created_at)}</span></td>
-          <td>${o.customer_name} ${o.customer_contact ? "(" + o.customer_contact + ")" : ""}<br/><span class="mono" style="font-size:11px;color:#93c5fd;">${o.device_id}</span></td>
-          <td>${o.plan_name || o.plan_id} ${o.is_free_trial ? '<span class="pill pill-green" style="margin:0;">Free</span>' : ''}</td>
-          <td>${fmtVND(o.amount_vnd)}</td>
-          <td><span class="pill ${tagCls(o.status)}" style="margin:0;">${o.status}</span></td>
-          <td class="mono" style="color:#34d399;">${o.key_code || "—"}</td>
-          <td style="white-space:nowrap;">
-            ${o.status === "pending"
-              ? `<button class="btn btn-amber btn-sm" onclick="admSimWebhook(${o.id})">Test Webhook</button> <button class="btn btn-primary btn-sm" onclick="admApproveOrder(${o.id})">Duyệt</button> <button class="btn btn-danger btn-sm" onclick="admRejectOrder(${o.id})">Hủy</button>`
-              : "—"}
-          </td>
-        </tr>
-      `).join("") || '<tr><td colspan="7" style="text-align:center;color:var(--muted);">Chưa có đơn hàng nào</td></tr>';
-
-      document.getElementById("admKeysBody").innerHTML = keys.map(k => `
-        <tr>
-          <td class="mono" style="color:#34d399;font-weight:700;">${k.key_code}</td>
-          <td>${k.plan_name || k.plan_id}</td>
-          <td><span class="pill ${tagCls(k.status)}" style="margin:0;">${k.status}</span></td>
-          <td class="mono" style="font-size:12px;">${k.device_id || "—"}</td>
-          <td style="font-size:12px;">${fmtTime(k.expires_at)}</td>
-          <td style="font-size:12px;color:var(--muted);">${k.note || ""}</td>
-          <td style="white-space:nowrap;">
-            <button class="btn btn-ghost btn-sm" onclick="copyText('${k.key_code}','Đã copy Key!')">Copy</button>
-            <button class="btn btn-amber btn-sm" onclick="admResetDevice(${k.id})">Reset máy</button>
-            ${k.status !== "revoked" ? `<button class="btn btn-danger btn-sm" onclick="admRevokeKey(${k.id})">Khóa</button>` : ""}
-          </td>
-        </tr>
-      `).join("") || '<tr><td colspan="7" style="text-align:center;color:var(--muted);">Chưa có key nào</td></tr>';
-
-      const s = stData.settings;
-      document.getElementById("admBankId").value = s.bank_id || "";
-      document.getElementById("admBankAcc").value = s.bank_account || "";
-      document.getElementById("admBankOwner").value = s.bank_owner || "";
-      document.getElementById("admWebhookSecret").value = s.webhook_secret || "";
-      document.getElementById("admUpdCode").value = s.android_version_code || "5";
-      document.getElementById("admUpdVer").value = s.android_version || "3.1";
-      document.getElementById("admUpdLog").value = s.android_changelog || "";
-      document.getElementById("admUpdForce").checked = (s.android_force_update === "1");
-      const origin = location.origin;
-      document.getElementById("admWebhookUrls").innerHTML = `
-        <div><b>SePay:</b> ${origin}/api/webhook/sepay &nbsp; (Header: Authorization: Apikey ${s.webhook_secret || "..."})</div>
-        <div><b>Casso:</b> ${origin}/api/webhook/casso &nbsp; (Header: secure-token: ${s.webhook_secret || "..."})</div>
-        <div><b>PayOS:</b> ${origin}/api/webhook/payos</div>
-      `;
-      document.getElementById("admWebhookLogsBody").innerHTML = (stData.webhook_logs || []).map(l => `
-        <tr>
-          <td style="font-size:12px;">${fmtTime(l.created_at)}</td>
-          <td><b>${l.provider}</b></td>
-          <td class="mono">${l.order_code || "—"}</td>
-          <td>${fmtVND(l.amount_vnd)}</td>
-          <td style="font-size:12px;color:var(--muted);">${l.content}</td>
-          <td style="font-size:12px;color:#34d399;">${l.result}</td>
-        </tr>
-      `).join("") || '<tr><td colspan="6" style="text-align:center;color:var(--muted);">Chưa có log webhook nào</td></tr>';
-
-      document.getElementById("admPlansBody").innerHTML = plans.map(p => `
-        <tr>
-          <td><b>${p.name}</b></td>
-          <td>${p.duration_hours} giờ</td>
-          <td><input id="admPrice-${p.id}" class="input" type="number" value="${p.price_vnd}" style="width:130px;" /></td>
-          <td><input id="admFree-${p.id}" type="checkbox" ${p.free_first_time ? "checked" : ""} /></td>
-          <td><button class="btn btn-primary btn-sm" onclick="admSavePlan('${p.id}')">Lưu</button></td>
-        </tr>
-      `).join("");
-
-      document.getElementById("admUsersBody").innerHTML = users.map(u => `
-        <tr>
-          <td><b>${u.username}</b></td>
-          <td>${u.display_name}</td>
-          <td><span class="pill ${u.role === "admin" ? "pill-blue" : "pill-green"}" style="margin:0;">${u.role}</span></td>
-          <td>${u.contact || "—"}</td>
-          <td class="mono" style="font-size:12px;">${u.default_device_id || "—"}</td>
-          <td style="font-size:12px;">${fmtTime(u.created_at)}</td>
-        </tr>
-      `).join("");
-      loadAdminIncidents();
-    }
-
-    function escHtml(s) {
-      return String(s || "").replace(/[&<>"']/g, m => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m]));
-    }
-
-    async function loadAdminIncidents() {
-      if (!isAdmin()) return;
-      const ev = document.getElementById("admIncType") ? document.getElementById("admIncType").value : "";
-      const oem = document.getElementById("admIncOem") ? document.getElementById("admIncOem").value : "";
-      const qs = new URLSearchParams();
-      if (ev) qs.set("event_type", ev);
-      if (oem) qs.set("oem", oem);
-      const res = await admApi("/api/admin/incidents?" + qs.toString());
-      if (!res.ok) return;
-      const d = await res.json();
-      const evChips = (d.by_event || []).map(x => `<span class="pill pill-blue" style="margin:0 6px 4px 0;">${escHtml(x.event_type)}: ${x.cnt}</span>`).join("");
-      const topDev = (d.top_models || []).map(x => `${escHtml(x.manufacturer)} ${escHtml(x.model)} (${x.cnt})`).join(" • ");
-      document.getElementById("admIncSummary").innerHTML = `
-        <div><b>Tổng sự cố đã ghi nhận:</b> ${d.total || 0} &nbsp; ${evChips}</div>
-        ${topDev ? `<div style="margin-top:4px;color:var(--muted);"><b>Thiết bị gặp sự cố nhiều nhất:</b> ${topDev}</div>` : ""}
-      `;
-      const incCls = t => t === "APP_CRASH" || t === "RESTORE_VERIFY_FAIL" ? "pill-red" : t === "MANUAL_FEEDBACK" ? "pill-blue" : "pill-amber";
-      document.getElementById("admIncidentsBody").innerHTML = (d.items || []).map(it => `
-        <tr>
-          <td style="font-size:11.5px;white-space:nowrap;">${fmtTime(it.created_at)}</td>
-          <td><span class="pill ${incCls(it.event_type)}" style="margin:0;">${escHtml(it.event_type)}</span></td>
-          <td style="font-size:12px;"><b>${escHtml(it.manufacturer)} ${escHtml(it.model)}</b><br/><span style="color:var(--muted);">API ${it.android_sdk} • ${Math.round((it.ram_total_mb || 0) / 1024 * 10) / 10}GB • Tier ${it.device_tier} • ${escHtml(it.soc)}</span></td>
-          <td style="font-size:12px;">v${escHtml(it.app_version)} (${escHtml(it.abi)})<br/><span class="mono" style="color:#93c5fd;">${escHtml(it.engine)}</span></td>
-          <td style="font-size:12px;max-width:340px;word-break:break-word;"><b>${escHtml(it.summary)}</b>${it.detail ? `<pre style="white-space:pre-wrap;font-size:11px;color:#94a3b8;margin:4px 0 0;max-height:110px;overflow:auto;background:#090c14;padding:6px;border-radius:6px;">${escHtml(it.detail)}</pre>` : ""}</td>
-          <td><button class="btn btn-danger btn-sm" onclick="admDeleteIncident(${it.id})">Xóa</button></td>
-        </tr>
-      `).join("") || '<tr><td colspan="6" style="text-align:center;color:var(--muted);">Chưa có sự cố nào được ghi nhận</td></tr>';
-    }
-
-    async function admDeleteIncident(id) { await admApi(`/api/admin/incidents/${id}`, { method: "DELETE" }); loadAdminIncidents(); }
-    async function admClearIncidents() { if (!confirm("Xóa toàn bộ log sự cố?")) return; await admApi("/api/admin/incidents", { method: "DELETE" }); showToast("Đã xóa toàn bộ sự cố!"); loadAdminIncidents(); }
-
-    async function admApproveOrder(id) { await admApi(`/api/admin/orders/${id}/approve`, { method: "POST" }); showToast("Đã duyệt đơn & cấp Key!"); loadAdminData(); }
-    async function admSimWebhook(id) { await admApi(`/api/admin/orders/${id}/simulate-webhook`, { method: "POST" }); showToast("Đã giả lập Webhook tiền về!"); loadAdminData(); }
-    async function admRejectOrder(id) { await admApi(`/api/admin/orders/${id}/reject`, { method: "POST" }); showToast("Đã hủy đơn!"); loadAdminData(); }
-    async function admRevokeKey(id) { if (!confirm("Khóa vĩnh viễn Key này?")) return; await admApi(`/api/admin/keys/${id}/revoke`, { method: "POST" }); showToast("Đã khóa Key!"); loadAdminData(); }
-    async function admResetDevice(id) { await admApi(`/api/admin/keys/${id}/reset-device`, { method: "POST" }); showToast("Đã reset thiết bị!"); loadAdminData(); }
-    async function admGenerateKeys() {
-      const plan_id = document.getElementById("admGenPlan").value;
-      const quantity = parseInt(document.getElementById("admGenQty").value, 10) || 1;
-      const note = document.getElementById("admGenNote").value.trim();
-      const res = await admApi("/api/admin/keys/generate", { method: "POST", body: JSON.stringify({ plan_id, quantity, note }) });
-      const d = await res.json();
-      document.getElementById("admGenResult").innerHTML = "Đã tạo Key: <b class='mono'>" + d.keys.join(", ") + "</b>";
-      loadAdminData();
-    }
-    async function admSavePlan(id) {
-      const price_vnd = parseInt(document.getElementById("admPrice-" + id).value, 10) || 0;
-      const free_first_time = document.getElementById("admFree-" + id).checked;
-      await admApi("/api/admin/plans/" + id, { method: "PUT", body: JSON.stringify({ price_vnd, free_first_time }) });
-      showToast("Đã lưu cấu hình gói!");
-      loadAdminData();
-    }
-    async function admSaveAppUpdate() {
-      await admApi("/api/admin/app-update", {
-        method: "PUT",
-        body: JSON.stringify({
-          version_code: parseInt(document.getElementById("admUpdCode").value, 10) || 5,
-          version_name: document.getElementById("admUpdVer").value.trim(),
-          changelog: document.getElementById("admUpdLog").value.trim(),
-          force_update: document.getElementById("admUpdForce").checked
-        })
-      });
-      showToast("Đã cập nhật thông báo phiên bản mới cho App Android!");
-      loadAdminData();
-    }
-
-    async function admSaveSettings() {
-      await admApi("/api/admin/settings", {
-        method: "PUT",
-        body: JSON.stringify({
-          bank_id: document.getElementById("admBankId").value,
-          bank_account: document.getElementById("admBankAcc").value,
-          bank_owner: document.getElementById("admBankOwner").value,
-          webhook_secret: document.getElementById("admWebhookSecret").value
-        })
-      });
-      showToast("Đã lưu cấu hình Thanh toán & Webhook!");
-      loadAdminData();
-    }
-
-    async function loadAccountData() {
-      if (!userToken) {
-        document.getElementById("authSection").style.display = "block";
-        document.getElementById("profileSection").style.display = "none";
-        return;
-      }
-      const res = await fetch("/api/auth/me", { headers: { "Authorization": "Bearer " + userToken } });
-      if (!res.ok) { doLogout(); return; }
-      const d = await res.json();
-      currentUser = d.user;
-      renderNavbarAuth();
-
-      document.getElementById("authSection").style.display = "none";
-      document.getElementById("profileSection").style.display = "block";
-      document.getElementById("profWelcome").innerText = "Xin chào, " + (d.user.display_name || d.user.username);
-      document.getElementById("profMeta").innerText = "Tài khoản: @" + d.user.username + " • Tham gia: " + fmtTime(d.user.created_at);
-      document.getElementById("profDisplay").value = d.user.display_name || "";
-      document.getElementById("profContact").value = d.user.contact || "";
-      document.getElementById("profDevice").value = d.user.default_device_id || "";
-
-      const tagCls = st => st === "active" || st === "approved" ? "pill-green" : st === "pending" ? "pill-amber" : st === "unused" ? "pill-blue" : "pill-red";
-
-      document.getElementById("myKeysBody").innerHTML = (d.keys || []).map(k => `
-        <tr>
-          <td class="mono" style="color:#34d399;font-weight:800;">${k.key_code}</td>
-          <td>${k.plan_name || k.plan_id}</td>
-          <td><span class="pill ${tagCls(k.status)}" style="margin:0;">${k.status}</span></td>
-          <td class="mono" style="font-size:12px;">${k.device_id || "—"}</td>
-          <td style="font-size:12px;">${fmtTime(k.expires_at)}</td>
-          <td><button class="btn btn-ghost btn-sm" onclick="copyText('${k.key_code}', 'Đã copy Key!')">Copy</button></td>
-        </tr>
-      `).join("") || '<tr><td colspan="6" style="text-align:center;color:var(--muted);">Bạn chưa có Key nào — hãy qua mục Gói &amp; Mua Key để nhận Miễn phí lần đầu!</td></tr>';
-
-      document.getElementById("myOrdersBody").innerHTML = (d.orders || []).map(o => `
-        <tr>
-          <td class="mono"><b>${o.order_code}</b></td>
-          <td>${o.plan_name || o.plan_id}</td>
-          <td>${fmtVND(o.amount_vnd)}</td>
-          <td><span class="pill ${tagCls(o.status)}" style="margin:0;">${o.status}</span></td>
-          <td class="mono" style="color:#34d399;">${o.key_code || "—"}</td>
-          <td style="font-size:12px;">${fmtTime(o.created_at)}</td>
-        </tr>
-      `).join("") || '<tr><td colspan="6" style="text-align:center;color:var(--muted);">Chưa có lịch sử đơn hàng</td></tr>';
-    }
-
-    async function saveProfile() {
-      const res = await fetch("/api/auth/profile", {
-        method: "PUT",
-        headers: { "Content-Type": "application/json", "Authorization": "Bearer " + userToken },
-        body: JSON.stringify({
-          display_name: document.getElementById("profDisplay").value.trim(),
-          contact: document.getElementById("profContact").value.trim(),
-          default_device_id: document.getElementById("profDevice").value.trim()
-        })
-      });
-      if (!res.ok) return showToast("Lỗi lưu thông tin!", true);
-      const d = await res.json();
-      currentUser = d.user;
-      renderNavbarAuth();
-      loadAccountData();
-      showToast("Đã cập nhật thông tin tài khoản!");
-    }
-
-    async function loadInit() {
-      const [infoRes, plansRes] = await Promise.all([fetch("/api/public-info"), fetch("/api/plans")]);
-      const info = await infoRes.json();
-      const plans = await plansRes.json();
-
-      if (info.android_version) {
-        const titleEl = document.getElementById("dlAndroidTitle");
-        if (titleEl) titleEl.textContent = "Game Mode Pro v" + info.android_version;
-      }
-      if (info.android_changelog) {
-        const banner = document.getElementById("webUpdateBanner");
-        const verEl = document.getElementById("webUpdateBadgeVer");
-        const logEl = document.getElementById("webUpdateChangelog");
-        if (banner && verEl && logEl) {
-          verEl.textContent = "Phiên bản v" + (info.android_version || "4.8") + " (Code " + (info.android_version_code || "14") + ")";
-          logEl.textContent = info.android_changelog;
-          banner.style.display = "block";
-        }
-      }
-      if (info.android_apk_ready) {
-        const mb = (info.android_apk_size_kb / 1024).toFixed(2);
-        document.getElementById("btnDlAndroid").innerHTML = `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Tải bản 64-bit v${info.android_version} (${mb} MB)`;
-      }
-      if (info.android_32bit_apk_ready) {
-        const mb32 = (info.android_32bit_apk_size_kb / 1024).toFixed(2);
-        document.getElementById("btnDlAndroid32").innerHTML = `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Tải bản 32-bit v${info.android_version} (${mb32} MB)`;
-      }
-      if (info.ios_version) {
-        const iosTitle = document.getElementById("dlIosTitle");
-        if (iosTitle) iosTitle.textContent = "Game Mode Pro v" + info.ios_version;
-      }
-      const btnIos = document.getElementById("btnDlIos");
-      const iosNote = document.getElementById("dlIosNote");
-      const iosPill = document.getElementById("iosStatusPill");
-      if (info.ios_tipa_ready && btnIos) {
-        const mbIos = (info.ios_tipa_size_kb / 1024).toFixed(2);
-        btnIos.className = "btn btn-primary";
-        btnIos.style.cssText = "min-width:260px;";
-        btnIos.innerHTML = `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg> Tải GameMode-iOS v${info.ios_version} (${mbIos} MB)`;
-        if (iosNote && info.ios_changelog) iosNote.textContent = "🔔 " + info.ios_changelog;
-      } else if (btnIos && iosNote && iosPill) {
-        iosPill.className = "pill pill-amber";
-        iosPill.textContent = "iOS v" + (info.ios_version || "5.0") + " • CHỜ ĐÓNG GÓI .TIPA";
-        btnIos.style.opacity = "0.6";
-        btnIos.removeAttribute("href");
-        btnIos.textContent = "Đang cập nhật gói cài đặt .tipa trên máy chủ...";
-        iosNote.textContent = info.ios_changelog ? ("🔔 " + info.ios_changelog) : "";
-      }
-
-      const freeNames = plans.filter(p => p.free_first_time).map(p => p.name.replace(/\s*\(.*?\)/g, ""));
-      const statFreeLbl = document.getElementById("statFreeLbl");
-      if (statFreeLbl) {
-        statFreeLbl.textContent = freeNames.length > 0
-          ? ("Miễn phí lần đầu: " + freeNames.join(", "))
-          : "Ưu đãi gói linh hoạt theo ngày/tuần";
-      }
-
-      document.getElementById("plansGrid").innerHTML = plans.map(p => {
-        const isPop = p.id === "month";
-        return `
-          <div class="card plan-card ${isPop ? "popular" : ""}">
-            <div>
-              <span class="pill ${p.free_first_time ? "pill-green" : "pill-amber"}">
-                ${isPop ? (p.free_first_time ? "PHỔ BIẾN • MIỄN PHÍ LẦN ĐẦU" : "PHỔ BIẾN NHẤT") : (p.free_first_time ? "MIỄN PHÍ LẦN ĐẦU" : (p.id === "year" ? "TIẾT KIỆM NHẤT" : (p.id === "week" ? "LINH HOẠT 7 NGÀY" : "GÓI BẢN QUYỀN")))}
-              </span>
-              <div style="font-size:19px;font-weight:800;">${p.name}</div>
-              <div class="plan-price">${fmtVND(p.price_vnd)}</div>
-              <div style="color:var(--muted);font-size:13px;line-height:1.5;">${p.description}</div>
-              <ul class="plan-list">
-                <li>Tối ưu chuyên sâu &amp; Khôi phục 1 chạm</li>
-                <li>Cảnh báo quá nhiệt &amp; Ưu tiên tài nguyên game</li>
-                <li>Khóa theo thiết bị • Cấp Key tự động 3 giây</li>
-              </ul>
-            </div>
-            <div style="display:flex;flex-direction:column;gap:8px;">
-              ${p.free_first_time ? `<button class="btn btn-primary btn-block" onclick="submitOrder('${p.id}', true)">Nhận Miễn Phí Lần Đầu (0đ)</button>` : ""}
-              <button class="btn ${p.free_first_time ? "btn-ghost" : "btn-amber"} btn-block" onclick="submitOrder('${p.id}', false)">Mua Gói Qua VietQR</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-
-      if (userToken) {
-        await loadAccountData();
-      } else {
-        renderNavbarAuth();
-      }
-
-      if (urlParams.get("device")) {
-        goPage("pricing");
-      }
-    }
-
-    function openModal(title, bodyHtml, qrData, keyCode) {
-      document.getElementById("modalTitle").innerText = title;
-      document.getElementById("modalBody").innerHTML = bodyHtml;
-      const qrArea = document.getElementById("modalQrArea");
-      const keyArea = document.getElementById("modalKeyArea");
-
-      if (qrData && qrData.bank_account) {
-        activeOrderCode = qrData.order_code;
-        activeOrderBankAcc = qrData.bank_account;
-        const qrUrl = `https://img.vietqr.io/image/${encodeURIComponent(qrData.bank_id)}-${encodeURIComponent(qrData.bank_account)}-compact2.png?amount=${qrData.amount_vnd}&addInfo=${encodeURIComponent(qrData.order_code)}&accountName=${encodeURIComponent(qrData.bank_owner || "")}`;
-        document.getElementById("modalQrImg").src = qrUrl;
-        document.getElementById("modalQrInfo").innerHTML = `
-          <div>Ngân hàng: <b>${qrData.bank_id}</b></div>
-          <div>Số tài khoản: <b class="mono">${qrData.bank_account}</b></div>
-          <div>Chủ tài khoản: <b>${qrData.bank_owner || "—"}</b></div>
-          <div>Số tiền: <b style="color:#34d399;">${fmtVND(qrData.amount_vnd)}</b></div>
-          <div>Nội dung CK (bắt buộc đúng): <b class="mono" style="color:#fbbf24;font-size:15px;">${qrData.order_code}</b></div>
-        `;
-        qrArea.style.display = "block";
-        startCountdown(qrData.expires_in_seconds || 600);
-      } else {
-        qrArea.style.display = "none";
-      }
-
-      if (keyCode) {
-        activeKeyCode = keyCode;
-        document.getElementById("modalKeyCode").innerText = keyCode;
-        keyArea.style.display = "block";
-      } else {
-        keyArea.style.display = "none";
-      }
-
-      document.getElementById("payModal").classList.add("open");
-    }
-
-    function closeModal() {
-      document.getElementById("payModal").classList.remove("open");
-      if (pollTimer) { clearInterval(pollTimer); pollTimer = null; }
-      if (countdownTimer) { clearInterval(countdownTimer); countdownTimer = null; }
-    }
-
-    function startCountdown(seconds) {
-      if (countdownTimer) clearInterval(countdownTimer);
-      let rem = Math.max(0, Number(seconds) || 600);
-      const clock = document.getElementById("countdownClock");
-      const tick = () => {
-        const m = String(Math.floor(rem / 60)).padStart(2, "0");
-        const s = String(rem % 60).padStart(2, "0");
-        if (clock) clock.innerText = `${m}:${s}`;
-        if (rem <= 0) {
-          clearInterval(countdownTimer);
-          countdownTimer = null;
-        }
-        rem--;
-      };
-      tick();
-      countdownTimer = setInterval(tick, 1000);
-    }
-
-    async function cancelCurrentOrder() {
-      if (!activeOrderCode) return closeModal();
-      await fetch("/api/orders/" + encodeURIComponent(activeOrderCode) + "/cancel", { method: "POST" });
-      closeModal();
-      showToast("Đã hủy đơn thanh toán " + activeOrderCode);
-      if (userToken) loadAccountData();
-    }
-
-    async function submitOrder(planId, isFree) {
-      const device_id = document.getElementById("deviceId").value.trim();
-      const customer_name = document.getElementById("custName").value.trim() || "Khách hàng";
-      const customer_contact = document.getElementById("custContact").value.trim();
-      if (!device_id || device_id.length < 6) {
-        showToast("Vui lòng nhập Mã thiết bị (copy từ App Game Mode)!", true);
-        document.getElementById("deviceId").focus();
-        return;
-      }
-
-      const headers = { "Content-Type": "application/json" };
-      if (userToken) headers["Authorization"] = "Bearer " + userToken;
-
-      const res = await fetch("/api/orders", {
-        method: "POST", headers,
-        body: JSON.stringify({ plan_id: planId, device_id, customer_name, customer_contact, is_free_trial: isFree })
-      });
-      const data = await res.json();
-      if (!res.ok) return showToast(data.detail || "Có lỗi xảy ra!", true);
-
-      if (data.status === "approved" && data.key_code) {
-        openModal(
-          "🎉 Nhận Key Miễn Phí Thành Công!",
-          `Gói: <b>${data.plan_name}</b> • Thiết bị: <b class="mono">${device_id}</b><br/>Copy Key bên dưới dán vào app Game Mode Pro để mở khóa ngay:`,
-          null, data.key_code
-        );
-      } else {
-        document.getElementById("lookupCode").value = data.order_code;
-        openModal(
-          "Quét Mã VietQR Để Thanh Toán",
-          `Đơn hàng <b class="mono">${data.order_code}</b> • Gói: <b>${data.plan_name}</b>`,
-          data, ""
-        );
-        startPolling(data.order_code);
-      }
-    }
-
-    function startPolling(code) {
-      if (pollTimer) clearInterval(pollTimer);
-      pollTimer = setInterval(async () => {
-        const res = await fetch("/api/orders/" + encodeURIComponent(code));
-        if (!res.ok) return;
-        const d = await res.json();
-        if (d.status === "approved" && d.key_code) {
-          clearInterval(pollTimer);
-          openModal(
-            "🎉 Thanh Toán Thành Công — Đã Cấp Key!",
-            `Mã đơn: <b class="mono">${d.order_code}</b> • Gói: <b>${d.plan_name}</b><br/>Copy Key bên dưới dán vào app để mở khóa ngay:`,
-            null, d.key_code
-          );
-          if (userToken) loadAccountData();
-        } else if (d.status === "expired") {
-          clearInterval(pollTimer);
-          if (countdownTimer) clearInterval(countdownTimer);
-          openModal("⌛ Đơn hàng đã tự động hủy", `Đơn <b class="mono">${d.order_code}</b> đã quá 10 phút chưa thanh toán nên hệ thống tự động hủy.`, null, "");
-          if (userToken) loadAccountData();
-        } else if (d.status === "cancelled" || d.status === "rejected") {
-          clearInterval(pollTimer);
-          if (countdownTimer) clearInterval(countdownTimer);
-          openModal("Đơn hàng đã bị hủy", `Mã đơn <b class="mono">${d.order_code}</b> đã được hủy.`, null, "");
-          if (userToken) loadAccountData();
-        }
-      }, 2000);
-    }
-
-    async function lookupOrder() {
-      const q = document.getElementById("lookupCode").value.trim();
-      const box = document.getElementById("lookupResults");
-      if (!q) return showToast("Vui lòng nhập Mã thiết bị hoặc Mã đơn hàng!", true);
-      const res = await fetch("/api/lookup?q=" + encodeURIComponent(q));
-      const d = await res.json();
-      if (!res.ok) {
-        box.style.display = "none";
-        return showToast(d.detail || "Không tìm thấy đơn hàng hoặc Key nào!", true);
-      }
-      const list = d.results || [];
-      const tagCls = st => st === "active" || st === "approved" ? "pill-green" : st === "pending" ? "pill-amber" : st === "unused" ? "pill-blue" : "pill-red";
-      box.style.display = "block";
-      box.innerHTML = `
-        <div class="tbl-wrap" style="background:#090c14;border:1px solid var(--border);border-radius:12px;padding:6px 10px;">
-          <table>
-            <thead><tr><th>Mã đơn</th><th>Gói</th><th>Trạng thái</th><th>Key bản quyền</th><th>Hạn dùng</th><th>Thao tác</th></tr></thead>
-            <tbody>
-              ${list.map(o => `
-                <tr>
-                  <td class="mono"><b>${o.order_code}</b><br/><span style="font-size:11px;color:var(--muted);">${fmtTime(o.created_at)}</span></td>
-                  <td>${o.plan_name || o.plan_id}<br/><span class="mono" style="font-size:11px;color:#93c5fd;">${o.device_id}</span></td>
-                  <td><span class="pill ${tagCls(o.status)}" style="margin:0;">${o.status === "approved" ? "Đã duyệt" : o.status === "pending" ? "Chờ duyệt" : (o.status === "expired" ? "Quá hạn 10p" : "Đã hủy")}</span></td>
-                  <td class="mono" style="color:#34d399;font-weight:800;">${o.key_code || "—"}</td>
-                  <td style="font-size:12px;">${o.key_expires_at ? fmtTime(o.key_expires_at) : (o.key_code ? "Chưa kích hoạt" : "—")}</td>
-                  <td>${o.key_code ? `<button class="btn btn-primary btn-sm" onclick="copyText('${o.key_code}','Đã copy Key!')">Copy Key</button>` : (o.status === "pending" ? `<button class="btn btn-ghost btn-sm" onclick="startPolling('${o.order_code}');openModal('Đang chờ duyệt','Mã đơn <b class=mono>${o.order_code}</b> • Số tiền: <b>${fmtVND(o.amount_vnd)}</b>',null,'')">Theo dõi</button>` : "—")}</td>
-                </tr>
-              `).join("")}
-            </tbody>
-          </table>
-        </div>
-      `;
-      showToast("Tìm thấy " + list.length + " kết quả!");
-    }
-
-    loadInit();
-  </script>
+  <script src="/static/app.js?v=61"></script>
 </body>
 </html>

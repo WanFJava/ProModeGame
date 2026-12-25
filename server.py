@@ -1,10 +1,12 @@
 import hashlib
 import hmac
+import json
 import os
 import re
 import secrets
 import sqlite3
 import time
+import urllib.request
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -37,6 +39,7 @@ ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "admin123")
 LICENSE_HMAC_SECRET = os.environ.get("LICENSE_HMAC_SECRET", "GM_COMMERCIAL_HMAC_SECRET_2026_V3_LOCKED")
 ADMIN_TOKENS = set()
 INCIDENT_RATE_LIMIT: Dict[str, List[float]] = {}
+CHAT_RATE_LIMIT: Dict[str, List[float]] = {}
 
 app = FastAPI(title="Game Mode Pro License & Store Server", version="3.0")
 app.add_middleware(
@@ -236,6 +239,17 @@ def init_db() -> None:
             created_at TEXT NOT NULL
         )
         """,
+        f"""
+        CREATE TABLE IF NOT EXISTS audit_logs (
+            id {pk},
+            actor_username TEXT NOT NULL,
+            actor_role TEXT NOT NULL,
+            action TEXT NOT NULL,
+            target TEXT DEFAULT '',
+            detail TEXT DEFAULT '',
+            created_at TEXT NOT NULL
+        )
+        """,
     ]
     for st in statements:
         db.execute(st)
@@ -246,6 +260,7 @@ def init_db() -> None:
         if db.is_pg:
             db.execute("ALTER TABLE orders ADD COLUMN IF NOT EXISTS user_id INTEGER DEFAULT NULL")
             db.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS role TEXT NOT NULL DEFAULT 'user'")
+            db.execute("ALTER TABLE users ADD COLUMN IF NOT EXISTS is_active INTEGER NOT NULL DEFAULT 1")
         else:
             cols = [r["name"] for r in db.fetchall("PRAGMA table_info(orders)")]
             if "user_id" not in cols:
@@ -253,6 +268,8 @@ def init_db() -> None:
             ucols = [r["name"] for r in db.fetchall("PRAGMA table_info(users)")]
             if "role" not in ucols:
                 db.execute("ALTER TABLE users ADD COLUMN role TEXT NOT NULL DEFAULT 'user'")
+            if "is_active" not in ucols:
+                db.execute("ALTER TABLE users ADD COLUMN is_active INTEGER NOT NULL DEFAULT 1")
         db.commit()
     except Exception:
         db.conn.rollback()
@@ -302,6 +319,9 @@ def init_db() -> None:
         "ios_version_code": "24",
         "ios_changelog": "v5.6 PRO (iOS): Cảnh báo quá nhiệt theo thời gian thực hiển thị ngay trong trận đấu, căn chỉnh lại khung Thông báo nền tảng gọn đẹp, bổ sung Gói 1 Tuần (7 ngày) & ổn định FPS xuyên suốt trận!",
         "ios_force_update": "0",
+        "ios_stock_version": "2.0 (No-JB Lite)",
+        "support_contact": "",
+        "gemini_api_key": "",
     }
     for k, v in default_settings.items():
         if db.is_pg:
@@ -381,21 +401,58 @@ def extract_order_code(text: str) -> Optional[str]:
     return m.group(1) if m else None
 
 
+def write_audit(db: DBConn, actor: Dict[str, Any], action: str, target: str = "", detail: str = "") -> None:
+    try:
+        db.execute(
+            "INSERT INTO audit_logs (actor_username, actor_role, action, target, detail, created_at) VALUES (?, ?, ?, ?, ?, ?)",
+            (
+                str((actor or {}).get("username") or "admin")[:48],
+                str((actor or {}).get("role") or "admin")[:16],
+                str(action)[:48],
+                str(target)[:80],
+                str(detail)[:240],
+                iso_now(),
+            ),
+        )
+        cnt = db.fetchval("SELECT COUNT(*) FROM audit_logs") or 0
+        if cnt > 600:
+            db.execute("DELETE FROM audit_logs WHERE id NOT IN (SELECT id FROM audit_logs ORDER BY id DESC LIMIT 500)")
+    except Exception:
+        pass
+
+
+def require_staff(
+    x_admin_token: Optional[str] = Header(default=None),
+    authorization: Optional[str] = Header(default=None),
+) -> Dict[str, Any]:
+    if x_admin_token and x_admin_token in ADMIN_TOKENS:
+        return {"id": 0, "username": ADMIN_USERNAME, "role": "admin"}
+    if authorization and authorization.startswith("Bearer "):
+        db = get_db()
+        try:
+            u = get_optional_user(db, authorization)
+            if u and u.get("role") in ("admin", "support"):
+                return u
+        finally:
+            db.close()
+    raise HTTPException(status_code=403, detail="Bạn không có quyền truy cập khu vực Quản trị / Hỗ trợ")
+
+
 def require_admin(
     x_admin_token: Optional[str] = Header(default=None),
     authorization: Optional[str] = Header(default=None),
-):
+) -> Dict[str, Any]:
     if x_admin_token and x_admin_token in ADMIN_TOKENS:
-        return
+        return {"id": 0, "username": ADMIN_USERNAME, "role": "admin"}
     if authorization and authorization.startswith("Bearer "):
         db = get_db()
         try:
             u = get_optional_user(db, authorization)
             if u and u.get("role") == "admin":
-                return
+                return u
         finally:
             db.close()
-    raise HTTPException(status_code=403, detail="Bạn không có quyền Quản trị (Admin) hoặc phiên đã hết hạn")
+    raise HTTPException(status_code=403, detail="Chức năng này chỉ dành cho Quản trị tối cao (Admin)")
 
 
 def get_optional_user(db: DBConn, authorization: Optional[str]) -> Optional[Dict[str, Any]]:
@@ -404,15 +461,32 @@ def get_optional_user(db: DBConn, authorization: Optional[str]) -> Optional[Dict
     tok = authorization[7:].strip()
     if not tok:
         return None
-    return db.fetchone(
+    u = db.fetchone(
         """
-        SELECT u.id, u.username, u.display_name, u.contact, u.default_device_id, u.role, u.created_at
+        SELECT u.id, u.username, u.display_name, u.contact, u.default_device_id, u.role, COALESCE(u.is_active, 1) AS is_active, u.created_at, s.created_at AS session_created_at
         FROM user_sessions s
         JOIN users u ON u.id = s.user_id
         WHERE s.token = ?
         """,
         (tok,),
     )
+    if not u:
+        return None
+    if int(u.get("is_active", 1)) == 0:
+        return None
+    try:
+        sc = u.get("session_created_at")
+        if sc:
+            age_h = (now_utc() - datetime.fromisoformat(sc)).total_seconds() / 3600.0
+            max_h = 48.0 if u.get("role") in ("admin", "support") else 336.0
+            if age_h > max_h:
+                db.execute("DELETE FROM user_sessions WHERE token=?", (tok,))
+                db.commit()
+                return None
+    except Exception:
+        pass
+    u.pop("session_created_at", None)
+    return u
 
 
 ORDER_TIMEOUT_SECONDS = 600  # Tự động hủy đơn chưa thanh toán sau 10 phút
@@ -524,6 +598,19 @@ class UpdateSettingsReq(BaseModel):
     bank_account: str
     bank_owner: str
     webhook_secret: str
+    support_contact: Optional[str] = ""
+    gemini_api_key: Optional[str] = None
+
+
+class UpdateUserRoleReq(BaseModel):
+    role: str
+    is_active: bool = True
+
+
+class ChatReq(BaseModel):
+    message: str
+    device_hint: Optional[str] = ""
+    history: Optional[List[Dict[str, str]]] = None
 
 
 class UpdateAppReleaseReq(BaseModel):
@@ -594,10 +681,13 @@ def auth_login(req: LoginReq):
         row = db.fetchone("SELECT * FROM users WHERE username=?", (uname,))
         if not row or not verify_password(req.password, row["password_hash"]):
             raise HTTPException(status_code=401, detail="Sai tên đăng nhập hoặc mật khẩu!")
+        if int(row.get("is_active", 1) if row.get("is_active") is not None else 1) == 0:
+            raise HTTPException(status_code=403, detail="Tài khoản này đang bị tạm khóa. Vui lòng liên hệ hỗ trợ!")
         token = secrets.token_hex(24)
         db.execute("INSERT INTO user_sessions (token, user_id, created_at) VALUES (?, ?, ?)", (token, row["id"], iso_now()))
         db.commit()
-        user = {k: row[k] for k in ("id", "username", "display_name", "contact", "default_device_id", "role", "created_at")}
+        user = {k: row.get(k) for k in ("id", "username", "display_name", "contact", "default_device_id", "role", "created_at")}
+        user["is_active"] = int(row.get("is_active", 1) if row.get("is_active") is not None else 1)
         return {"token": token, "user": user}
     finally:
         db.close()
@@ -703,23 +793,28 @@ def public_info():
     ios_tipa = DOWNLOADS_DIR / "GameMode-iOS-TrollStore.tipa"
     ios_ipa = DOWNLOADS_DIR / "GameMode-iOS-TrollStore.ipa"
     ios_pkg = ios_tipa if ios_tipa.exists() else ios_ipa
+    ios_stock_ipa = DOWNLOADS_DIR / "GameModeStock-NoJB.ipa"
     shizuku_path = DOWNLOADS_DIR / "Shizuku.apk"
     return {
         "bank_id": st.get("bank_id", ""),
         "bank_account": st.get("bank_account", ""),
         "bank_owner": st.get("bank_owner", ""),
-        "android_version": st.get("android_version", "3.0"),
-        "android_version_code": st.get("android_version_code", "14"),
+        "support_contact": st.get("support_contact", ""),
+        "android_version": st.get("android_version", "6.0 (Adaptive Pro)"),
+        "android_version_code": st.get("android_version_code", "30"),
         "android_changelog": st.get("android_changelog", ""),
         "android_apk_ready": apk_path.exists(),
         "android_apk_size_kb": round(apk_path.stat().st_size / 1024, 1) if apk_path.exists() else 0,
         "android_32bit_apk_ready": apk_32_path.exists(),
         "android_32bit_apk_size_kb": round(apk_32_path.stat().st_size / 1024, 1) if apk_32_path.exists() else 0,
-        "ios_version": st.get("ios_version", "5.0 (TrollStore / JB)"),
-        "ios_version_code": st.get("ios_version_code", "20"),
+        "ios_version": st.get("ios_version", "5.6 (TrollStore / JB)"),
+        "ios_version_code": st.get("ios_version_code", "24"),
         "ios_changelog": st.get("ios_changelog", ""),
         "ios_tipa_ready": ios_pkg.exists(),
         "ios_tipa_size_kb": round(ios_pkg.stat().st_size / 1024, 1) if ios_pkg.exists() else 0,
+        "ios_stock_version": st.get("ios_stock_version", "2.0 (No-JB Lite)"),
+        "ios_stock_ipa_ready": ios_stock_ipa.exists(),
+        "ios_stock_ipa_size_kb": round(ios_stock_ipa.stat().st_size / 1024, 1) if ios_stock_ipa.exists() else 0,
         "shizuku_apk_ready": shizuku_path.exists(),
         "db_engine": "postgresql" if USE_PG else "sqlite",
     }
@@ -786,6 +881,14 @@ def download_ios_tipa():
     if not pkg.exists():
         raise HTTPException(status_code=404, detail="Chưa có file .tipa/.ipa iOS trên server (cần build bằng macOS/Xcode hoặc iPhone JB qua build_tipa.sh)")
     return FileResponse(pkg, media_type="application/octet-stream", filename=pkg.name)
+
+
+@app.get("/download/ios-stock")
+def download_ios_stock_ipa():
+    ipa_path = DOWNLOADS_DIR / "GameModeStock-NoJB.ipa"
+    if not ipa_path.exists():
+        raise HTTPException(status_code=404, detail="Chưa có file GameModeStock-NoJB.ipa trên server")
+    return FileResponse(ipa_path, media_type="application/octet-stream", filename="GameModeLite-NoJB-v2.0.ipa")
 
 
 @app.get("/download/shizuku")
@@ -1272,33 +1375,37 @@ def admin_login(req: AdminLoginReq):
     return {"token": token}
 
 
-@app.get("/api/admin/stats", dependencies=[Depends(require_admin)])
-def admin_stats():
+@app.get("/api/admin/stats")
+def admin_stats(actor: Dict[str, Any] = Depends(require_staff)):
     db = get_db()
     expire_stale_pending_orders(db)
-    rev = db.fetchval("SELECT COALESCE(SUM(amount_vnd), 0) FROM orders WHERE status='approved'")
+    is_full_admin = actor.get("role") == "admin"
+    rev = db.fetchval("SELECT COALESCE(SUM(amount_vnd), 0) FROM orders WHERE status='approved'") if is_full_admin else None
     pending = db.fetchval("SELECT COUNT(*) FROM orders WHERE status='pending'")
     active_keys = db.fetchval("SELECT COUNT(*) FROM license_keys WHERE status='active'")
     total_keys = db.fetchval("SELECT COUNT(*) FROM license_keys")
     trials = db.fetchval("SELECT COUNT(*) FROM trial_claims")
     users = db.fetchval("SELECT COUNT(*) FROM users")
+    incidents = db.fetchval("SELECT COUNT(*) FROM incident_reports") or 0
     auto_used = count_monthly_auto_approvals(db)
     db.close()
     return {
+        "role": actor.get("role"),
         "revenue_vnd": rev,
         "pending_orders": pending,
         "active_keys": active_keys,
         "total_keys": total_keys,
         "total_trials": trials,
         "total_users": users,
+        "total_incidents": incidents,
         "sepay_auto_used": auto_used,
         "sepay_auto_limit": SEPAY_FREE_MONTHLY_LIMIT,
         "db_engine": "postgresql" if USE_PG else "sqlite",
     }
 
 
-@app.get("/api/admin/orders", dependencies=[Depends(require_admin)])
-def admin_list_orders():
+@app.get("/api/admin/orders")
+def admin_list_orders(actor: Dict[str, Any] = Depends(require_staff)):
     db = get_db()
     expire_stale_pending_orders(db)
     auto_used = count_monthly_auto_approvals(db)
@@ -1329,43 +1436,49 @@ def admin_list_orders():
     return rows
 
 
-@app.post("/api/admin/orders/{order_id}/approve", dependencies=[Depends(require_admin)])
-def admin_approve_order(order_id: int):
+@app.post("/api/admin/orders/{order_id}/approve")
+def admin_approve_order(order_id: int, actor: Dict[str, Any] = Depends(require_staff)):
     db = get_db()
     try:
         order = db.fetchone("SELECT * FROM orders WHERE id=?", (order_id,))
         if not order:
             raise HTTPException(status_code=404, detail="Không tìm thấy đơn hàng")
-        key_code = approve_order_internal(db, order, "Admin")
+        key_code = approve_order_internal(db, order, f"Staff:{actor.get('username')}")
+        write_audit(db, actor, "APPROVE_ORDER", order.get("order_code", str(order_id)), f"Key={key_code}")
+        db.commit()
         return {"ok": True, "key_code": key_code}
     finally:
         db.close()
 
 
-@app.post("/api/admin/orders/{order_id}/simulate-webhook", dependencies=[Depends(require_admin)])
-def admin_simulate_webhook(order_id: int):
+@app.post("/api/admin/orders/{order_id}/simulate-webhook")
+def admin_simulate_webhook(order_id: int, actor: Dict[str, Any] = Depends(require_admin)):
     db = get_db()
     try:
         order = db.fetchone("SELECT * FROM orders WHERE id=?", (order_id,))
         if not order:
             raise HTTPException(status_code=404, detail="Không tìm thấy đơn hàng")
         res = _process_incoming_transfer(db, "SePay-Test", order["amount_vnd"], f"CHUYEN KHOAN {order['order_code']}")
+        write_audit(db, actor, "SIMULATE_WEBHOOK", order.get("order_code", str(order_id)), str(res))
+        db.commit()
         return {"ok": True, **res}
     finally:
         db.close()
 
 
-@app.post("/api/admin/orders/{order_id}/reject", dependencies=[Depends(require_admin)])
-def admin_reject_order(order_id: int):
+@app.post("/api/admin/orders/{order_id}/reject")
+def admin_reject_order(order_id: int, actor: Dict[str, Any] = Depends(require_staff)):
     db = get_db()
+    order = db.fetchone("SELECT order_code FROM orders WHERE id=?", (order_id,))
     db.execute("UPDATE orders SET status='rejected', updated_at=? WHERE id=?", (iso_now(), order_id))
+    write_audit(db, actor, "REJECT_ORDER", order["order_code"] if order else str(order_id), "")
     db.commit()
     db.close()
     return {"ok": True}
 
 
-@app.get("/api/admin/keys", dependencies=[Depends(require_admin)])
-def admin_list_keys():
+@app.get("/api/admin/keys")
+def admin_list_keys(actor: Dict[str, Any] = Depends(require_staff)):
     db = get_db()
     rows = db.fetchall(
         """
@@ -1379,9 +1492,10 @@ def admin_list_keys():
     return rows
 
 
-@app.post("/api/admin/keys/generate", dependencies=[Depends(require_admin)])
-def admin_generate_keys(req: GenerateKeyReq):
-    qty = max(1, min(50, req.quantity))
+@app.post("/api/admin/keys/generate")
+def admin_generate_keys(req: GenerateKeyReq, actor: Dict[str, Any] = Depends(require_staff)):
+    max_qty = 50 if actor.get("role") == "admin" else 5
+    qty = max(1, min(max_qty, req.quantity))
     db = get_db()
     try:
         plan = db.fetchone("SELECT * FROM plans WHERE id=?", (req.plan_id,))
@@ -1397,89 +1511,146 @@ def admin_generate_keys(req: GenerateKeyReq):
                 INSERT INTO license_keys (key_code, plan_id, duration_hours, status, is_free_trial, created_at, note)
                 VALUES (?, ?, ?, 'unused', 0, ?, ?)
                 """,
-                (kc, plan["id"], plan["duration_hours"], now, req.note or "Tạo thủ công bởi Admin"),
+                (kc, plan["id"], plan["duration_hours"], now, req.note or f"Tạo bởi {actor.get('username')}"),
             )
             created.append(kc)
+        write_audit(db, actor, "GENERATE_KEYS", f"{plan['id']} x{qty}", ", ".join(created[:3]))
         db.commit()
         return {"ok": True, "keys": created}
     finally:
         db.close()
 
 
-@app.post("/api/admin/keys/{key_id}/revoke", dependencies=[Depends(require_admin)])
-def admin_revoke_key(key_id: int):
+@app.post("/api/admin/keys/{key_id}/revoke")
+def admin_revoke_key(key_id: int, actor: Dict[str, Any] = Depends(require_staff)):
     db = get_db()
+    row = db.fetchone("SELECT key_code FROM license_keys WHERE id=?", (key_id,))
     db.execute("UPDATE license_keys SET status='revoked' WHERE id=?", (key_id,))
+    write_audit(db, actor, "REVOKE_KEY", row["key_code"] if row else str(key_id), "")
     db.commit()
     db.close()
     return {"ok": True}
 
 
-@app.post("/api/admin/keys/{key_id}/reset-device", dependencies=[Depends(require_admin)])
-def admin_reset_device(key_id: int):
+@app.post("/api/admin/keys/{key_id}/reset-device")
+def admin_reset_device(key_id: int, actor: Dict[str, Any] = Depends(require_staff)):
     db = get_db()
+    row = db.fetchone("SELECT key_code, device_id FROM license_keys WHERE id=?", (key_id,))
     db.execute("UPDATE license_keys SET device_id=NULL WHERE id=?", (key_id,))
+    write_audit(db, actor, "RESET_DEVICE", row["key_code"] if row else str(key_id), f"old={row.get('device_id') if row else ''}")
     db.commit()
     db.close()
     return {"ok": True}
 
 
-@app.put("/api/admin/plans/{plan_id}", dependencies=[Depends(require_admin)])
-def admin_update_plan(plan_id: str, req: UpdatePlanReq):
+@app.put("/api/admin/plans/{plan_id}")
+def admin_update_plan(plan_id: str, req: UpdatePlanReq, actor: Dict[str, Any] = Depends(require_admin)):
     db = get_db()
     db.execute(
         "UPDATE plans SET price_vnd=?, free_first_time=? WHERE id=?",
         (max(0, req.price_vnd), 1 if req.free_first_time else 0, plan_id),
     )
+    write_audit(db, actor, "UPDATE_PLAN", plan_id, f"price={req.price_vnd} free={req.free_first_time}")
     db.commit()
     db.close()
     return {"ok": True}
 
 
-@app.get("/api/admin/settings", dependencies=[Depends(require_admin)])
-def admin_get_settings():
+@app.get("/api/admin/settings")
+def admin_get_settings(actor: Dict[str, Any] = Depends(require_admin)):
     db = get_db()
     st = get_settings(db)
+    # Never leak raw Gemini key back in full; expose configured flag + masked preview
+    raw_gk = (st.get("gemini_api_key") or "").strip()
+    st["gemini_configured"] = "1" if raw_gk else "0"
+    st["gemini_api_key"] = (raw_gk[:6] + "..." + raw_gk[-4:]) if len(raw_gk) > 12 else ("***" if raw_gk else "")
     logs = db.fetchall("SELECT * FROM webhook_logs ORDER BY id DESC LIMIT 30")
     db.close()
     return {"settings": st, "webhook_logs": logs}
 
 
-@app.put("/api/admin/settings", dependencies=[Depends(require_admin)])
-def admin_save_settings(req: UpdateSettingsReq):
+@app.put("/api/admin/settings")
+def admin_save_settings(req: UpdateSettingsReq, actor: Dict[str, Any] = Depends(require_admin)):
     db = get_db()
-    for k, v in {
+    updates = {
         "bank_id": req.bank_id.strip().upper(),
         "bank_account": req.bank_account.strip(),
         "bank_owner": req.bank_owner.strip().upper(),
         "webhook_secret": req.webhook_secret.strip(),
-    }.items():
+        "support_contact": (req.support_contact or "").strip()[:120],
+    }
+    if req.gemini_api_key is not None:
+        gk = req.gemini_api_key.strip()
+        if gk == "":
+            updates["gemini_api_key"] = ""
+        elif "..." not in gk and gk != "***":
+            updates["gemini_api_key"] = gk
+    for k, v in updates.items():
         upsert_setting(db, k, v)
+    write_audit(db, actor, "UPDATE_SETTINGS", "payment/bot", f"bank={updates['bank_id']}")
     db.commit()
     db.close()
     return {"ok": True}
 
 
-@app.put("/api/admin/app-update", dependencies=[Depends(require_admin)])
-def admin_save_app_update(req: UpdateAppReleaseReq):
+@app.put("/api/admin/app-update")
+def admin_save_app_update(req: UpdateAppReleaseReq, actor: Dict[str, Any] = Depends(require_admin)):
     db = get_db()
     prefix = "ios_" if req.platform == "ios" else "android_"
     for k, v in {
         prefix + "version_code": str(max(1, req.version_code)),
-        prefix + "version": req.version_name.strip() or ("5.0" if req.platform == "ios" else "3.1"),
+        prefix + "version": req.version_name.strip() or ("5.6 (TrollStore / JB)" if req.platform == "ios" else "6.0 (Adaptive Pro)"),
         prefix + "changelog": req.changelog.strip() or "Cập nhật mới",
         prefix + "force_update": "1" if req.force_update else "0",
     }.items():
         upsert_setting(db, k, v)
+    write_audit(db, actor, "UPDATE_OTA", f"{req.platform} v{req.version_name} ({req.version_code})", "")
     db.commit()
     db.close()
     return {"ok": True}
 
 
-@app.get("/api/admin/users", dependencies=[Depends(require_admin)])
-def admin_list_users():
+@app.get("/api/admin/users")
+def admin_list_users(actor: Dict[str, Any] = Depends(require_admin)):
     db = get_db()
-    rows = db.fetchall("SELECT id, username, display_name, contact, default_device_id, role, created_at FROM users ORDER BY id DESC LIMIT 200")
+    rows = db.fetchall(
+        "SELECT id, username, display_name, contact, default_device_id, role, COALESCE(is_active, 1) AS is_active, created_at FROM users ORDER BY id DESC LIMIT 200"
+    )
+    db.close()
+    return rows
+
+
+@app.put("/api/admin/users/{user_id}/role")
+def admin_update_user_role(user_id: int, req: UpdateUserRoleReq, actor: Dict[str, Any] = Depends(require_admin)):
+    role = (req.role or "").strip().lower()
+    if role not in ("user", "support", "admin"):
+        raise HTTPException(status_code=400, detail="Vai trò chỉ chấp nhận: user, support, admin")
+    db = get_db()
+    try:
+        target = db.fetchone("SELECT id, username, role FROM users WHERE id=?", (user_id,))
+        if not target:
+            raise HTTPException(status_code=404, detail="Không tìm thấy tài khoản")
+        if target["username"] == ADMIN_USERNAME and (role != "admin" or not req.is_active):
+            raise HTTPException(status_code=400, detail="Không thể hạ quyền hoặc khóa tài khoản Quản trị gốc!")
+        if actor.get("id") and int(actor["id"]) == int(user_id) and (role != "admin" or not req.is_active):
+            raise HTTPException(status_code=400, detail="Không thể tự hạ quyền hoặc tự khóa chính mình!")
+        db.execute(
+            "UPDATE users SET role=?, is_active=? WHERE id=?",
+            (role, 1 if req.is_active else 0, user_id),
+        )
+        if not req.is_active:
+            db.execute("DELETE FROM user_sessions WHERE user_id=?", (user_id,))
+        write_audit(db, actor, "UPDATE_USER_ROLE", target["username"], f"role={role} active={req.is_active}")
+        db.commit()
+        return {"ok": True}
+    finally:
+        db.close()
+
+
+@app.get("/api/admin/audit-logs")
+def admin_audit_logs(actor: Dict[str, Any] = Depends(require_admin)):
+    db = get_db()
+    rows = db.fetchall("SELECT * FROM audit_logs ORDER BY id DESC LIMIT 120")
     db.close()
     return rows
 
@@ -1557,11 +1728,12 @@ def report_incident(req: ReportIncidentReq, request: Request):
     return {"ok": True}
 
 
-@app.get("/api/admin/incidents", dependencies=[Depends(require_admin)])
+@app.get("/api/admin/incidents")
 def admin_list_incidents(
     event_type: Optional[str] = None,
     oem: Optional[str] = None,
     limit: int = 120,
+    actor: Dict[str, Any] = Depends(require_staff),
 ):
     lim = max(1, min(300, int(limit)))
     db = get_db()
@@ -1596,22 +1768,267 @@ def admin_list_incidents(
     }
 
 
-@app.delete("/api/admin/incidents/{incident_id}", dependencies=[Depends(require_admin)])
-def admin_delete_incident(incident_id: int):
+@app.delete("/api/admin/incidents/{incident_id}")
+def admin_delete_incident(incident_id: int, actor: Dict[str, Any] = Depends(require_admin)):
     db = get_db()
     db.execute("DELETE FROM incident_reports WHERE id = ?", (incident_id,))
+    write_audit(db, actor, "DELETE_INCIDENT", str(incident_id), "")
     db.commit()
     db.close()
     return {"ok": True}
 
 
-@app.delete("/api/admin/incidents", dependencies=[Depends(require_admin)])
-def admin_clear_incidents():
+@app.delete("/api/admin/incidents")
+def admin_clear_incidents(actor: Dict[str, Any] = Depends(require_admin)):
     db = get_db()
     db.execute("DELETE FROM incident_reports")
+    write_audit(db, actor, "CLEAR_INCIDENTS", "all", "")
     db.commit()
     db.close()
     return {"ok": True}
+
+
+# ---------------- Hybrid 24/7 Support Chatbot API ----------------
+
+def _try_gemini_reply(api_key: str, user_msg: str, context_facts: str, history: Optional[List[Dict[str, str]]]) -> Optional[str]:
+    if not api_key or len(api_key) < 12:
+        return None
+    try:
+        sys_prompt = (
+            "Bạn là trợ lý hỗ trợ khách hàng 24/7 của nền tảng Game Mode Pro (tối ưu hiệu năng chơi game Android & iOS). "
+            "Trả lời ngắn gọn, thân thiện, thực tế bằng tiếng Việt (tối đa 6 dòng), dùng đúng sự thật bên dưới và KHÔNG bịa giá hay tính năng.\n"
+            f"{context_facts}"
+        )
+        contents = []
+        if history:
+            for turn in history[-4:]:
+                role = "model" if turn.get("role") == "bot" else "user"
+                txt = str(turn.get("text") or "").strip()[:300]
+                if txt:
+                    contents.append({"role": role, "parts": [{"text": txt}]})
+        contents.append({"role": "user", "parts": [{"text": user_msg[:500]}]})
+        body = json.dumps({
+            "system_instruction": {"parts": [{"text": sys_prompt}]},
+            "contents": contents,
+            "generationConfig": {"temperature": 0.4, "maxOutputTokens": 320},
+        }).encode("utf-8")
+        url = f"https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key={api_key}"
+        req = urllib.request.Request(url, data=body, headers={"Content-Type": "application/json"}, method="POST")
+        with urllib.request.urlopen(req, timeout=8) as resp:
+            data = json.loads(resp.read().decode("utf-8"))
+        cands = data.get("candidates") or []
+        if cands:
+            parts = (cands[0].get("content") or {}).get("parts") or []
+            if parts and parts[0].get("text"):
+                return str(parts[0]["text"]).strip()
+    except Exception:
+        return None
+    return None
+
+
+@app.post("/api/chat")
+def support_chat(req: ChatReq, request: Request):
+    client_ip = request.client.host if request.client else "unknown"
+    now_ts = time.time()
+    if len(CHAT_RATE_LIMIT) > 500:
+        stale = [k for k, vals in CHAT_RATE_LIMIT.items() if not vals or vals[-1] < now_ts - 300]
+        for k in stale:
+            CHAT_RATE_LIMIT.pop(k, None)
+    hist = [t for t in CHAT_RATE_LIMIT.get(client_ip, []) if now_ts - t < 300]
+    if len(hist) >= 35:
+        raise HTTPException(status_code=429, detail="Bạn gửi tin hơi nhanh, đợi vài giây rồi hỏi tiếp nhé!")
+    hist.append(now_ts)
+    CHAT_RATE_LIMIT[client_ip] = hist
+
+    raw_msg = (req.message or "").strip()[:500]
+    if not raw_msg:
+        raise HTTPException(status_code=400, detail="Vui lòng nhập nội dung câu hỏi")
+    low = raw_msg.lower()
+
+    db = get_db()
+    try:
+        st = get_settings(db)
+        plans = db.fetchall("SELECT * FROM plans ORDER BY duration_hours ASC")
+        and_ver = st.get("android_version", "6.0 (Adaptive Pro)")
+        ios_ver = st.get("ios_version", "5.6 (TrollStore / JB)")
+        ios_stock_ver = st.get("ios_stock_version", "2.0 (No-JB Lite)")
+        support_contact = (st.get("support_contact") or "").strip()
+        gemini_key = (st.get("gemini_api_key") or "").strip()
+
+        # 1. Direct live Order / Device ID lookup inside chat!
+        ord_m = re.search(r"(ORD[A-Z0-9]{6})", raw_msg.upper())
+        dev_m = re.search(r"(GM[AI]?-[A-Z0-9]{4}-[A-Z0-9]{4}(?:-[A-Z0-9]{4})?)", raw_msg.upper())
+        if ord_m or dev_m:
+            q_val = ord_m.group(1) if ord_m else dev_m.group(1)
+            expire_stale_pending_orders(db)
+            rows = db.fetchall(
+                """
+                SELECT o.*, p.name AS plan_name
+                FROM orders o LEFT JOIN plans p ON p.id = o.plan_id
+                WHERE UPPER(o.order_code) = ? OR UPPER(o.device_id) = ?
+                ORDER BY o.id DESC LIMIT 3
+                """,
+                (q_val, q_val),
+            )
+            if rows:
+                lines = [f"Kết quả tra cứu nhanh cho mã {q_val}:"]
+                actions = []
+                for r in rows:
+                    st_lbl = {"approved": "Đã duyệt", "pending": "Chờ thanh toán", "expired": "Hết hạn 10p", "rejected": "Đã hủy", "cancelled": "Đã hủy"}.get(r["status"], r["status"])
+                    kc = r.get("key_code") or "Chưa cấp"
+                    lines.append(f"• {r['order_code']} ({r.get('plan_name') or r['plan_id']}): {st_lbl} — Key: {kc}")
+                    if r.get("key_code") and len(actions) < 2:
+                        actions.append({"label": f"Copy {r['key_code']}", "type": "copy", "value": r["key_code"]})
+                actions.append({"label": "Mở mục Tra cứu", "type": "page", "value": "pricing"})
+                return {"reply": "\n".join(lines), "source": "live-db", "actions": actions}
+            return {
+                "reply": f"Mình chưa tìm thấy đơn hàng hoặc Key nào khớp mã {q_val}. Bạn kiểm tra lại đúng ký tự (VD: ORDXXXXXX hoặc GMA-XXXX-XXXX-XXXX) hoặc vào mục Gói & Mua Key để tra cứu chi tiết nhé!",
+                "source": "live-db",
+                "actions": [{"label": "Mở mục Tra cứu", "type": "page", "value": "pricing"}],
+            }
+
+        # Build live pricing summary string
+        plan_lines = []
+        free_list = []
+        for p in plans:
+            price_fmt = f"{int(p['price_vnd']):,}".replace(",", ".") + "đ"
+            tag = " (Miễn phí lần đầu 0đ)" if p.get("free_first_time") else ""
+            if p.get("free_first_time"):
+                free_list.append(p["name"])
+            plan_lines.append(f"• {p['name']}: {price_fmt}{tag}")
+
+        # 2. High-precision built-in intents (0đ, < 50ms)
+        if any(k in low for k in ("giá", "gia ", "bao nhiêu", "bao nhieu", "gói", "goi ", "mua key", "miễn phí", "mien phi", "free", "dùng thử", "dung thu")):
+            free_note = f"\nHiện đang ưu đãi 0đ lần đầu cho: {', '.join(free_list)}." if free_list else "\nHiện tất cả các gói áp dụng thanh toán VietQR tự động 3 giây."
+            return {
+                "reply": "Bảng giá Game Mode Pro hiện tại (cấp Key tự động 24/7 trong 3 giây):\n" + "\n".join(plan_lines) + free_note,
+                "source": "assistant",
+                "actions": [
+                    {"label": "Xem Bảng giá & Mua Key", "type": "page", "value": "pricing"},
+                    {"label": "Hướng dẫn thanh toán", "type": "prompt", "value": "Thanh toán VietQR như thế nào?"},
+                ],
+            }
+
+        if any(k in low for k in ("iphone", "ipad", "ios", "trollstore", "jailbreak", "no jb", "no-jb", "chưa jb", "chua jb", "sideload")):
+            return {
+                "reply": (
+                    f"Với iPhone / iPad có 2 bản chuyên biệt:\n"
+                    f"• Máy đã cài TrollStore hoặc Jailbreak: dùng Game Mode Pro iOS v{ios_ver} (.tipa) — tối ưu sâu hệ thống, cảnh báo nhiệt trong trận.\n"
+                    f"• Máy iOS zin chưa Jailbreak (iOS 15+): dùng Game Mode Lite v{ios_stock_ver} (.ipa, ký qua Sideloadly / AltStore / ESign) — an toàn 100% Sandbox, xả RAM chuẩn Jetsam, DNS AdGuard/1.1.1.1 & Mini HUD tùy chọn."
+                ),
+                "source": "assistant",
+                "actions": [
+                    {"label": "Mở Trung tâm Tải App", "type": "page", "value": "download"},
+                    {"label": "Xem Bảng giá", "type": "page", "value": "pricing"},
+                ],
+            }
+
+        if any(k in low for k in ("32bit", "32-bit", "không tương thích", "khong tuong thich", "a11", "ram yếu", "ram thap", "máy yếu", "may yeu", "tải bản nào", "tai ban nao", "android")):
+            hint_extra = ""
+            if any(k in low for k in ("xiaomi", "redmi", "poco")):
+                hint_extra = "\n💡 Riêng Xiaomi/Redmi/POCO nhớ bật thêm 'Gỡ lỗi USB (Cài đặt bảo mật)' trong Tùy chọn nhà phát triển."
+            elif any(k in low for k in ("oppo", "realme", "oneplus")):
+                hint_extra = "\n💡 Riêng OPPO/Realme/OnePlus nhớ bật 'Tắt giám sát quyền' trong Tùy chọn nhà phát triển."
+            return {
+                "reply": (
+                    f"Trên Android 11+ hiện đã có bản v{and_ver} tự nhận diện 4 cấp cấu hình máy:\n"
+                    f"• Đa số máy hiện nay (Samsung A15/S/Z, Xiaomi, OPPO, Vivo 4–16GB RAM): tải bản 64-bit.\n"
+                    f"• Máy cấu hình thấp / RAM ≤ 3GB hoặc báo 'Ứng dụng không tương thích' (như Galaxy A11): tải bản 32-bit.{hint_extra}"
+                ),
+                "source": "assistant",
+                "actions": [
+                    {"label": "Tải App Android v6.0", "type": "page", "value": "download"},
+                    {"label": "Xem Hướng dẫn 3 bước", "type": "guide", "value": "open"},
+                ],
+            }
+
+        if any(k in low for k in ("6 số", "6 so", "ghép nối", "ghep noi", "gỡ lỗi", "go loi", "thông báo", "thong bao", "không thấy nút", "khong thay nut", "shizuku", "4g", "5g")):
+            return {
+                "reply": (
+                    "Mẹo ghép nối 6 số thành công 100%:\n"
+                    "1. Giữ nguyên màn hình đang hiện mã 6 số (KHÔNG bấm thoát hay chia màn hình sang app khác trước).\n"
+                    "2. Vuốt thanh thông báo xuống → bấm '⌨ NHẬP MÃ 6 SỐ' (nếu đang chia sẻ màn hình Samsung sẽ ẩn nút trả lời nhanh — hãy tắt share màn hình hoặc gõ trực tiếp trong app).\n"
+                    "3. Xiaomi/Redmi: đổi Kiểu thông báo sang 'Android'. Nếu hay chơi bằng 4G/5G không bật Wi-Fi, bạn có thể cài thêm Shizuku!"
+                ),
+                "source": "assistant",
+                "actions": [
+                    {"label": "Mở Hướng dẫn theo hãng máy", "type": "guide", "value": "open"},
+                    {"label": "Mở trang Tải App", "type": "page", "value": "download"},
+                ],
+            }
+
+        if any(k in low for k in ("ban", "khóa nick", "khoa nick", "an toàn", "an toan", "hack", "mod", "khôi phục", "khoi phuc")):
+            return {
+                "reply": (
+                    "Game Mode Pro an toàn 100% (Anti-Ban):\n"
+                    "• KHÔNG sửa file game, KHÔNG chèn mã (inject) vào tiến trình game — chỉ tối ưu tài nguyên hệ điều hành (RAM, app nền, chế độ hiệu năng, mạng, nhiệt độ).\n"
+                    "• Chơi xong bấm 'Khôi phục bình thường' là app tự trả toàn bộ cài đặt về gốc và kiểm chứng lại 100%."
+                ),
+                "source": "assistant",
+                "actions": [
+                    {"label": "Tải App ngay", "type": "page", "value": "download"},
+                    {"label": "Xem Bảng giá", "type": "page", "value": "pricing"},
+                ],
+            }
+
+        if any(k in low for k in ("vietqr", "chuyển khoản", "chuyen khoan", "thanh toán", "thanh toan", "chưa nhận", "chua nhan", "tra cứu", "tra cuu", "lấy lại key", "lay lai key")):
+            sup_line = f"\nCần hỗ trợ trực tiếp: {support_contact}" if support_contact else ""
+            return {
+                "reply": (
+                    "Thanh toán VietQR tự động 24/7:\n"
+                    "• Nhập đúng Nội dung CK (mã ORD...) và đúng số tiền → hệ thống tự duyệt & hiện Key sau ~3 giây.\n"
+                    "• Bạn có thể dán trực tiếp mã ORD... hoặc mã thiết bị GMA-... ngay vào ô chat này để mình kiểm tra ngay!{sup_line}"
+                ).replace("{sup_line}", sup_line),
+                "source": "assistant",
+                "actions": [{"label": "Mở mục Tra cứu / Mua Key", "type": "page", "value": "pricing"}],
+            }
+
+        if any(k in low for k in ("admin", "liên hệ", "lien he", "hỗ trợ", "ho tro", "zalo", "nhân viên", "nhan vien")):
+            contact_txt = support_contact if support_contact else "bạn có thể gửi báo lỗi ngay trong app Game Mode Pro (nút Báo lỗi nhanh) hoặc tra cứu đơn hàng tại mục Gói & Mua Key."
+            return {
+                "reply": f"Thông tin liên hệ hỗ trợ kỹ thuật Game Mode Pro:\n• {contact_txt}\n• Mẹo nhanh: Nếu cần kiểm tra đơn hàng, bạn cứ gõ thẳng mã đơn (VD: ORD123456) vào khung chat này nhé!",
+                "source": "assistant",
+                "actions": [{"label": "Tra cứu đơn hàng", "type": "page", "value": "pricing"}],
+            }
+
+        # 3. Optional Layer 2: Gemini AI if Admin configured API key
+        if gemini_key:
+            ctx_facts = (
+                f"Phiên bản Android mới nhất: v{and_ver} (64-bit & 32-bit, Android 11+).\n"
+                f"Phiên bản iOS JB/TrollStore: v{ios_ver} (.tipa).\n"
+                f"Phiên bản iOS chưa JB: v{ios_stock_ver} (.ipa, iOS 15+).\n"
+                f"Bảng giá hiện tại:\n" + "\n".join(plan_lines) + "\n"
+                f"An toàn 100% Anti-Ban (không sửa file game). Thanh toán VietQR tự động 3 giây. Liên hệ hỗ trợ: {support_contact or 'qua mục Báo lỗi trong app'}."
+            )
+            ai_reply = _try_gemini_reply(gemini_key, raw_msg, ctx_facts, req.history)
+            if ai_reply:
+                return {
+                    "reply": ai_reply,
+                    "source": "ai",
+                    "actions": [
+                        {"label": "Tải App", "type": "page", "value": "download"},
+                        {"label": "Bảng giá & Mua Key", "type": "page", "value": "pricing"},
+                    ],
+                }
+
+        # 4. Smart fallback menu
+        return {
+            "reply": (
+                "Mình là Trợ lý Game Mode Pro 24/7! Mình có thể giúp bạn ngay:\n"
+                "• Tư vấn chọn đúng bản cho điện thoại của bạn (Android 64/32-bit, iOS JB hoặc No-JB)\n"
+                "• Xem bảng giá & gói đang Miễn phí lần đầu\n"
+                "• Sửa lỗi ghép nối 6 số, Shizuku, chống nóng/lag\n"
+                "• Tra cứu đơn hàng & Key (chỉ cần gõ mã ORD... hoặc GMA-... vào đây)"
+            ),
+            "source": "assistant",
+            "actions": [
+                {"label": "Tải bản nào cho máy mình?", "type": "prompt", "value": "Máy mình nên tải bản nào?"},
+                {"label": "Xem bảng giá & Free", "type": "prompt", "value": "Bảng giá các gói và gói miễn phí"},
+                {"label": "Lỗi ghép nối 6 số", "type": "prompt", "value": "Hướng dẫn ghép nối 6 số không lỗi"},
+            ],
+        }
+    finally:
+        db.close()
 
 
 # ---------------- Web UI Routes ----------------
