@@ -948,6 +948,7 @@ async function loadInit() {
   const plans = await plansRes.json();
 
   const shortAndVer = String(info.android_version || "6.0").split(" ")[0];
+  const shortAnd32Ver = String(info.android_32bit_version || shortAndVer).split(" ")[0];
   const shortIosVer = String(info.ios_version || "5.6").split(" ")[0];
 
   const heroBadge = document.getElementById("heroVersionBadge");
@@ -975,7 +976,7 @@ async function loadInit() {
   }
   if (info.android_32bit_apk_ready) {
     const mb32 = (info.android_32bit_apk_size_kb / 1024).toFixed(2);
-    document.getElementById("btnDlAndroid32").innerHTML = `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Tải Android 32-bit v${escHtml(shortAndVer)} (${mb32} MB)</span>`;
+    document.getElementById("btnDlAndroid32").innerHTML = `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span>Tải Android 32-bit v${escHtml(shortAnd32Ver)} (${mb32} MB)</span>`;
   }
 
   if (info.ios_version) {
