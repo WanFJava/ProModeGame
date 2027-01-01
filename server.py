@@ -318,9 +318,9 @@ def init_db() -> None:
         "android_version_code": "30",
         "android_changelog": "v6.0 ADAPTIVE PRO: Tự nhận diện 4 cấp cấu hình máy & tối ưu nhanh hơn 3–5×, hỗ trợ Game Mode Android 14–15, đóng băng ứng dụng nền, tùy chọn khóa tần số quét (90/120Hz), biên dịch tăng tốc sau update, thêm DNS AdGuard & khôi phục xác thực 100% an toàn!",
         "android_force_update": "0",
-        "android_32bit_version": "6.2 (32-bit Fix)",
-        "android_32bit_version_code": "32",
-        "android_32bit_changelog": "v6.2 (Riêng bản 32-bit): Fix triệt để lỗi ghép nối mã 6 số & tự kết nối lại Gỡ lỗi Wi-Fi trên thiết bị 32-bit (dò cổng không xâm nhập bằng ServerSocket chống đứt phiên ghép nối Android 12, chặn rò luồng/treo khi quét cổng, ưu tiên 127.0.0.1 & lọc nhiễu máy khác cùng Wi-Fi — đã test thực tế ghép đôi 1.6s & tự kết nối 0.26s).",
+        "android_32bit_version": "6.3 (32-bit Fix)",
+        "android_32bit_version_code": "33",
+        "android_32bit_changelog": "v6.3 (Riêng bản 32-bit): Fix lỗi Phase-1 OPTIMIZE_FAIL khi bấm Tối ưu sâu trên máy 32-bit/A11 (tách cụm lệnh hệ thống gọn nhẹ chống quá giờ, bỏ lệnh tắt Wi-Fi power-save tránh rớt ADB Wi-Fi giữa chừng, whitelist app trước khi chặn dữ liệu nền, tự nối lại ADB nếu đứt kết nối & ghi chi tiết lỗi thực tế).",
         "ios_version": "5.6 (TrollStore / JB)",
         "ios_version_code": "24",
         "ios_changelog": "v5.6 PRO (iOS): Cảnh báo quá nhiệt theo thời gian thực hiển thị ngay trong trận đấu, căn chỉnh lại khung Thông báo nền tảng gọn đẹp, bổ sung Gói 1 Tuần (7 ngày) & ổn định FPS xuyên suốt trận!",
@@ -348,7 +348,7 @@ def init_db() -> None:
         cur_code32 = int(cur_v32["v"]) if cur_v32 else 0
     except Exception:
         cur_code32 = 0
-    if cur_code32 < 32:
+    if cur_code32 < 33:
         for k in ("android_32bit_version", "android_32bit_version_code", "android_32bit_changelog"):
             db.execute("UPDATE settings SET v=? WHERE k=?", (default_settings[k], k))
 
@@ -819,8 +819,8 @@ def public_info():
         "android_changelog": st.get("android_changelog", ""),
         "android_apk_ready": apk_path.exists(),
         "android_apk_size_kb": round(apk_path.stat().st_size / 1024, 1) if apk_path.exists() else 0,
-        "android_32bit_version": st.get("android_32bit_version", st.get("android_version", "6.2 (32-bit Fix)")),
-        "android_32bit_version_code": st.get("android_32bit_version_code", "32"),
+        "android_32bit_version": st.get("android_32bit_version", st.get("android_version", "6.3 (32-bit Fix)")),
+        "android_32bit_version_code": st.get("android_32bit_version_code", "33"),
         "android_32bit_apk_ready": apk_32_path.exists(),
         "android_32bit_apk_size_kb": round(apk_32_path.stat().st_size / 1024, 1) if apk_32_path.exists() else 0,
         "ios_version": st.get("ios_version", "5.6 (TrollStore / JB)"),
