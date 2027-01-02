@@ -1,4 +1,4 @@
-/* Game Mode Pro Storefront, RBAC Admin Workspace & 24/7 Hybrid Chatbot (v6.0) */
+/* Game Mode Pro v7.0 Storefront, RBAC Admin Workspace & 24/7 Hybrid Chatbot */
 let userToken = localStorage.getItem("gm_user_token") || "";
 let currentUser = null;
 let pollTimer = null;
@@ -13,7 +13,135 @@ let pendingOrder = null;
 let isSubmittingOrder = false;
 let isSavingQr = false;
 let lastOrderSubmitAt = 0;
+let pendingCheckoutReq = null;
 const PENDING_ORDER_STORAGE_KEY = "gm_pending_order_v1";
+const WEB_THEME_STORAGE_KEY = "gm_web_theme";
+
+const ICON_SUN = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>';
+const ICON_MOON = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+
+function getWebTheme() {
+  return document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark";
+}
+
+function applyWebThemeUI(theme) {
+  const isLight = theme === "light";
+  if (isLight) document.documentElement.setAttribute("data-theme", "light");
+  else document.documentElement.removeAttribute("data-theme");
+  const btn = document.getElementById("themeToggleBtn");
+  if (btn) {
+    btn.innerHTML = isLight ? ICON_MOON : ICON_SUN;
+    btn.title = isLight ? "Chuyển sang Chế độ Tối" : "Chuyển sang Chế độ Sáng";
+  }
+  const pf = document.getElementById("heroPhoneFrame");
+  const pfTxt = document.getElementById("pfToggleTxt");
+  if (pf) {
+    pf.classList.toggle("preview-light", isLight);
+    if (pfTxt) pfTxt.textContent = isLight ? "Xem thử Chế độ Tối trên App" : "Xem thử Chế độ Sáng trên App";
+  }
+}
+
+function toggleWebTheme() {
+  const next = getWebTheme() === "light" ? "dark" : "light";
+  try { localStorage.setItem(WEB_THEME_STORAGE_KEY, next); } catch (e) {}
+  applyWebThemeUI(next);
+}
+
+function toggleHeroPhonePreview() {
+  const pf = document.getElementById("heroPhoneFrame");
+  const pfTxt = document.getElementById("pfToggleTxt");
+  if (!pf) return;
+  const nowLight = pf.classList.toggle("preview-light");
+  if (pfTxt) pfTxt.textContent = nowLight ? "Xem thử Chế độ Tối trên App" : "Xem thử Chế độ Sáng trên App";
+}
+
+async function pasteIntoField(inputId) {
+  const el = document.getElementById(inputId);
+  if (!el) return;
+  try {
+    if (navigator.clipboard && navigator.clipboard.readText) {
+      const txt = (await navigator.clipboard.readText()).trim();
+      if (txt) {
+        el.value = txt.toUpperCase();
+        el.focus();
+        showToast("Đã dán: " + el.value);
+        return;
+      }
+    }
+    el.focus();
+    showToast("Nhấn giữ vào ô nhập để dán từ bộ nhớ tạm!");
+  } catch (e) {
+    el.focus();
+    showToast("Nhấn giữ vào ô nhập để dán từ bộ nhớ tạm!");
+  }
+}
+
+function openLookupModal() {
+  const m = document.getElementById("lookupModal");
+  if (!m) return;
+  const inp = document.getElementById("lookupCode");
+  const devVal = document.getElementById("deviceId")?.value.trim() || "";
+  if (inp && !inp.value && devVal) inp.value = devVal;
+  m.classList.add("open");
+  setTimeout(() => inp?.focus(), 80);
+}
+function closeLookupModal() {
+  document.getElementById("lookupModal")?.classList.remove("open");
+}
+
+function openDevicePromptModal(planId, isFree, triggerBtn) {
+  pendingCheckoutReq = { planId, isFree, triggerBtn };
+  const m = document.getElementById("devicePromptModal");
+  if (!m) return;
+  const inp = document.getElementById("promptDeviceId");
+  const nameInp = document.getElementById("promptCustName");
+  const titleEl = document.getElementById("dpTitle");
+  const btnEl = document.getElementById("dpConfirmBtn");
+  if (inp) inp.value = document.getElementById("deviceId")?.value.trim() || "";
+  if (nameInp) nameInp.value = document.getElementById("custName")?.value.trim() || "";
+  if (titleEl) titleEl.textContent = isFree ? "Nhập Mã thiết bị nhận Key 0đ" : "Nhập Mã thiết bị để mở VietQR";
+  if (btnEl) btnEl.textContent = isFree ? "Nhận Key miễn phí ngay" : "Tiếp tục mở mã VietQR";
+  m.classList.add("open");
+  setTimeout(() => inp?.focus(), 80);
+}
+function closeDevicePromptModal() {
+  document.getElementById("devicePromptModal")?.classList.remove("open");
+}
+function confirmDevicePrompt() {
+  const dev = (document.getElementById("promptDeviceId")?.value || "").trim();
+  const nm = (document.getElementById("promptCustName")?.value || "").trim();
+  if (!dev || dev.length < 6) {
+    showToast("Vui lòng nhập hoặc dán đúng Mã thiết bị (VD: GMA-...)", true);
+    document.getElementById("promptDeviceId")?.focus();
+    return;
+  }
+  const mainDev = document.getElementById("deviceId");
+  const mainName = document.getElementById("custName");
+  if (mainDev) mainDev.value = dev;
+  if (mainName && nm) mainName.value = nm;
+  closeDevicePromptModal();
+  if (pendingCheckoutReq) {
+    const req = pendingCheckoutReq;
+    pendingCheckoutReq = null;
+    submitOrder(req.planId, req.isFree, req.triggerBtn, false);
+  }
+}
+
+function toggleExtraCustomerFields(btn) {
+  const box = document.getElementById("deviceExtraFields");
+  if (!box) return;
+  const open = box.classList.toggle("open");
+  if (btn) btn.textContent = open ? "− Ẩn tên / Zalo" : "+ Tên / Zalo (tùy chọn)";
+}
+
+function renewDeviceFromAccount(devId) {
+  if (devId) {
+    const el = document.getElementById("deviceId");
+    if (el) el.value = devId;
+  }
+  goPage("pricing");
+  if (devId) showToast("Đã điền sẵn Mã thiết bị " + devId + " — chọn gói muốn gia hạn!");
+}
 
 function isIosDevice() {
   const ua = navigator.userAgent || "";
@@ -89,9 +217,17 @@ const BRAND_GUIDES = {
   vivo: "Vào <b>Cài đặt</b> → <b>Giới thiệu về điện thoại</b> → <b>Thông tin phần mềm</b> → chạm <b>7 lần</b> vào <b>Số bản dựng</b>."
 };
 function pickBrand(b, btn) {
-  document.querySelectorAll(".brand-tab").forEach(x => x.classList.remove("active"));
+  document.querySelectorAll("#guideModal .brand-tab").forEach(x => x.classList.remove("active"));
   btn.classList.add("active");
   document.getElementById("brandGuideText").innerHTML = BRAND_GUIDES[b] || BRAND_GUIDES.samsung;
+}
+function pickInlineBrand(b, btn) {
+  const wrap = btn.closest(".card");
+  if (wrap) wrap.querySelectorAll(".brand-tab").forEach(x => x.classList.remove("active"));
+  btn.classList.add("active");
+  const names = { samsung: "Samsung", xiaomi: "Xiaomi / Redmi", oppo: "OPPO / Realme", vivo: "Vivo / Pixel" };
+  const el = document.getElementById("inlineBrandText");
+  if (el) el.innerHTML = `<b>${names[b] || "Android"}:</b> ${BRAND_GUIDES[b] || BRAND_GUIDES.samsung}`;
 }
 
 /* ---------------- RBAC Helpers ---------------- */
@@ -215,7 +351,7 @@ function detectVisitorDevice() {
 
   if (isIPhone || isIPad) {
     const devLbl = isIPad ? "iPad (iPadOS)" : "iPhone (iOS)";
-    if (hpHint) hpHint.textContent = "Đang truy cập bằng " + devLbl;
+    if (hpHint) hpHint.textContent = devLbl;
     if (bar && title && sub && cta) {
       bar.style.display = "flex";
       title.textContent = "Nhận diện thiết bị: " + devLbl;
@@ -223,24 +359,24 @@ function detectVisitorDevice() {
       cta.textContent = "Tải GameMode-iOS (.tipa)";
       cta.href = "/download/ios";
     }
-    if (stack) {
-      const jb = document.getElementById("dlIosJbCard");
-      if (jb) stack.prepend(jb);
-    }
+    const jb = document.getElementById("dlIosJbCard");
+    if (jb) jb.classList.add("is-recommended");
     return devLbl;
   }
   if (isAndroid) {
-    if (hpHint) hpHint.textContent = "Đang truy cập bằng Android";
+    if (hpHint) hpHint.textContent = "Android";
     if (bar && title && sub && cta) {
       bar.style.display = "flex";
       title.textContent = "Nhận diện thiết bị: Điện thoại Android";
-      sub.textContent = "Gợi ý tải Game Mode Pro v6.0 Adaptive (bản 64-bit cho đa số máy, 32-bit cho máy RAM thấp).";
-      cta.textContent = "Tải ngay Android 64-bit";
+      sub.textContent = "Gợi ý tải Game Mode Pro v7.0 (bản 64-bit cho đa số máy, 32-bit cho máy RAM ≤ 3GB).";
+      cta.textContent = "Tải Android 64-bit";
       cta.href = "/download/android";
     }
+    const andCard = document.getElementById("dlAndroidCard");
+    if (andCard) andCard.classList.add("is-recommended");
     return "Android";
   }
-  if (hpHint) hpHint.textContent = "Tự thích ứng 4 cấp cấu hình Android & iOS";
+  if (hpHint) hpHint.textContent = "Anti-Ban 100%";
   return "PC";
 }
 
@@ -353,7 +489,7 @@ async function loadAccountData() {
       <td data-label="Thao tác">
         <div class="row-actions">
           <button class="btn btn-ghost btn-xs" onclick="copyText('${escHtml(k.key_code)}','Đã copy Key!')">Copy Key</button>
-          <button class="btn btn-sky btn-xs" onclick="goPage('pricing')">Gia hạn</button>
+          <button class="btn btn-sky btn-xs" onclick="renewDeviceFromAccount('${escHtml(k.device_id || "")}')">Gia hạn nhanh</button>
         </div>
       </td>
     </tr>
@@ -396,7 +532,7 @@ const ADM_SECTION_META = {
   overview:  ["Tổng quan vận hành", "Tình trạng đơn hàng, kho Key và thiết bị theo thời gian thực"],
   orders:    ["Quản lý đơn hàng", "Tìm kiếm, lọc nhanh và duyệt đơn VietQR"],
   keys:      ["Kho Key bản quyền", "Tạo Key mới, reset thiết bị hoặc khóa Key vi phạm"],
-  incidents: ["Sự cố & Phân tích thiết bị", "Báo cáo ẩn danh từ Android v6.0 giúp tối ưu bản tiếp theo"],
+  incidents: ["Sự cố & Phân tích thiết bị", "Báo cáo ẩn danh từ Android v7.0 giúp tối ưu bản tiếp theo"],
   plans:     ["Cấu hình Gói & Giá", "Điều chỉnh giá bán và bật/tắt ưu đãi Miễn phí lần đầu"],
   ota:       ["Phát hành cập nhật OTA", "Đẩy thông báo cập nhật mới cho App Android và iOS"],
   settings:  ["Thanh toán, Webhook & Chatbot", "Thiết lập VietQR, liên hệ hỗ trợ và API AI tùy chọn"],
@@ -518,15 +654,17 @@ function renderAdminOverview() {
   }
 
   const revCard = isAdmin()
-    ? `<div class="kpi-card"><div class="kpi-lbl">Doanh thu đã duyệt</div><div class="kpi-val num" style="color:var(--accent-bright);">${fmtVND(s.revenue_vnd)}</div><div class="kpi-sub">SePay tháng: ${s.sepay_auto_used || 0}/${s.sepay_auto_limit || 50}</div></div>`
-    : `<div class="kpi-card"><div class="kpi-lbl">Tài khoản đăng ký</div><div class="kpi-val num" style="color:var(--sky);">${s.total_users || 0}</div><div class="kpi-sub">Chế độ nhân viên hỗ trợ</div></div>`;
+    ? `<div class="kpi-card"><div class="kpi-lbl">Doanh thu đã duyệt</div><div class="kpi-val num" style="color:var(--accent-bright);">${fmtVND(s.revenue_vnd)}</div><div class="kpi-sub">Hôm nay: <b>${fmtVND(s.today_revenue_vnd || 0)}</b> • SePay: ${s.sepay_auto_used || 0}/${s.sepay_auto_limit || 50}</div></div>`
+    : `<div class="kpi-card"><div class="kpi-lbl">Đơn duyệt hôm nay</div><div class="kpi-val num" style="color:var(--sky);">${s.today_orders || 0}</div><div class="kpi-sub">Tài khoản đăng ký: ${s.total_users || 0}</div></div>`;
 
   document.getElementById("adminStatsGrid").innerHTML = `
     ${revCard}
-    <div class="kpi-card"><div class="kpi-lbl">Đơn chờ xử lý</div><div class="kpi-val num" style="color:#fbbf24;">${s.pending_orders || 0}</div><div class="kpi-sub">Tự hủy sau 10 phút nếu chưa CK</div></div>
+    <div class="kpi-card"><div class="kpi-lbl">Đơn chờ xử lý</div><div class="kpi-val num" style="color:var(--amber);">${s.pending_orders || 0}</div><div class="kpi-sub">Tự hủy sau 10 phút nếu chưa CK</div></div>
     <div class="kpi-card"><div class="kpi-lbl">Key đang hoạt động</div><div class="kpi-val num">${s.active_keys || 0} <span style="font-size:14px;color:var(--muted);">/ ${s.total_keys || 0}</span></div><div class="kpi-sub">Dùng thử đã nhận: ${s.total_trials || 0}</div></div>
-    <div class="kpi-card"><div class="kpi-lbl">Sự cố thiết bị</div><div class="kpi-val num" style="color:${(s.total_incidents || 0) > 0 ? "#fca5a5" : "var(--accent-bright)"};">${s.total_incidents || 0}</div><div class="kpi-sub">Báo cáo ẩn danh 30 ngày gần nhất</div></div>
+    <div class="kpi-card"><div class="kpi-lbl">Sự cố thiết bị</div><div class="kpi-val num" style="color:${(s.total_incidents || 0) > 0 ? "var(--danger-text)" : "var(--accent-bright)"};">${s.total_incidents || 0}</div><div class="kpi-sub">Báo cáo ẩn danh gần đây</div></div>
   `;
+
+  renderAdmin7dChart(s.daily_7d || []);
 
   const pendingList = (adminCache.orders || []).filter(o => o.status === "pending").slice(0, 5);
   document.getElementById("admOverviewPending").innerHTML = pendingList.length
@@ -553,6 +691,53 @@ function renderAdminOverview() {
         </div>
       `).join("")
     : '<div style="color:var(--muted);font-size:13px;padding:10px 0;">Chưa có sự cố nào được báo về máy chủ.</div>';
+}
+
+function fmtShortK(n) {
+  const v = Number(n || 0);
+  if (v >= 1000000) return (v / 1000000).toFixed(1).replace(".0", "") + "tr";
+  if (v >= 1000) return Math.round(v / 1000) + "k";
+  return String(v);
+}
+
+function renderAdmin7dChart(days) {
+  const wrap = document.getElementById("admChart7d");
+  const pill = document.getElementById("admChartTotalPill");
+  const sub = document.getElementById("admChartSub");
+  if (!wrap) return;
+  if (!days.length) {
+    wrap.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:16px 0;">Chưa có dữ liệu 7 ngày gần nhất.</div>';
+    return;
+  }
+  const showMoney = isAdmin();
+  const totalRev = days.reduce((a, x) => a + Number(x.revenue_vnd || 0), 0);
+  const totalOrd = days.reduce((a, x) => a + Number(x.orders || 0), 0);
+  const maxVal = Math.max(1, ...days.map(x => showMoney ? Number(x.revenue_vnd || 0) : Number(x.orders || 0)));
+
+  if (pill) pill.textContent = showMoney ? `${fmtVND(totalRev)} (${totalOrd} đơn)` : `${totalOrd} đơn duyệt`;
+  if (sub) sub.textContent = showMoney ? "Tổng doanh thu & đơn đã duyệt trong 7 ngày qua (UTC+7)" : "Số đơn đã duyệt trong 7 ngày qua (UTC+7)";
+
+  wrap.innerHTML = `
+    <div class="chart-bars">
+      ${days.map(d => {
+        const val = showMoney ? Number(d.revenue_vnd || 0) : Number(d.orders || 0);
+        const pct = val > 0 ? Math.max(10, Math.round((val / maxVal) * 100)) : 5;
+        const lbl = val > 0 ? (showMoney ? fmtShortK(val) : (val + "đơn")) : "0";
+        const tip = `${d.label} (${d.short_date}): ${d.orders} đơn${showMoney ? " • " + fmtVND(d.revenue_vnd) : ""}`;
+        return `
+          <div class="chart-col" title="${escHtml(tip)}">
+            <div class="chart-val num">${escHtml(lbl)}</div>
+            <div class="chart-bar-track">
+              <div class="chart-bar ${val === 0 ? "empty" : ""}" style="height:${pct}%;"></div>
+            </div>
+          </div>
+        `;
+      }).join("")}
+    </div>
+    <div class="chart-lbl-row">
+      ${days.map(d => `<div><div class="chart-day">${escHtml(d.label)}</div><div class="chart-date num">${escHtml(d.short_date)}</div></div>`).join("")}
+    </div>
+  `;
 }
 
 function setOrderFilter(val, btn) {
@@ -678,16 +863,20 @@ function renderAdminPlans() {
 }
 
 function switchOtaPlatform(plat) {
-  activeOtaPlatform = plat === "ios" ? "ios" : "android";
-  document.getElementById("otaTabAndroid").classList.toggle("active", activeOtaPlatform === "android");
-  document.getElementById("otaTabIos").classList.toggle("active", activeOtaPlatform === "ios");
+  if (plat === "ios") activeOtaPlatform = "ios";
+  else if (plat === "android_32bit") activeOtaPlatform = "android_32bit";
+  else activeOtaPlatform = "android";
+  document.getElementById("otaTabAndroid")?.classList.toggle("active", activeOtaPlatform === "android");
+  document.getElementById("otaTabAndroid32")?.classList.toggle("active", activeOtaPlatform === "android_32bit");
+  document.getElementById("otaTabIos")?.classList.toggle("active", activeOtaPlatform === "ios");
   renderAdminOtaForm();
 }
 
 function renderAdminOtaForm() {
   const s = adminCache.settings || {};
-  const pre = activeOtaPlatform === "ios" ? "ios_" : "android_";
-  document.getElementById("admUpdCode").value = s[pre + "version_code"] || (activeOtaPlatform === "ios" ? "24" : "30");
+  const pre = activeOtaPlatform === "ios" ? "ios_" : (activeOtaPlatform === "android_32bit" ? "android_32bit_" : "android_");
+  const fallbackCode = activeOtaPlatform === "ios" ? "24" : "34";
+  document.getElementById("admUpdCode").value = s[pre + "version_code"] || fallbackCode;
   document.getElementById("admUpdVer").value = s[pre + "version"] || "";
   document.getElementById("admUpdLog").value = s[pre + "changelog"] || "";
   document.getElementById("admUpdForce").checked = (s[pre + "force_update"] === "1");
@@ -942,14 +1131,22 @@ async function sendChatMessage() {
 
 /* ---------------- Storefront Init, Checkout & Lookup ---------------- */
 async function loadInit() {
+  applyWebThemeUI(getWebTheme());
   detectVisitorDevice();
   const [infoRes, plansRes] = await Promise.all([fetch("/api/public-info"), fetch("/api/plans")]);
   const info = await infoRes.json();
   const plans = await plansRes.json();
 
-  const shortAndVer = String(info.android_version || "6.0").split(" ")[0];
+  const shortAndVer = String(info.android_version || "7.0").split(" ")[0];
   const shortAnd32Ver = String(info.android_32bit_version || shortAndVer).split(" ")[0];
   const shortIosVer = String(info.ios_version || "5.6").split(" ")[0];
+
+  const navVer = document.getElementById("navVerBadge");
+  if (navVer) navVer.textContent = "v" + shortAndVer;
+  const cmpAnd = document.getElementById("cmpAndVer");
+  if (cmpAnd) cmpAnd.textContent = "Android v" + shortAndVer + " Pro";
+  const cmpIos = document.getElementById("cmpIosVer");
+  if (cmpIos) cmpIos.textContent = "iOS Pro v" + shortIosVer;
 
   const heroBadge = document.getElementById("heroVersionBadge");
   if (heroBadge && info.android_version) {
@@ -960,12 +1157,15 @@ async function loadInit() {
     const titleEl = document.getElementById("dlAndroidTitle");
     if (titleEl) titleEl.textContent = "Game Mode Pro Android v" + shortAndVer;
   }
+  const shizRow = document.getElementById("shizukuRow");
+  if (shizRow) shizRow.style.display = info.shizuku_apk_ready ? "flex" : "none";
+
   if (info.android_changelog) {
     const banner = document.getElementById("webUpdateBanner");
     const verEl = document.getElementById("webUpdateBadgeVer");
     const logEl = document.getElementById("webUpdateChangelog");
     if (banner && verEl && logEl) {
-      verEl.textContent = "v" + shortAndVer + " (Code " + (info.android_version_code || "30") + ")";
+      verEl.textContent = "v" + shortAndVer + " (Code " + (info.android_version_code || "34") + ")";
       logEl.textContent = info.android_changelog;
       banner.style.display = "block";
     }
@@ -1000,10 +1200,25 @@ async function loadInit() {
     btnIos.style.opacity = "0.6";
   }
 
-  const freeNames = plans.filter(p => p.free_first_time).map(p => p.name.replace(/\s*\(.*?\)/g, ""));
+  const freePlans = plans.filter(p => p.free_first_time);
+  const freeNames = freePlans.map(p => p.name.replace(/\s*\(.*?\)/g, ""));
   const statFreeLbl = document.getElementById("statFreeLbl");
   if (statFreeLbl) {
     statFreeLbl.textContent = freeNames.length > 0 ? ("Miễn phí lần đầu: " + freeNames.join(", ")) : "Gói linh hoạt từ 1 ngày đến 1 năm";
+  }
+
+  const promoStrip = document.getElementById("freePromoStrip");
+  if (promoStrip) {
+    if (freePlans.length > 0) {
+      const fp = freePlans[0];
+      document.getElementById("freePromoTitle").textContent = `Miễn phí lần đầu — ${fp.name} (0đ)`;
+      document.getElementById("freePromoSub").textContent = fp.description || "Trải nghiệm trọn vẹn tính năng tối ưu sâu — kích hoạt ngay trong 3 giây";
+      const fpBtn = document.getElementById("freePromoBtn");
+      fpBtn.onclick = () => submitOrder(fp.id, true, fpBtn);
+      promoStrip.style.display = "flex";
+    } else {
+      promoStrip.style.display = "none";
+    }
   }
 
   document.getElementById("plansGrid").innerHTML = plans.map(p => {
@@ -1551,11 +1766,10 @@ async function submitOrder(planId, isFree, triggerBtn = null, replacePending = f
   if (isSubmittingOrder) return;
 
   const device_id = document.getElementById("deviceId").value.trim();
-  const customer_name = document.getElementById("custName").value.trim() || "Khách hàng";
-  const customer_contact = document.getElementById("custContact").value.trim();
+  const customer_name = (document.getElementById("custName")?.value || "").trim() || (currentUser?.display_name || "Khách hàng");
+  const customer_contact = (document.getElementById("custContact")?.value || "").trim() || (currentUser?.contact || "");
   if (!device_id || device_id.length < 6) {
-    showToast("Vui lòng nhập Mã thiết bị (copy từ App Game Mode)!", true);
-    document.getElementById("deviceId").focus();
+    openDevicePromptModal(planId, isFree, triggerBtn);
     return;
   }
 
@@ -1706,7 +1920,7 @@ async function lookupOrder() {
               <td data-label="Thao tác">
                 ${o.key_code
                   ? `<button class="btn btn-primary btn-xs" onclick="copyText('${escHtml(o.key_code)}','Đã copy Key!')">Copy Key</button>`
-                  : (o.status === "pending" ? `<button class="btn btn-amber btn-xs" onclick="reopenOrderByCode('${escHtml(o.order_code)}')">Mở lại QR</button>` : "—")}
+                  : (o.status === "pending" ? `<button class="btn btn-amber btn-xs" onclick="closeLookupModal();reopenOrderByCode('${escHtml(o.order_code)}')">Mở lại QR</button>` : "—")}
               </td>
             </tr>
           `).join("")}

@@ -3,13 +3,21 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Game Mode Pro — Tối Ưu Game Android &amp; iOS • Hệ Thống Key Tự Động 24/7</title>
+  <title>Game Mode Pro v7.0 — Tối Ưu Game Android &amp; iOS • Hệ Thống Key Tự Động 24/7</title>
   <link rel="icon" type="image/png" href="/static/icon.png" />
   <link rel="apple-touch-icon" href="/static/icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700;800&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="/static/styles.css?v=64" />
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem("gm_web_theme");
+        if (t === "light") document.documentElement.setAttribute("data-theme", "light");
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="/static/styles.css?v=70" />
 </head>
 <body>
   <!-- Sticky Top Navbar -->
@@ -18,17 +26,25 @@
       <div class="brand" onclick="goPage('home')" role="button" tabindex="0">
         <div class="brand-icon"><img src="/static/icon.png" alt="Game Mode Pro" /></div>
         <span class="brand-text">GAME MODE <span class="brand-accent">PRO</span></span>
+        <span id="navVerBadge" class="brand-ver">v7.0</span>
       </div>
 
       <div class="nav-links" aria-label="Điều hướng chính">
         <button class="nav-btn active" data-page="home" onclick="goPage('home')">Trang chủ</button>
         <button class="nav-btn" data-page="download" onclick="goPage('download')">Tải App</button>
-        <button class="nav-btn" data-page="pricing" onclick="goPage('pricing')">Gói &amp; Mua Key</button>
+        <button class="nav-btn" data-page="pricing" onclick="goPage('pricing')">Bảng giá</button>
         <button class="nav-btn" data-page="account" onclick="goPage('account')">Tài khoản</button>
         <button id="navAdminBtn" class="nav-btn staff-link" data-page="admin" style="display:none;" onclick="goPage('admin')">Quản trị</button>
       </div>
 
-      <div class="nav-auth" id="navAuthArea"></div>
+      <div class="nav-right">
+        <button class="nav-lookup-btn" onclick="openLookupModal()" title="Tra cứu đơn hàng & Key cũ" aria-label="Tra cứu Key">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span class="lk-txt">Tra cứu Key</span>
+        </button>
+        <button id="themeToggleBtn" class="nav-icon-btn" onclick="toggleWebTheme()" title="Đổi giao diện Sáng / Tối" aria-label="Đổi giao diện Sáng / Tối"></button>
+        <div class="nav-auth" id="navAuthArea"></div>
+      </div>
     </div>
   </nav>
 
@@ -40,11 +56,11 @@
         <span>Đơn <b id="pendingBarCode" class="mono">ORD------</b> đang chờ thanh toán</span>
         <span id="pendingBarClock" class="pending-bar-clock mono num">10:00</span>
       </div>
-      <div id="pendingBarSub" class="pending-bar-sub">Chạm "Mở lại QR" để tiếp tục thanh toán không cần tạo đơn mới</div>
+      <div id="pendingBarSub" class="pending-bar-sub">Chạm "Mở lại mã QR" để tiếp tục thanh toán không cần tạo đơn mới</div>
     </div>
     <div class="pending-bar-actions">
       <button class="btn btn-amber btn-xs" onclick="reopenPendingOrderModal()">Mở lại mã QR</button>
-      <button class="btn btn-ghost btn-xs" style="color:#fca5a5;border-color:rgba(244,63,94,0.35);" onclick="cancelPendingOrderFromBar()">Hủy đơn</button>
+      <button class="btn btn-danger btn-xs" onclick="cancelPendingOrderFromBar()">Hủy đơn</button>
     </div>
   </div>
 
@@ -54,100 +70,118 @@
     <section id="page-home" class="page active">
       <div class="hero-grid">
         <div>
-          <span id="heroVersionBadge" class="pill pill-green">Android v6.0 Adaptive • iOS TrollStore / JB</span>
-          <h1 class="hero-title">Tối ưu game chuyên sâu cho Android &amp; iOS</h1>
+          <span id="heroVersionBadge" class="pill pill-green">Android v7.0 • iOS v5.6 (TrollStore / JB)</span>
+          <h1 class="hero-title">Tối ưu game chuyên sâu, mượt FPS từ đầu đến cuối trận</h1>
           <p class="hero-desc">
-            Tự nhận diện cấu hình từng máy để giải phóng RAM, đóng băng app ngầm, ổn định FPS xuyên suốt trận đấu và khôi phục nguyên trạng chỉ với 1 chạm — an toàn 100%, không sửa file game.
+            Tự thích ứng 4 cấp cấu hình máy, chọn Game mục tiêu &amp; App chạy ngầm tùy biến, giao diện Sáng / Tối sắc nét và khôi phục nguyên bản 1 chạm — an toàn 100% Anti-Ban, không sửa file game.
           </p>
           <div class="hero-cta">
             <button class="btn btn-primary" onclick="goPage('download')">
               <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
               Tải App ngay
             </button>
-            <button class="btn btn-amber" onclick="goPage('pricing')">
+            <button class="btn btn-ghost" onclick="goPage('pricing')">
               <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
-              Xem bảng giá &amp; Ưu đãi
+              Xem bảng giá &amp; Dùng thử 0đ
             </button>
             <button class="btn btn-ghost" onclick="toggleChat(true)">Hỏi trợ lý 24/7</button>
           </div>
         </div>
 
-        <!-- Visual Focal Point: Live Telemetry Mockup matching App v6.0 -->
-        <div class="hero-preview" aria-label="Xem trước bảng thông số Game Mode Pro">
-          <div class="hp-top">
-            <div>
-              <div style="font-size:13.5px;font-weight:800;">Game Mode Pro Engine</div>
-              <div id="hpDeviceHint" style="font-size:11.5px;color:var(--muted);">Tự thích ứng 4 cấp cấu hình</div>
+        <!-- Interactive Floating App v7.0 Preview -->
+        <div class="phone-showcase" aria-label="Xem trước giao diện ứng dụng Game Mode Pro v7.0">
+          <div id="heroPhoneFrame" class="phone-frame">
+            <div class="pf-hdr">
+              <div class="pf-brand">
+                <img src="/static/icon.png" alt="" />
+                <span>GAME MODE PRO</span>
+                <span class="pf-ver">v7.0</span>
+              </div>
+              <span id="hpDeviceHint" style="font-size:10px;color:#7c8ea8;font-weight:700;">Anti-Ban 100%</span>
             </div>
-            <span class="pill pill-green">Anti-Ban 100%</span>
+
+            <div class="pf-tiles">
+              <div class="pf-tile">
+                <div class="pf-lbl">RAM TRỐNG</div>
+                <div class="pf-val num">2.1 GB</div>
+                <div class="pf-bar"><div style="width:74%;"></div></div>
+              </div>
+              <div class="pf-tile">
+                <div class="pf-lbl">XUNG NHỊP CPU</div>
+                <div class="pf-val num" style="color:#38bdf8;">Ổn định cao</div>
+                <div style="font-size:10px;color:#7c8ea8;margin-top:2px;">Performance Mode</div>
+              </div>
+              <div class="pf-tile">
+                <div class="pf-lbl">NHIỆT ĐỘ &amp; PIN</div>
+                <div class="pf-val num" style="color:#00e59b;">36.2°C</div>
+                <div style="font-size:10px;color:#7c8ea8;margin-top:2px;">Cảnh báo nổi</div>
+              </div>
+              <div class="pf-tile">
+                <div class="pf-lbl">ĐỘNG CƠ ADB</div>
+                <div class="pf-val num" style="color:#00e59b;">Sẵn sàng</div>
+                <div style="font-size:10px;color:#7c8ea8;margin-top:2px;">Khôi phục 100%</div>
+              </div>
+            </div>
+
+            <div class="pf-game">
+              <div class="pf-game-l">
+                <div class="pf-game-dot">⚡</div>
+                <div>
+                  <div class="pf-game-name">Liên Quân Mobile</div>
+                  <div class="pf-game-sub">Đang chọn tối ưu • Giữ 3 app nền</div>
+                </div>
+              </div>
+              <span class="pf-cfg-pill">Tùy chỉnh ▾</span>
+            </div>
+
+            <div class="pf-cta">⚡ TỐI ƯU SÂU &amp; VÀO GAME</div>
           </div>
-          <div class="hp-tiles">
-            <div class="hp-tile">
-              <div class="hp-lbl">Tốc độ tối ưu</div>
-              <div class="hp-val num" style="color:var(--accent-bright);">&lt; 1 giây</div>
-              <div class="hp-bar"><div class="hp-bar-fill" style="width:94%;"></div></div>
-            </div>
-            <div class="hp-tile">
-              <div class="hp-lbl">Ổn định khung hình</div>
-              <div class="hp-val num" style="color:var(--sky);">60–120 FPS</div>
-              <div class="hp-bar"><div class="hp-bar-fill" style="width:96%;"></div></div>
-            </div>
-            <div class="hp-tile">
-              <div class="hp-lbl">Kiểm soát nhiệt</div>
-              <div class="hp-val num">Đa hãng chip</div>
-              <div style="font-size:11px;color:var(--muted);margin-top:3px;">Cảnh báo nổi trong trận</div>
-            </div>
-            <div class="hp-tile">
-              <div class="hp-lbl">Khôi phục sau trận</div>
-              <div class="hp-val num" style="color:#fbbf24;">Xác thực 100%</div>
-              <div style="font-size:11px;color:var(--muted);margin-top:3px;">1 chạm về nguyên bản</div>
-            </div>
-          </div>
-          <div class="hp-foot">
-            <span>Cấp Key tự động VietQR sau 3 giây</span>
-            <span class="mono">24/7</span>
-          </div>
+
+          <button class="pf-toggle-btn" onclick="toggleHeroPhonePreview()">
+            <svg class="ico" style="width:14px;height:14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+            <span id="pfToggleTxt">Xem thử Chế độ Sáng trên App</span>
+          </button>
         </div>
       </div>
 
       <div class="stat-strip">
         <div class="stat-item"><div class="stat-val num">3 giây</div><div class="stat-lbl">Duyệt đơn &amp; cấp Key tự động 24/7</div></div>
-        <div class="stat-item"><div class="stat-val num">2 nền tảng</div><div class="stat-lbl">Android 64/32-bit &amp; iOS TrollStore/JB</div></div>
-        <div class="stat-item"><div class="stat-val num">100%</div><div class="stat-lbl">An toàn tài khoản, không sửa file game</div></div>
+        <div class="stat-item"><div class="stat-val num">4 cấp máy</div><div class="stat-lbl">Tự thích ứng Android 64/32-bit &amp; iOS</div></div>
+        <div class="stat-item"><div class="stat-val num">100%</div><div class="stat-lbl">An toàn Anti-Ban, không sửa file game</div></div>
         <div class="stat-item"><div id="statFreeVal" class="stat-val num">0đ</div><div id="statFreeLbl" class="stat-lbl">Ưu đãi trải nghiệm lần đầu</div></div>
       </div>
 
       <div class="sec-head">
-        <h2 class="sec-title">Điểm nâng cấp đáng giá</h2>
-        <p class="sec-sub">Thiết kế thực tế cho Liên Quân, Roblox, PUBG, Free Fire, Tốc Chiến trên cả máy phổ thông lẫn Flagship.</p>
+        <h2 class="sec-title">Điểm nâng cấp nổi bật trên v7.0</h2>
+        <p class="sec-sub">Thiết kế thực tế cho Liên Quân, Roblox, PUBG, Free Fire, Tốc Chiến — mượt hơn, gọn hơn và chủ động hơn.</p>
       </div>
       <div class="grid-4" style="margin-bottom:26px;">
         <div class="card">
-          <div class="feat-icon"><svg class="ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/><line x1="20" y1="9" x2="23" y2="9"/><line x1="1" y1="9" x2="4" y2="9"/></svg></div>
-          <div class="feat-title">Nhận diện 4 cấp cấu hình</div>
-          <div class="feat-desc">Tự điều chỉnh thông số riêng cho máy RAM thấp 32-bit, tầm trung 4–6GB, màn 90/120Hz và Flagship.</div>
+          <div class="feat-icon"><svg class="ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div>
+          <div class="feat-title">Chọn Game &amp; App chạy ngầm</div>
+          <div class="feat-desc">Chỉ hiển thị đúng các game bạn chọn và tự do tích chọn ứng dụng muốn giữ chạy nền (Zalo, Messenger, Spotify...) khi chơi.</div>
+        </div>
+        <div class="card">
+          <div class="feat-icon"><svg class="ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg></div>
+          <div class="feat-title">Giao diện Sáng / Tối &amp; Thu gọn</div>
+          <div class="feat-desc">Đổi mượt chế độ Sáng/Tối tức thì, bảng cài đặt mở/thu gọn kèm tóm tắt thông số động và thông báo ghép nối sắc nét.</div>
         </div>
         <div class="card">
           <div class="feat-icon"><svg class="ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><circle cx="12" cy="20" r="1"/></svg></div>
-          <div class="feat-title">Cắt lag mạng &amp; giảm nhiệt</div>
-          <div class="feat-desc">Hỗ trợ DNS Gaming (1.1.1.1, 8.8.8.8, AdGuard chặn tracker), đóng băng app nền và cảnh báo nhiệt tức thì.</div>
+          <div class="feat-title">Cắt lag mạng &amp; Cảnh báo nhiệt</div>
+          <div class="feat-desc">Hỗ trợ DNS Gaming (1.1.1.1, 8.8.8.8, AdGuard), giảm tải GPU 0.85x/0.8x, khóa 60/120Hz và cảnh báo quá nhiệt nổi trong trận.</div>
         </div>
         <div class="card">
           <div class="feat-icon"><svg class="ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg></div>
           <div class="feat-title">Khôi phục xác thực 100%</div>
-          <div class="feat-desc">Tự đọc ngược kiểm chứng các cài đặt hệ thống khi thoát game; nhắc tự cứu nếu bạn quên bấm khôi phục.</div>
-        </div>
-        <div class="card">
-          <div class="feat-icon"><svg class="ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg></div>
-          <div class="feat-title">Cài đè giữ nguyên Key</div>
-          <div class="feat-desc">Cập nhật bản mới trực tiếp không mất quyền đã cấp, tự khôi phục Key bản quyền còn hạn theo thiết bị.</div>
+          <div class="feat-desc">Tự đọc ngược kiểm chứng mọi cài đặt hệ thống khi thoát game; cài đè cập nhật giữ nguyên Key và ghép nối ADB.</div>
         </div>
       </div>
 
       <!-- Platform Comparison -->
       <div class="sec-head">
-        <h2 class="sec-title">So sánh nhanh các phiên bản</h2>
-        <p class="sec-sub">Chọn đúng bản tương thích với điện thoại của bạn.</p>
+        <h2 class="sec-title">So sánh nhanh các nền tảng hỗ trợ</h2>
+        <p class="sec-sub">Chọn đúng phiên bản phù hợp với thiết bị của bạn.</p>
       </div>
       <div class="card" style="margin-bottom:26px;">
         <div class="tbl-wrap">
@@ -162,15 +196,15 @@
             </thead>
             <tbody>
               <tr>
-                <td data-label="Phiên bản"><b>Android v6.0 Adaptive</b><br/><span class="pill pill-green" style="margin-top:4px;">64-bit &amp; 32-bit</span></td>
+                <td data-label="Phiên bản"><b id="cmpAndVer">Android v7.0 Pro</b><br/><span class="pill pill-green" style="margin-top:4px;">64-bit &amp; 32-bit</span></td>
                 <td data-label="Thiết bị">Android 11+ (Samsung, Xiaomi, OPPO, Realme, Vivo, Pixel...)</td>
-                <td data-label="Điểm mạnh">Tự phân 4 Tier, Game Mode A14–15, đóng băng app nền, biên dịch ART, khóa 60/120Hz, DNS AdGuard, khôi phục xác thực 100%.</td>
-                <td data-label="Cách cài">Cài trực tiếp file .apk, bật ghép nối 6 số 1 lần duy nhất (không cần Root).</td>
+                <td data-label="Điểm mạnh">Giao diện Sáng/Tối, chọn Game mục tiêu &amp; App chạy ngầm tùy biến, 4 cấp thích ứng, giảm tải GPU, biên dịch ART, khóa 60/120Hz, khôi phục xác thực 100%.</td>
+                <td data-label="Cách cài">Cài trực tiếp file .apk, ghép nối 6 số 1 lần duy nhất (không cần Root).</td>
               </tr>
               <tr>
-                <td data-label="Phiên bản"><b>iOS Pro v5.6</b><br/><span class="pill pill-sky" style="margin-top:4px;">TrollStore / JB</span></td>
+                <td data-label="Phiên bản"><b id="cmpIosVer">iOS Pro v5.6</b><br/><span class="pill pill-sky" style="margin-top:4px;">TrollStore / JB</span></td>
                 <td data-label="Thiết bị">iPhone / iPad đã cài TrollStore hoặc Jailbreak (iOS 14+)</td>
-                <td data-label="Điểm mạnh">Tối ưu sâu tiến trình nền hệ thống, giữ nóng bộ nhớ đồ họa, cảnh báo nhiệt nổi vượt Tập trung ngay trong trận.</td>
+                <td data-label="Điểm mạnh">Tối ưu sâu tiến trình nền hệ thống, giữ nóng bộ nhớ đồ họa, cảnh báo nhiệt nổi vượt Tập trung ngay trong trận, DNS Gaming &amp; khôi phục 1 chạm.</td>
                 <td data-label="Cách cài">Tải file .tipa và mở trực tiếp bằng TrollStore (cài vĩnh viễn không hết hạn).</td>
               </tr>
             </tbody>
@@ -186,172 +220,227 @@
       <div class="faq-list">
         <div class="faq-item">
           <button class="faq-q" onclick="toggleFaq(this)"><span>Dùng Game Mode Pro có bị khóa tài khoản (ban acc) game không?</span><span class="chev">▼</span></button>
-          <div class="faq-a">Không. App chỉ điều chỉnh tài nguyên ở tầng hệ điều hành (dọn app ngầm, ưu tiên mạng, giảm nhiệt màn hình, chế độ hiệu năng chuẩn Android/iOS). Tuyệt đối không sửa file game và không chèn mã vào tiến trình game.</div>
+          <div class="faq-a">Không. App chỉ tối ưu ở tầng hệ điều hành (dọn app ngầm, ưu tiên mạng, giảm nhiệt màn hình, chế độ hiệu năng chuẩn Android/iOS). Tuyệt đối không sửa file game và không can thiệp vào tiến trình game.</div>
         </div>
         <div class="faq-item">
           <button class="faq-q" onclick="toggleFaq(this)"><span>Thanh toán VietQR xong bao lâu thì nhận được Key?</span><span class="chev">▼</span></button>
           <div class="faq-a">Hệ thống kiểm tra giao dịch tự động 24/7. Chỉ cần giữ đúng nội dung chuyển khoản (mã ORD...) và đúng số tiền, Key sẽ tự động hiện ngay trên màn hình sau khoảng 3 giây.</div>
         </div>
         <div class="faq-item">
-          <button class="faq-q" onclick="toggleFaq(this)"><span>Cập nhật lên bản mới có phải ghép nối lại 6 số hay mất Key không?</span><span class="chev">▼</span></button>
-          <div class="faq-a">Không. Bạn chỉ cần cài đè bản cập nhật mới lên bản cũ (không gỡ app cũ), toàn bộ Key bản quyền, quyền đã cấp và khóa ghép nối ADB được giữ nguyên. Nếu lỡ đổi máy hoặc cài lại, app vẫn hỗ trợ tự khôi phục Key còn hạn theo mã thiết bị.</div>
+          <button class="faq-q" onclick="toggleFaq(this)"><span>Cập nhật lên v7.0 có phải ghép nối lại 6 số hay mất Key không?</span><span class="chev">▼</span></button>
+          <div class="faq-a">Không. Bạn chỉ cần cài đè bản v7.0 trực tiếp lên bản cũ (không gỡ app cũ), toàn bộ Key bản quyền, quyền đã cấp và khóa ghép nối ADB được giữ nguyên. Nếu lỡ đổi máy hoặc cài lại, app vẫn tự khôi phục Key còn hạn theo mã thiết bị.</div>
         </div>
         <div class="faq-item">
           <button class="faq-q" onclick="toggleFaq(this)"><span>Khi chơi bằng 4G/5G (tắt Wi-Fi) trên Android thì sao?</span><span class="chev">▼</span></button>
-          <div class="faq-a">Android yêu cầu Wi-Fi cho Gỡ lỗi không dây nội bộ. Nếu bạn hay chơi bằng 4G/5G không bật Wi-Fi, chỉ cần cài thêm Shizuku (miễn phí) — Game Mode Pro v6.0 sẽ tự nhận và chạy trực tiếp qua Shizuku không cần Wi-Fi.</div>
+          <div class="faq-a">Android yêu cầu Wi-Fi cho Gỡ lỗi không dây nội bộ. Nếu bạn hay chơi bằng 4G/5G không bật Wi-Fi, chỉ cần tải thêm Shizuku ở mục Tải App — Game Mode Pro v7.0 sẽ tự nhận và chạy trực tiếp qua Shizuku không cần Wi-Fi.</div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== PAGE 2: DOWNLOAD ==================== -->
+    <!-- ==================== PAGE 2: DOWNLOAD (2-COLUMN CLEAN CENTER) ==================== -->
     <section id="page-download" class="page">
       <div class="sec-head">
         <h1 class="sec-title">Trung tâm tải ứng dụng</h1>
-        <p class="sec-sub">Tự động nhận diện nền tảng thiết bị — cài đặt đơn giản và kích hoạt trong 1 phút.</p>
+        <p class="sec-sub">Tự động nhận diện thiết bị — chọn đúng phiên bản để tải và kích hoạt trong 1 phút.</p>
       </div>
 
       <!-- Smart Device Detector Banner -->
       <div id="smartDeviceBar" class="device-detect-bar" style="display:none;">
         <div>
-          <div id="smartDeviceTitle" style="font-weight:800;font-size:14.5px;color:#fff;"></div>
+          <div id="smartDeviceTitle" style="font-weight:800;font-size:14.5px;color:var(--text);"></div>
           <div id="smartDeviceSub" style="font-size:12.5px;color:var(--text-2);margin-top:2px;"></div>
         </div>
-        <a id="smartDeviceCta" class="btn btn-primary btn-sm" href="#dlAndroidCard">Tải bản phù hợp</a>
+        <a id="smartDeviceCta" class="btn btn-primary btn-sm" href="#dlAndroidCard">Tải nhanh</a>
       </div>
 
-      <div id="webUpdateBanner" class="card card-sky" style="display:none;margin-bottom:18px;">
-        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
-          <span class="pill pill-sky">Thông báo cập nhật mới</span>
-          <span id="webUpdateBadgeVer" style="font-size:12.5px;font-weight:700;color:var(--accent-bright);"></span>
+      <!-- Live Release Changelog Banner -->
+      <div id="webUpdateBanner" class="card card-sky" style="display:none;margin-bottom:18px;padding:15px 18px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:5px;">
+          <span class="pill pill-sky">Có gì mới ở bản phát hành hiện tại</span>
+          <span id="webUpdateBadgeVer" class="mono" style="font-size:12px;font-weight:800;color:var(--accent-bright);"></span>
         </div>
-        <div id="webUpdateChangelog" style="font-size:13.5px;color:var(--text-2);line-height:1.6;"></div>
+        <div id="webUpdateChangelog" style="font-size:13px;color:var(--text-2);line-height:1.6;"></div>
       </div>
 
-      <div id="dlCardsStack" class="dl-cards-stack">
-        <!-- Android Card -->
+      <!-- 2-Column Platform Cards (Android v7.0 & iOS TrollStore/JB v5.6) -->
+      <div id="dlCardsStack" class="dl-grid-2">
+        <!-- Android v7.0 Card -->
         <div id="dlAndroidCard" class="card card-highlight">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-            <span class="pill pill-green">Android 11+ • Tất cả trong 1</span>
-            <span class="muted" style="font-size:12.5px;">Không cần Root</span>
-          </div>
-          <h3 id="dlAndroidTitle" style="font-size:20px;font-weight:800;margin-bottom:8px;">Game Mode Pro Android v6.0</h3>
-          <p id="dlAndroidMeta" style="color:var(--text-2);font-size:14px;line-height:1.65;">
-            • <b>Tối ưu thích ứng 4 cấp:</b> Tự nhận diện RAM, chip SoC và tần số quét (60/90/120Hz), tối ưu gọn trong &lt; 1 giây, hỗ trợ Game Mode Android 14–15, đóng băng app nền và biên dịch tăng tốc ART.<br/>
-            • <b>An toàn tuyệt đối:</b> Khôi phục tự đọc ngược kiểm chứng 100%, giữ hiệu ứng vuốt mượt 0.5x cho máy 4GB+, hỗ trợ DNS 1.1.1.1 / 8.8.8.8 / AdGuard và cài đè giữ nguyên Key + ghép nối.
-          </p>
-          <div class="dl-actions">
-            <a id="btnDlAndroid" class="btn btn-primary" href="/download/android">
-              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              <span>Tải Android 64-bit v6.0</span>
-            </a>
-            <a id="btnDlAndroid32" class="btn btn-sky" href="/download/android-32bit">
-              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              <span>Tải Android 32-bit v6.0</span>
-            </a>
-          </div>
-          <div class="notice-box warn" role="note">
-            <div class="n-ico">!</div>
-            <div class="n-body">
-              <span class="n-title">Lưu ý quan trọng khi cài đặt Android</span>
-              Nếu máy báo <b>"Ứng dụng không tương thích"</b> (thiết bị Android 32-bit hoặc máy RAM ≤ 3GB), hãy chọn <b>bản 32-bit</b> ở nút phía trên. Khi cập nhật bản mới, <b>cài đè trực tiếp</b> (không gỡ bản cũ) để giữ nguyên Key &amp; ghép nối.
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+              <span class="pill pill-green">Android 11+ • Không cần Root</span>
+              <span class="muted" style="font-size:12px;font-weight:600;">64-bit &amp; 32-bit</span>
             </div>
+            <h3 id="dlAndroidTitle" style="font-size:21px;font-weight:800;">Game Mode Pro Android v7.0</h3>
+            <ul class="dl-bullet-list">
+              <li><b>Giao diện v7.0 Sáng / Tối:</b> Chọn Game mục tiêu &amp; App chạy ngầm tùy biến kèm tìm kiếm, bảng cài đặt mở/thu gọn cực gọn.</li>
+              <li><b>Tối ưu thích ứng 4 cấp (&lt; 1 giây):</b> Tự nhận diện RAM, chip SoC, hỗ trợ Game Mode Android 14–15, giảm tải GPU &amp; biên dịch ART.</li>
+              <li><b>An toàn &amp; Khôi phục xác thực 100%:</b> Tích hợp DNS Gaming (1.1.1.1 / 8.8.8.8 / AdGuard), cảnh báo nhiệt nổi và cài đè giữ nguyên Key.</li>
+            </ul>
           </div>
 
-          <div style="border-top:1px solid var(--border);margin-top:18px;padding-top:16px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
-              <div style="font-weight:800;font-size:15px;">Cách bật tối ưu sâu (3 bước — làm 1 lần duy nhất)</div>
-              <button class="btn btn-ghost btn-sm" onclick="openGuideModal()">Hướng dẫn chi tiết theo hãng máy</button>
+          <div>
+            <div class="dl-actions">
+              <a id="btnDlAndroid" class="btn btn-primary" href="/download/android">
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>Tải Android 64-bit v7.0</span>
+              </a>
+              <a id="btnDlAndroid32" class="btn btn-sky" href="/download/android-32bit">
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>Tải Android 32-bit v7.0</span>
+              </a>
             </div>
-            <div class="grid-3">
-              <div style="background:var(--inset);border:1px solid var(--border);padding:13px;border-radius:12px;">
-                <div style="font-weight:700;margin-bottom:5px;font-size:13.5px;"><span class="step-num">1</span>Cài App &amp; Mở khóa Key</div>
-                <div style="font-size:12.5px;color:var(--text-2);">Cài Game Mode Pro → mở app nhận ưu đãi miễn phí lần đầu hoặc dán Key đã mua.</div>
-              </div>
-              <div style="background:var(--inset);border:1px solid var(--border);padding:13px;border-radius:12px;">
-                <div style="font-weight:700;margin-bottom:5px;font-size:13.5px;"><span class="step-num">2</span>Bật thông báo &amp; Lấy mã 6 số</div>
-                <div style="font-size:12.5px;color:var(--text-2);">Bấm <b>Bật Thông Báo Nhập Mã</b> → gạt bật <b>Gỡ lỗi qua Wi-Fi</b> → chọn <b>Ghép nối bằng mã</b>.</div>
-              </div>
-              <div style="background:var(--inset);border:1px solid var(--border);padding:13px;border-radius:12px;">
-                <div style="font-weight:700;margin-bottom:5px;font-size:13.5px;"><span class="step-num">3</span>Nhập mã ngay trên thông báo</div>
-                <div style="font-size:12.5px;color:var(--text-2);">Giữ nguyên màn hình mã 6 số → vuốt thanh thông báo xuống bấm <b>NHẬP MÃ 6 SỐ</b> gửi là xong.</div>
+
+            <div id="shizukuRow" class="shizuku-row">
+              <span>Hay chơi bằng <b>4G/5G</b> (không bật Wi-Fi)?</span>
+              <a href="/download/shizuku">
+                <svg class="ico" style="width:14px;height:14px;" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                Tải thêm Shizuku (tùy chọn)
+              </a>
+            </div>
+
+            <div class="notice-box warn" role="note">
+              <div class="n-ico">!</div>
+              <div class="n-body">
+                <span class="n-title">Lưu ý quan trọng khi cài Android</span>
+                Nếu máy báo <b>"Ứng dụng không tương thích"</b> (máy 32-bit hoặc RAM ≤ 3GB), hãy chọn <b>bản 32-bit</b>. Khi nâng cấp bản mới, hãy <b>cài đè trực tiếp</b> (không gỡ bản cũ) để giữ nguyên Key &amp; ghép nối ADB.
               </div>
             </div>
           </div>
         </div>
 
-        <!-- iOS JB / TrollStore Card -->
+        <!-- iOS TrollStore / JB Card -->
         <div id="dlIosJbCard" class="card card-sky">
-          <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
-            <span id="iosStatusPill" class="pill pill-sky">iOS 14+ • TrollStore / Jailbreak</span>
-            <span class="muted" style="font-size:12.5px;">Cài vĩnh viễn (.tipa)</span>
-          </div>
-          <h3 id="dlIosTitle" style="font-size:20px;font-weight:800;margin-bottom:8px;">Game Mode Pro iOS v5.6</h3>
-          <p id="dlIosMeta" style="color:var(--text-2);font-size:13.5px;line-height:1.65;">
-            • <b>Tối ưu sâu hiệu năng &amp; đồ họa:</b> Tạm dừng tác vụ chạy ngầm tiêu tốn CPU, giữ nóng bộ nhớ đồ họa giúp vào trận mượt ngay và duy trì FPS ổn định.<br/>
-            • <b>Cảnh báo nhiệt ngay trong trận:</b> Cảnh báo nổi vượt chế độ Tập trung khi máy nóng, tích hợp DNS Gaming &amp; khôi phục nguyên trạng 1 chạm.
-          </p>
-          <div class="dl-actions">
-            <a id="btnDlIos" class="btn btn-sky" href="/download/ios">
-              <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              <span>Tải iOS v5.6 (.tipa)</span>
-            </a>
-          </div>
-          <div class="notice-box info" role="note">
-            <div class="n-ico">i</div>
-            <div class="n-body">
-              <span class="n-title">Yêu cầu cài đặt iOS &amp; Bản cập nhật</span>
-              <span id="dlIosNote">Cài đặt trực tiếp qua <b>TrollStore</b> (vĩnh viễn, không cần gia hạn chứng chỉ) hoặc máy đã Jailbreak (iOS 14+).</span>
+          <div>
+            <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">
+              <span id="iosStatusPill" class="pill pill-sky">iOS 14+ • TrollStore / Jailbreak</span>
+              <span class="muted" style="font-size:12px;font-weight:600;">Cài vĩnh viễn (.tipa)</span>
             </div>
+            <h3 id="dlIosTitle" style="font-size:21px;font-weight:800;">Game Mode Pro iOS v5.6</h3>
+            <ul class="dl-bullet-list">
+              <li><b>Tối ưu sâu tiến trình &amp; đồ họa:</b> Tạm dừng tác vụ nền tiêu tốn CPU, giữ nóng bộ nhớ đồ họa giúp vào trận mượt và giữ FPS ổn định.</li>
+              <li><b>Cảnh báo nhiệt thực tế trong trận:</b> Thông báo nổi vượt chế độ Tập trung ngay khi máy ấm/nóng để kịp hạ nhiệt.</li>
+              <li><b>Tích hợp DNS Gaming &amp; Khôi phục 1 chạm:</b> Dọn gọn tài nguyên, tối ưu mạng và trả toàn bộ về trạng thái gốc sau khi chơi.</li>
+            </ul>
+          </div>
+
+          <div>
+            <div class="dl-actions">
+              <a id="btnDlIos" class="btn btn-sky" href="/download/ios">
+                <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                <span>Tải iOS v5.6 (.tipa)</span>
+              </a>
+            </div>
+            <div class="notice-box info" role="note">
+              <div class="n-ico">i</div>
+              <div class="n-body">
+                <span class="n-title">Yêu cầu cài đặt iOS</span>
+                <span id="dlIosNote">Cài đặt trực tiếp qua <b>TrollStore</b> (vĩnh viễn, không cần gia hạn chứng chỉ 7 ngày) hoặc thiết bị đã Jailbreak (iOS 14+).</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Inline 3-Step Android Setup & OEM Tabs -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+          <div>
+            <h3 style="font-size:16px;font-weight:800;">Hướng dẫn kích hoạt tối ưu sâu Android (3 bước — làm 1 lần duy nhất)</h3>
+            <div style="font-size:12.5px;color:var(--muted);">Chọn hãng điện thoại của bạn để xem thao tác mở Tùy chọn nhà phát triển</div>
+          </div>
+          <button class="btn btn-ghost btn-sm" onclick="openGuideModal()">Xem hướng dẫn chi tiết</button>
+        </div>
+
+        <div class="brand-tabs">
+          <button class="brand-tab active" onclick="pickInlineBrand('samsung', this)">Samsung</button>
+          <button class="brand-tab" onclick="pickInlineBrand('xiaomi', this)">Xiaomi / Redmi / POCO</button>
+          <button class="brand-tab" onclick="pickInlineBrand('oppo', this)">OPPO / Realme / OnePlus</button>
+          <button class="brand-tab" onclick="pickInlineBrand('vivo', this)">Vivo / Pixel</button>
+        </div>
+        <div id="inlineBrandText" style="background:var(--inset);border:1px solid var(--border);padding:10px 13px;border-radius:11px;font-size:13px;color:var(--text-2);margin-bottom:14px;">
+          <b>Samsung:</b> Vào <b>Cài đặt</b> → <b>Thông tin điện thoại</b> → <b>Thông tin phần mềm</b> → chạm nhanh <b>7 lần</b> vào <b>Số hiệu bản tạo</b>.
+        </div>
+
+        <div class="grid-3">
+          <div class="step-tile">
+            <div style="font-weight:700;margin-bottom:5px;font-size:13.5px;"><span class="step-num">1</span>Cài App &amp; Mở khóa Key</div>
+            <div style="font-size:12.5px;color:var(--text-2);">Cài Game Mode Pro v7.0 → mở app nhận ưu đãi Miễn phí lần đầu hoặc dán Key đã mua.</div>
+          </div>
+          <div class="step-tile">
+            <div style="font-weight:700;margin-bottom:5px;font-size:13.5px;"><span class="step-num">2</span>Bật thông báo &amp; Lấy mã 6 số</div>
+            <div style="font-size:12.5px;color:var(--text-2);">Bấm <b>Bật Thông Báo &amp; Mở Cài Đặt</b> → gạt bật <b>Gỡ lỗi qua Wi-Fi</b> → chọn <b>Ghép nối bằng mã</b>.</div>
+          </div>
+          <div class="step-tile">
+            <div style="font-weight:700;margin-bottom:5px;font-size:13.5px;"><span class="step-num">3</span>Nhập mã ngay trên thông báo</div>
+            <div style="font-size:12.5px;color:var(--text-2);">Giữ nguyên màn hình mã 6 số → vuốt thanh thông báo xuống bấm <b>Nhập mã 6 số</b> gửi là hoàn tất.</div>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== PAGE 3: PRICING ==================== -->
+    <!-- ==================== PAGE 3: PRICING-FIRST ==================== -->
     <section id="page-pricing" class="page">
-      <div class="sec-head">
-        <h1 class="sec-title">Bảng giá &amp; Mua Key bản quyền</h1>
-        <p class="sec-sub">Thanh toán VietQR tự động 24/7 — cấp Key tức thì sau 3 giây, dùng chung cho Android &amp; iOS.</p>
-      </div>
-
-      <!-- Lookup Bar -->
-      <div class="card" style="margin-bottom:16px;border-color:rgba(129, 140, 248, 0.35);">
-        <div style="font-weight:800;font-size:15px;margin-bottom:4px;">Tra cứu nhanh đơn hàng &amp; Key đã mua</div>
-        <div style="font-size:12.5px;color:var(--muted);margin-bottom:10px;">Nhập Mã thiết bị (<span class="mono">GMA-...</span> / <span class="mono">GM-...</span>) hoặc Mã đơn (<span class="mono">ORD...</span>) để lấy lại Key mọi lúc.</div>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;">
-          <input id="lookupCode" class="input mono" style="flex:1;min-width:210px;" placeholder="Nhập Mã thiết bị hoặc Mã đơn (VD: ORD123456)" onkeydown="if(event.key==='Enter')lookupOrder()" />
-          <button class="btn btn-primary" onclick="lookupOrder()">Tra cứu</button>
+      <div class="sec-head-row">
+        <div>
+          <h1 class="sec-title">Bảng giá &amp; Mua Key bản quyền</h1>
+          <p class="sec-sub">Thanh toán VietQR tự động 24/7 — cấp Key tức thì sau 3 giây, dùng chung Android &amp; iOS.</p>
         </div>
-        <div id="lookupResults" style="display:none;margin-top:14px;"></div>
+        <button class="btn btn-ghost btn-sm" onclick="openLookupModal()">
+          <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="7"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          Tra cứu đơn &amp; Key cũ
+        </button>
       </div>
 
-      <!-- Device & Customer Info -->
-      <div class="card" style="margin-bottom:18px;">
-        <div class="grid-3">
-          <div class="field">
-            <label for="deviceId">Mã thiết bị (Copy từ App Game Mode)</label>
-            <input id="deviceId" class="input mono" placeholder="VD: GMA-A1B2-C3D4-E5F6" />
+      <!-- Featured Free First-Time Promo Strip (auto-hidden if admin disables free trial) -->
+      <div id="freePromoStrip" class="promo-strip" style="display:none;">
+        <div class="promo-strip-left">
+          <div class="promo-gift-ico">
+            <svg class="ico-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 12 20 22 4 22 4 12"/><rect x="2" y="7" width="20" height="5"/><line x1="12" y1="22" x2="12" y2="7"/><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z"/><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/></svg>
           </div>
-          <div class="field">
-            <label for="custName">Tên khách hàng</label>
+          <div>
+            <div id="freePromoTitle" style="font-weight:800;font-size:14.5px;color:var(--text);">Miễn phí lần đầu — 0đ</div>
+            <div id="freePromoSub" style="font-size:12.5px;color:var(--text-2);">Trải nghiệm trọn vẹn tính năng tối ưu sâu trước khi nâng cấp</div>
+          </div>
+        </div>
+        <button id="freePromoBtn" class="btn btn-primary btn-sm">Nhận 0đ ngay</button>
+      </div>
+
+      <!-- Slim 1-Row Device Bar (with 1-tap Paste + collapsible optional customer info) -->
+      <div class="device-bar-slim">
+        <div class="device-input-group">
+          <label for="deviceId" style="font-size:12.5px;font-weight:700;color:var(--text-2);white-space:nowrap;">Mã thiết bị:</label>
+          <div class="device-input-wrap">
+            <input id="deviceId" class="mono" placeholder="GMA-XXXX-XXXX-XXXX" />
+            <button type="button" class="btn btn-ghost btn-xs" onclick="pasteIntoField('deviceId')">Dán</button>
+          </div>
+        </div>
+        <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+          <span id="pricingLoginHint" style="font-size:12px;color:var(--muted);"></span>
+          <button type="button" class="device-extra-toggle" onclick="toggleExtraCustomerFields(this)">+ Tên / Zalo (tùy chọn)</button>
+        </div>
+        <div id="deviceExtraFields" class="device-extra-fields">
+          <div class="field" style="margin:0;">
+            <label for="custName">Tên khách hàng (tùy chọn)</label>
             <input id="custName" class="input" placeholder="Nhập tên hoặc nick game" />
           </div>
-          <div class="field">
+          <div class="field" style="margin:0;">
             <label for="custContact">Zalo / SĐT (tùy chọn)</label>
             <input id="custContact" class="input" placeholder="Để hỗ trợ nhanh khi cần" />
           </div>
         </div>
-        <div id="pricingLoginHint" style="margin-top:10px;font-size:12.5px;color:var(--muted);"></div>
-        <div class="notice-box warn" style="margin-top:12px;" role="note">
-          <div class="n-ico">!</div>
-          <div class="n-body">
-            <span class="n-title">Lưu ý khi thanh toán VietQR tự động</span>
-            Hãy dán đúng <b>Mã thiết bị</b> lấy từ App Game Mode và giữ nguyên <b>Nội dung chuyển khoản (mã ORD...)</b> khi quét QR để hệ thống tự duyệt &amp; cấp Key trong 3 giây.
-          </div>
-        </div>
       </div>
 
-      <div id="plansGrid" class="grid-4"></div>
+      <!-- 4-Column Plans Grid Immediately Above The Fold -->
+      <div id="plansGrid" class="grid-4" style="margin-bottom:18px;"></div>
+
+      <div class="notice-box warn" role="note">
+        <div class="n-ico">!</div>
+        <div class="n-body">
+          <span class="n-title">Lưu ý thanh toán VietQR tự động 24/7</span>
+          Dán đúng <b>Mã thiết bị</b> lấy trong App Game Mode và giữ nguyên <b>Nội dung chuyển khoản (mã ORD...)</b> khi quét QR để hệ thống tự duyệt &amp; cấp Key trong 3 giây.
+        </div>
+      </div>
     </section>
 
     <!-- ==================== PAGE 4: ACCOUNT ==================== -->
@@ -426,10 +515,9 @@
       </div>
     </section>
 
-    <!-- ==================== PAGE 5: CLEAN ADMIN WORKSPACE (RBAC: SUPPORT + ADMIN) ==================== -->
+    <!-- ==================== PAGE 5: ADMIN WORKSPACE (RBAC + 7-DAY CHART + 3 OTA CHANNELS) ==================== -->
     <section id="page-admin" class="page">
       <div class="admin-shell">
-        <!-- Left Sidebar (PC) / Horizontal Scroll Strip (Tablet & Mobile) -->
         <aside class="admin-sidebar" aria-label="Menu quản trị">
           <div class="adm-role-box">
             <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
@@ -442,49 +530,75 @@
           <div class="adm-nav-group">Vận hành</div>
           <div class="adm-nav-list">
             <button class="adm-nav-btn active" data-admpanel="overview" onclick="switchAdminPanel('overview')">
-              <span class="lbl">Tổng quan</span>
+              <span class="lbl">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+                Tổng quan
+              </span>
             </button>
             <button class="adm-nav-btn" data-admpanel="orders" onclick="switchAdminPanel('orders')">
-              <span class="lbl">Đơn hàng</span>
+              <span class="lbl">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                Đơn hàng
+              </span>
               <span id="badgePendingOrders" class="adm-badge zero">0</span>
             </button>
             <button class="adm-nav-btn" data-admpanel="keys" onclick="switchAdminPanel('keys')">
-              <span class="lbl">Kho Key</span>
+              <span class="lbl">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 2l-2 2m-7.61 7.61a5.5 5.5 0 1 1-7.778 7.778 5.5 5.5 0 0 1 7.777-7.777zm0 0L15.5 7.5m0 0l3 3L22 7l-3-3m-3.5 3.5L19 4"/></svg>
+                Kho Key
+              </span>
             </button>
             <button class="adm-nav-btn" data-admpanel="incidents" onclick="switchAdminPanel('incidents')">
-              <span class="lbl">Sự cố thiết bị</span>
+              <span class="lbl">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                Sự cố thiết bị
+              </span>
               <span id="badgeIncidents" class="adm-badge red zero">0</span>
             </button>
           </div>
 
           <div class="adm-admin-only">
-            <div class="adm-nav-group">Cấu hình hệ thống</div>
+            <div class="adm-nav-group">Hệ thống</div>
             <div class="adm-nav-list">
               <button class="adm-nav-btn" data-admpanel="plans" onclick="switchAdminPanel('plans')">
-                <span class="lbl">Gói &amp; Giá</span>
+                <span class="lbl">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.59 13.41l-7.17 7.17a2 2 0 0 1-2.83 0L2 12V2h10l8.59 8.59a2 2 0 0 1 0 2.82z"/><line x1="7" y1="7" x2="7.01" y2="7"/></svg>
+                  Gói &amp; Giá
+                </span>
               </button>
               <button class="adm-nav-btn" data-admpanel="ota" onclick="switchAdminPanel('ota')">
-                <span class="lbl">Phát hành OTA</span>
+                <span class="lbl">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  Phát hành OTA
+                </span>
               </button>
               <button class="adm-nav-btn" data-admpanel="settings" onclick="switchAdminPanel('settings')">
-                <span class="lbl">Thanh toán &amp; Bot</span>
+                <span class="lbl">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="1" y="4" width="22" height="16" rx="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
+                  Thanh toán &amp; Bot
+                </span>
               </button>
               <button class="adm-nav-btn" data-admpanel="users" onclick="switchAdminPanel('users')">
-                <span class="lbl">Tài khoản &amp; Quyền</span>
+                <span class="lbl">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                  Tài khoản &amp; Quyền
+                </span>
               </button>
               <button class="adm-nav-btn" data-admpanel="audit" onclick="switchAdminPanel('audit')">
-                <span class="lbl">Nhật ký thao tác</span>
+                <span class="lbl">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                  Nhật ký thao tác
+                </span>
               </button>
             </div>
           </div>
         </aside>
 
-        <!-- Right Main Workspace -->
         <div class="admin-main">
           <div class="admin-topbar">
             <div>
               <h1 id="admSectionTitle" style="font-size:20px;font-weight:800;letter-spacing:-0.3px;">Tổng quan vận hành</h1>
-              <div id="admSectionSub" style="font-size:12.5px;color:var(--muted);">Theo dõi đơn hàng, kho Key và sức khỏe thiết bị theo thời gian thực</div>
+              <div id="admSectionSub" style="font-size:12.5px;color:var(--muted);">Theo dõi đơn hàng, doanh thu và sức khỏe thiết bị theo thời gian thực</div>
             </div>
             <div style="display:flex;gap:8px;align-items:center;">
               <span id="admDbBadge" class="pill pill-sky">DB</span>
@@ -492,9 +606,20 @@
             </div>
           </div>
 
-          <!-- Panel 1: Overview -->
+          <!-- Panel 1: Overview + 7-Day Revenue Chart -->
           <div id="adm-panel-overview" class="admin-panel active">
             <div id="adminStatsGrid" class="admin-kpi-grid" style="margin-bottom:16px;"></div>
+
+            <div class="card" style="margin-bottom:16px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:6px;">
+                <div>
+                  <h3 style="font-size:15px;font-weight:800;">Doanh thu &amp; Đơn duyệt 7 ngày gần nhất</h3>
+                  <div id="admChartSub" style="font-size:12px;color:var(--muted);">Cập nhật theo giờ Việt Nam (UTC+7)</div>
+                </div>
+                <span id="admChartTotalPill" class="pill pill-green">0 đ</span>
+              </div>
+              <div id="admChart7d"></div>
+            </div>
 
             <div class="grid-2">
               <div class="card">
@@ -507,7 +632,7 @@
 
               <div class="card">
                 <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-                  <h3 style="font-size:15px;font-weight:800;">Dòng máy báo lỗi nhiều nhất</h3>
+                  <h3 style="font-size:15px;font-weight:800;">Dòng máy cần chú ý</h3>
                   <button class="btn btn-ghost btn-xs" onclick="switchAdminPanel('incidents')">Mở chi tiết</button>
                 </div>
                 <div id="admOverviewTopDevices"></div>
@@ -622,19 +747,20 @@
             </div>
           </div>
 
-          <!-- Panel 6: Multi-platform OTA (Admin Only) -->
+          <!-- Panel 6: Multi-platform OTA (3 Channels: Android 64 / Android 32 / iOS) -->
           <div id="adm-panel-ota" class="admin-panel">
             <div class="card">
               <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:14px;">
                 <h3 style="font-size:15.5px;font-weight:800;">Phát hành thông báo cập nhật OTA</h3>
                 <div class="filter-pills">
-                  <button id="otaTabAndroid" class="filter-pill active" onclick="switchOtaPlatform('android')">Android (64 &amp; 32-bit)</button>
-                  <button id="otaTabIos" class="filter-pill" onclick="switchOtaPlatform('ios')">iOS (TrollStore / JB)</button>
+                  <button id="otaTabAndroid" class="filter-pill active" onclick="switchOtaPlatform('android')">Android 64-bit</button>
+                  <button id="otaTabAndroid32" class="filter-pill" onclick="switchOtaPlatform('android_32bit')">Android 32-bit</button>
+                  <button id="otaTabIos" class="filter-pill" onclick="switchOtaPlatform('ios')">iOS TrollStore / JB</button>
                 </div>
               </div>
               <div class="grid-3" style="margin-bottom:12px;">
                 <div class="field"><label for="admUpdCode">Version Code (số nguyên)</label><input id="admUpdCode" class="input mono" type="number" /></div>
-                <div class="field"><label for="admUpdVer">Tên phiên bản (VD: 6.0)</label><input id="admUpdVer" class="input" /></div>
+                <div class="field"><label for="admUpdVer">Tên phiên bản (VD: 7.0)</label><input id="admUpdVer" class="input" /></div>
                 <div class="field" style="display:flex;align-items:flex-end;gap:8px;padding-bottom:8px;">
                   <input id="admUpdForce" type="checkbox" style="width:18px;height:18px;" />
                   <label for="admUpdForce" style="margin:0;cursor:pointer;">Bắt buộc cập nhật</label>
@@ -647,7 +773,7 @@
             </div>
           </div>
 
-          <!-- Panel 7: Payment, Webhook & Chatbot Settings (Admin Only) -->
+          <!-- Panel 7: Payment, Webhook & Chatbot Settings -->
           <div id="adm-panel-settings" class="admin-panel">
             <div class="grid-2" style="margin-bottom:16px;">
               <div class="card">
@@ -676,7 +802,7 @@
                 </div>
                 <div style="margin-top:12px;">
                   <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;">URL Webhook SePay / Casso / PayOS:</div>
-                  <div id="admWebhookUrls" class="mono" style="background:var(--inset);border:1px solid var(--border);padding:10px;border-radius:10px;font-size:11.5px;line-height:1.7;color:#93c5fd;word-break:break-all;"></div>
+                  <div id="admWebhookUrls" class="mono" style="background:var(--inset);border:1px solid var(--border);padding:10px;border-radius:10px;font-size:11.5px;line-height:1.7;color:var(--sky);word-break:break-all;"></div>
                 </div>
               </div>
             </div>
@@ -692,7 +818,7 @@
             </div>
           </div>
 
-          <!-- Panel 8: Users & RBAC (Admin Only) -->
+          <!-- Panel 8: Users & RBAC -->
           <div id="adm-panel-users" class="admin-panel">
             <div class="card">
               <div class="panel-toolbar">
@@ -711,7 +837,7 @@
             </div>
           </div>
 
-          <!-- Panel 9: Audit Log (Admin Only) -->
+          <!-- Panel 9: Audit Log -->
           <div id="adm-panel-audit" class="admin-panel">
             <div class="card">
               <h3 style="font-size:15.5px;font-weight:800;margin-bottom:12px;">Nhật ký thao tác Quản trị (Audit Log)</h3>
@@ -751,7 +877,7 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
       <span>Tài khoản</span>
     </button>
-    <button id="mobAdminBtn" data-page="admin" style="display:none;color:#c084fc;" onclick="goPage('admin')">
+    <button id="mobAdminBtn" data-page="admin" style="display:none;color:var(--purple-text);" onclick="goPage('admin')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
       <span>Quản trị</span>
     </button>
@@ -793,6 +919,44 @@
     </div>
   </div>
 
+  <!-- Quick Lookup Modal (1-Tap Access from Navbar & Pricing) -->
+  <div id="lookupModal" class="modal-backdrop" onclick="if(event.target===this)closeLookupModal()">
+    <div class="modal" style="max-width:660px;">
+      <button class="modal-close" onclick="closeLookupModal()" aria-label="Đóng">✕</button>
+      <div style="font-size:18px;font-weight:800;margin-bottom:4px;padding-right:36px;">Tra cứu nhanh đơn hàng &amp; Key</div>
+      <div style="font-size:12.5px;color:var(--muted);margin-bottom:14px;">Nhập Mã thiết bị (<span class="mono">GMA-...</span> / <span class="mono">GM-...</span>) hoặc Mã đơn (<span class="mono">ORD...</span>) để lấy lại Key mọi lúc.</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <div class="device-input-wrap" style="min-width:200px;">
+          <input id="lookupCode" class="mono" placeholder="VD: ORD123456 hoặc GMA-..." onkeydown="if(event.key==='Enter')lookupOrder()" />
+          <button type="button" class="btn btn-ghost btn-xs" onclick="pasteIntoField('lookupCode')">Dán</button>
+        </div>
+        <button class="btn btn-primary btn-sm" onclick="lookupOrder()">Tra cứu ngay</button>
+      </div>
+      <div id="lookupResults" style="display:none;margin-top:14px;"></div>
+    </div>
+  </div>
+
+  <!-- Smart Checkout Mini Device Prompt Modal -->
+  <div id="devicePromptModal" class="modal-backdrop" onclick="if(event.target===this)closeDevicePromptModal()">
+    <div class="modal" style="max-width:440px;">
+      <button class="modal-close" onclick="closeDevicePromptModal()" aria-label="Đóng">✕</button>
+      <div id="dpTitle" style="font-size:17.5px;font-weight:800;margin-bottom:4px;padding-right:36px;">Nhập Mã thiết bị để cấp Key</div>
+      <div id="dpSub" style="font-size:12.5px;color:var(--muted);margin-bottom:14px;">Mở App Game Mode Pro → bấm nút <b>Sao chép</b> ở mục <b>Mã thiết bị</b> rồi dán vào bên dưới.</div>
+      <div class="field">
+        <label for="promptDeviceId">Mã thiết bị (bắt buộc)</label>
+        <div class="device-input-wrap">
+          <input id="promptDeviceId" class="mono" placeholder="VD: GMA-A1B2-C3D4-E5F6" onkeydown="if(event.key==='Enter')confirmDevicePrompt()" />
+          <button type="button" class="btn btn-ghost btn-xs" onclick="pasteIntoField('promptDeviceId')">Dán</button>
+        </div>
+      </div>
+      <div class="field">
+        <label for="promptCustName">Tên / Nick game (tùy chọn)</label>
+        <input id="promptCustName" class="input" placeholder="Không bắt buộc" />
+      </div>
+      <button id="dpConfirmBtn" class="btn btn-primary btn-block" style="margin-top:8px;" onclick="confirmDevicePrompt()">Tiếp tục</button>
+    </div>
+  </div>
+
   <!-- Setup Guide Modal -->
   <div id="guideModal" class="modal-backdrop" onclick="if(event.target===this)closeGuideModal()">
     <div class="modal" style="max-width:600px;">
@@ -816,23 +980,24 @@
 
         <div style="background:var(--panel-2);padding:13px;border-radius:12px;border:1px solid var(--border);">
           <div style="font-weight:800;color:var(--accent-bright);margin-bottom:6px;">Bước 2: Bật thông báo nhập mã &amp; Lấy mã 6 số</div>
-          <div>1. Kết nối Wi-Fi → mở <b>Game Mode Pro</b> → bấm <b>Bật Thông Báo Nhập Mã &amp; Mở Cài Đặt</b>.</div>
+          <div>1. Kết nối Wi-Fi → mở <b>Game Mode Pro v7.0</b> → bấm <b>Bật Thông Báo &amp; Mở Cài Đặt</b>.</div>
           <div>2. Tìm <b>Gỡ lỗi qua Wi-Fi</b> → gạt Bật → chạm vào dòng chữ đó → chọn <b>Ghép nối thiết bị bằng mã</b>.</div>
         </div>
 
         <div style="background:var(--panel-2);padding:13px;border-radius:12px;border:1px solid var(--border);">
           <div style="font-weight:800;color:var(--accent-bright);margin-bottom:6px;">Bước 3: Gõ mã 6 số ngay trên thanh thông báo</div>
-          <div>• <b style="color:#fbbf24;">Giữ nguyên màn hình mã 6 số</b> (không bấm thoát).</div>
+          <div>• <b style="color:var(--amber);">Giữ nguyên màn hình mã 6 số</b> (không bấm thoát).</div>
           <div>• Vuốt thanh thông báo từ trên xuống → chạm nút trả lời nhanh:</div>
           <div class="notif-mock">
-            <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:700;color:#fff;">
-              <span>Game Mode Pro — Nhập mã 6 số</span>
-              <span style="color:#fbbf24;font-size:11px;">bấm ∨ nếu thu gọn</span>
+            <div style="display:flex;justify-content:space-between;align-items:center;font-size:12.5px;font-weight:700;color:var(--text);">
+              <span>Game Mode Pro • Ghép nối ADB</span>
+              <span style="color:var(--amber);font-size:11px;">bấm ∨ nếu thu gọn</span>
             </div>
-            <div class="notif-mock-btn">⌨ NHẬP MÃ 6 SỐ</div>
+            <div class="notif-mock-btn">Nhập mã 6 số</div>
           </div>
           <div style="margin-top:8px;">• Gõ đúng 6 số → bấm gửi → đợi 2 giây báo thành công là xong!</div>
         </div>
+
         <div class="notice-box warn" style="margin-top:0;">
           <div class="n-ico">!</div>
           <div class="n-body">
@@ -870,7 +1035,7 @@
         </div>
         <button id="btnSaveQr" class="btn btn-sky btn-sm btn-block" style="margin-top:8px;" onclick="saveActiveQrImage()">Lưu ảnh mã QR (quét trên điện thoại)</button>
         <div id="iosQrHint" class="qr-ios-hint"></div>
-        <div id="modalCountdown" style="text-align:center;font-size:13px;font-weight:700;color:#fbbf24;margin-top:12px;">
+        <div id="modalCountdown" style="text-align:center;font-size:13px;font-weight:700;color:var(--amber);margin-top:12px;">
           <span class="pulse-dot"></span>Giữ đơn còn lại: <span id="countdownClock" class="mono num">10:00</span>
         </div>
         <div style="text-align:center;font-size:11.5px;color:var(--muted);margin-top:4px;">
@@ -890,6 +1055,6 @@
 
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
-  <script src="/static/app.js?v=65"></script>
+  <script src="/static/app.js?v=70"></script>
 </body>
 </html>

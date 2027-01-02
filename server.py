@@ -314,13 +314,14 @@ def init_db() -> None:
         "bank_account": "",
         "bank_owner": "",
         "webhook_secret": "GM_WEBHOOK_SECRET_2026",
-        "android_version": "6.0 (Adaptive Pro)",
-        "android_version_code": "30",
-        "android_changelog": "v6.0 ADAPTIVE PRO: Tự nhận diện 4 cấp cấu hình máy & tối ưu nhanh hơn 3–5×, hỗ trợ Game Mode Android 14–15, đóng băng ứng dụng nền, tùy chọn khóa tần số quét (90/120Hz), biên dịch tăng tốc sau update, thêm DNS AdGuard & khôi phục xác thực 100% an toàn!",
+        "android_version": "7.0",
+        "android_version_code": "34",
+        "android_changelog": "v7.0 PRO: Giao diện Sáng / Tối mới sắc nét, chọn Game mục tiêu & App giữ chạy ngầm tùy biến (tìm kiếm + icon thật), bảng Cài đặt mở/thu gọn tên ngắn gọn dễ hiểu, làm mới Thông báo hệ thống & đồng bộ bản vá ổn định ghép nối ADB cho cả 64-bit và 32-bit!",
         "android_force_update": "0",
-        "android_32bit_version": "6.3 (32-bit Fix)",
-        "android_32bit_version_code": "33",
-        "android_32bit_changelog": "v6.3 (Riêng bản 32-bit): Fix lỗi Phase-1 OPTIMIZE_FAIL khi bấm Tối ưu sâu trên máy 32-bit/A11 (tách cụm lệnh hệ thống gọn nhẹ chống quá giờ, bỏ lệnh tắt Wi-Fi power-save tránh rớt ADB Wi-Fi giữa chừng, whitelist app trước khi chặn dữ liệu nền, tự nối lại ADB nếu đứt kết nối & ghi chi tiết lỗi thực tế).",
+        "android_32bit_version": "7.0 (32-bit)",
+        "android_32bit_version_code": "34",
+        "android_32bit_changelog": "v7.0 PRO (32-bit): Giao diện Sáng / Tối mới sắc nét, chọn Game mục tiêu & App giữ chạy ngầm tùy biến, bảng Cài đặt mở/thu gọn ngắn gọn, làm mới Thông báo ghép nối & giữ trọn bản vá ổn định ADB trên máy RAM thấp 32-bit!",
+        "android_32bit_force_update": "0",
         "ios_version": "5.6 (TrollStore / JB)",
         "ios_version_code": "24",
         "ios_changelog": "v5.6 PRO (iOS): Cảnh báo quá nhiệt theo thời gian thực hiển thị ngay trong trận đấu, căn chỉnh lại khung Thông báo nền tảng gọn đẹp, bổ sung Gói 1 Tuần (7 ngày) & ổn định FPS xuyên suốt trận!",
@@ -339,7 +340,7 @@ def init_db() -> None:
         cur_code = int(cur_v["v"]) if cur_v else 0
     except Exception:
         cur_code = 0
-    if cur_code < 30:
+    if cur_code < 34:
         for k in ("android_version", "android_version_code", "android_changelog"):
             db.execute("UPDATE settings SET v=? WHERE k=?", (default_settings[k], k))
 
@@ -348,7 +349,7 @@ def init_db() -> None:
         cur_code32 = int(cur_v32["v"]) if cur_v32 else 0
     except Exception:
         cur_code32 = 0
-    if cur_code32 < 33:
+    if cur_code32 < 34:
         for k in ("android_32bit_version", "android_32bit_version_code", "android_32bit_changelog"):
             db.execute("UPDATE settings SET v=? WHERE k=?", (default_settings[k], k))
 
@@ -814,13 +815,13 @@ def public_info():
         "bank_account": st.get("bank_account", ""),
         "bank_owner": st.get("bank_owner", ""),
         "support_contact": st.get("support_contact", ""),
-        "android_version": st.get("android_version", "6.0 (Adaptive Pro)"),
-        "android_version_code": st.get("android_version_code", "30"),
+        "android_version": st.get("android_version", "7.0"),
+        "android_version_code": st.get("android_version_code", "34"),
         "android_changelog": st.get("android_changelog", ""),
         "android_apk_ready": apk_path.exists(),
         "android_apk_size_kb": round(apk_path.stat().st_size / 1024, 1) if apk_path.exists() else 0,
-        "android_32bit_version": st.get("android_32bit_version", st.get("android_version", "6.3 (32-bit Fix)")),
-        "android_32bit_version_code": st.get("android_32bit_version_code", "33"),
+        "android_32bit_version": st.get("android_32bit_version", st.get("android_version", "7.0 (32-bit)")),
+        "android_32bit_version_code": st.get("android_32bit_version_code", "34"),
         "android_32bit_apk_ready": apk_32_path.exists(),
         "android_32bit_apk_size_kb": round(apk_32_path.stat().st_size / 1024, 1) if apk_32_path.exists() else 0,
         "ios_version": st.get("ios_version", "5.6 (TrollStore / JB)"),
@@ -859,6 +860,7 @@ def check_app_update(platform: str = "android", abi: str = "64bit"):
         vcode = 5
     vname = st.get("android_version", "3.1")
     changelog = st.get("android_changelog", "Cải thiện hiệu năng & sửa lỗi.")
+    force_upd = st.get("android_force_update", "0") == "1"
     if abi == "32bit":
         try:
             vcode32 = int(st.get("android_32bit_version_code", "0"))
@@ -868,6 +870,7 @@ def check_app_update(platform: str = "android", abi: str = "64bit"):
             vcode = vcode32
             vname = st.get("android_32bit_version", vname)
             changelog = st.get("android_32bit_changelog", changelog)
+            force_upd = st.get("android_32bit_force_update", st.get("android_force_update", "0")) == "1"
     dl_url = "/download/android-32bit" if abi == "32bit" else "/download/android"
     print(f"[APP_UPDATE] platform={platform} abi={abi} -> vcode={vcode}", flush=True)
     return {
@@ -876,7 +879,7 @@ def check_app_update(platform: str = "android", abi: str = "64bit"):
         "version_code": vcode,
         "version_name": vname,
         "changelog": changelog,
-        "force_update": st.get("android_force_update", "0") == "1",
+        "force_update": force_upd,
         "download_url": dl_url,
     }
 
@@ -1606,10 +1609,53 @@ def admin_stats(actor: Dict[str, Any] = Depends(require_staff)):
     users = db.fetchval("SELECT COUNT(*) FROM users")
     incidents = db.fetchval("SELECT COUNT(*) FROM incident_reports") or 0
     auto_used = count_monthly_auto_approvals(db)
+
+    # 7-day rolling revenue & approved order count (UTC+7 Vietnam time, DB-agnostic)
+    vn_tz = timezone(timedelta(hours=7))
+    now_vn = datetime.now(vn_tz)
+    day_keys = []
+    buckets: Dict[str, Dict[str, Any]] = {}
+    wd_map = ["T2", "T3", "T4", "T5", "T6", "T7", "CN"]
+    for offset in range(6, -1, -1):
+        d = (now_vn - timedelta(days=offset)).date()
+        dk = d.isoformat()
+        day_keys.append(dk)
+        buckets[dk] = {
+            "date": dk,
+            "label": wd_map[d.weekday()],
+            "short_date": d.strftime("%d/%m"),
+            "revenue_vnd": 0,
+            "orders": 0,
+        }
+
+    cutoff_iso = (now_utc() - timedelta(days=8)).isoformat()
+    recent_approved = db.fetchall(
+        "SELECT amount_vnd, created_at FROM orders WHERE status='approved' AND created_at >= ?",
+        (cutoff_iso,),
+    )
+    for r in recent_approved:
+        try:
+            dt = datetime.fromisoformat(str(r["created_at"]).replace("Z", "+00:00"))
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=timezone.utc)
+            dk = dt.astimezone(vn_tz).date().isoformat()
+            if dk in buckets:
+                buckets[dk]["orders"] += 1
+                if is_full_admin:
+                    buckets[dk]["revenue_vnd"] += int(r["amount_vnd"] or 0)
+        except Exception:
+            pass
+    daily_7d = [buckets[k] for k in day_keys]
+    today_rev = daily_7d[-1]["revenue_vnd"] if is_full_admin else None
+    today_orders = daily_7d[-1]["orders"]
+
     db.close()
     return {
         "role": actor.get("role"),
         "revenue_vnd": rev,
+        "today_revenue_vnd": today_rev,
+        "today_orders": today_orders,
+        "daily_7d": daily_7d,
         "pending_orders": pending,
         "active_keys": active_keys,
         "total_keys": total_keys,
@@ -1814,15 +1860,24 @@ def admin_save_settings(req: UpdateSettingsReq, actor: Dict[str, Any] = Depends(
 @app.put("/api/admin/app-update")
 def admin_save_app_update(req: UpdateAppReleaseReq, actor: Dict[str, Any] = Depends(require_admin)):
     db = get_db()
-    prefix = "ios_" if req.platform == "ios" else "android_"
+    plat = (req.platform or "android").strip().lower()
+    if plat == "ios":
+        prefix = "ios_"
+        fallback_name = "5.6 (TrollStore / JB)"
+    elif plat in ("android_32bit", "android32", "32bit"):
+        prefix = "android_32bit_"
+        fallback_name = "7.0 (32-bit)"
+    else:
+        prefix = "android_"
+        fallback_name = "7.0"
     for k, v in {
         prefix + "version_code": str(max(1, req.version_code)),
-        prefix + "version": req.version_name.strip() or ("5.6 (TrollStore / JB)" if req.platform == "ios" else "6.0 (Adaptive Pro)"),
+        prefix + "version": req.version_name.strip() or fallback_name,
         prefix + "changelog": req.changelog.strip() or "Cập nhật mới",
         prefix + "force_update": "1" if req.force_update else "0",
     }.items():
         upsert_setting(db, k, v)
-    write_audit(db, actor, "UPDATE_OTA", f"{req.platform} v{req.version_name} ({req.version_code})", "")
+    write_audit(db, actor, "UPDATE_OTA", f"{plat} v{req.version_name} ({req.version_code})", "")
     db.commit()
     db.close()
     return {"ok": True}
@@ -2148,13 +2203,13 @@ def support_chat(req: ChatReq, request: Request):
                 hint_extra = "\n💡 Riêng OPPO/Realme/OnePlus nhớ bật 'Tắt giám sát quyền' trong Tùy chọn nhà phát triển."
             return {
                 "reply": (
-                    f"Trên Android 11+ hiện đã có bản v{and_ver} tự nhận diện 4 cấp cấu hình máy:\n"
-                    f"• Đa số máy hiện nay (Samsung A15/S/Z, Xiaomi, OPPO, Vivo 4–16GB RAM): tải bản 64-bit.\n"
+                    f"Trên Android 11+ hiện đã có bản v{and_ver} với giao diện Sáng/Tối mới, chọn Game mục tiêu & App giữ chạy ngầm tùy biến, và tự nhận diện 4 cấp cấu hình máy:\n"
+                    f"• Đa số máy hiện nay (Samsung, Xiaomi, OPPO, Vivo 4–16GB RAM): tải bản 64-bit.\n"
                     f"• Máy cấu hình thấp / RAM ≤ 3GB hoặc báo 'Ứng dụng không tương thích' (như Galaxy A11): tải bản 32-bit.{hint_extra}"
                 ),
                 "source": "assistant",
                 "actions": [
-                    {"label": "Tải App Android v6.0", "type": "page", "value": "download"},
+                    {"label": f"Tải App Android v{and_ver}", "type": "page", "value": "download"},
                     {"label": "Xem Hướng dẫn 3 bước", "type": "guide", "value": "open"},
                 ],
             }
