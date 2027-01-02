@@ -2123,7 +2123,7 @@ def support_chat(req: ChatReq, request: Request):
         st = get_settings(db)
         plans = db.fetchall("SELECT * FROM plans ORDER BY duration_hours ASC")
         and_ver = st.get("android_version", "6.0 (Adaptive Pro)")
-        ios_ver = st.get("ios_version", "5.6 (TrollStore / JB)")
+        ios_ver = st.get("ios_version", "7.0 (TrollStore / JB)")
         support_contact = (st.get("support_contact") or "").strip()
         gemini_key = (st.get("gemini_api_key") or "").strip()
 
