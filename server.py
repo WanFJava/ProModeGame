@@ -314,13 +314,13 @@ def init_db() -> None:
         "bank_account": "",
         "bank_owner": "",
         "webhook_secret": "GM_WEBHOOK_SECRET_2026",
-        "android_version": "7.0",
-        "android_version_code": "34",
-        "android_changelog": "v7.0 PRO: Giao diện Sáng / Tối mới sắc nét, chọn Game mục tiêu & App giữ chạy ngầm tùy biến (tìm kiếm + icon thật), bảng Cài đặt mở/thu gọn tên ngắn gọn dễ hiểu, làm mới Thông báo hệ thống & đồng bộ bản vá ổn định ghép nối ADB cho cả 64-bit và 32-bit!",
+        "android_version": "7.1",
+        "android_version_code": "35",
+        "android_changelog": "v7.1 PRO: Bổ sung chế độ Hiệu năng gốc theo hãng (Samsung / Xiaomi / OPPO-Realme / Vivo), khóa Wi-Fi độ trễ thấp không rớt ADB, chặn tác vụ nền khi vừa sạc vừa chơi, khóa nhịp FPS chuẩn Android 14–15 & công tắc Chặn thông báo nổi (DND) tự khôi phục xác thực 100%!",
         "android_force_update": "0",
-        "android_32bit_version": "7.0 (32-bit)",
-        "android_32bit_version_code": "34",
-        "android_32bit_changelog": "v7.0 PRO (32-bit): Giao diện Sáng / Tối mới sắc nét, chọn Game mục tiêu & App giữ chạy ngầm tùy biến, bảng Cài đặt mở/thu gọn ngắn gọn, làm mới Thông báo ghép nối & giữ trọn bản vá ổn định ADB trên máy RAM thấp 32-bit!",
+        "android_32bit_version": "7.1 (32-bit)",
+        "android_32bit_version_code": "35",
+        "android_32bit_changelog": "v7.1 PRO (32-bit): Bổ sung Hiệu năng gốc theo hãng, khóa Wi-Fi độ trễ thấp không rớt ADB, chặn tác vụ nền đốt CPU khi sạc, công tắc Chặn thông báo nổi (DND) & giữ trọn bản vá ổn định ghép nối trên máy RAM thấp 32-bit!",
         "android_32bit_force_update": "0",
         "ios_version": "7.0 (TrollStore / JB)",
         "ios_version_code": "25",
@@ -340,7 +340,7 @@ def init_db() -> None:
         cur_code = int(cur_v["v"]) if cur_v else 0
     except Exception:
         cur_code = 0
-    if cur_code < 34:
+    if cur_code < 35:
         for k in ("android_version", "android_version_code", "android_changelog"):
             db.execute("UPDATE settings SET v=? WHERE k=?", (default_settings[k], k))
 
@@ -349,7 +349,7 @@ def init_db() -> None:
         cur_code32 = int(cur_v32["v"]) if cur_v32 else 0
     except Exception:
         cur_code32 = 0
-    if cur_code32 < 34:
+    if cur_code32 < 35:
         for k in ("android_32bit_version", "android_32bit_version_code", "android_32bit_changelog"):
             db.execute("UPDATE settings SET v=? WHERE k=?", (default_settings[k], k))
 
@@ -815,13 +815,13 @@ def public_info():
         "bank_account": st.get("bank_account", ""),
         "bank_owner": st.get("bank_owner", ""),
         "support_contact": st.get("support_contact", ""),
-        "android_version": st.get("android_version", "7.0"),
-        "android_version_code": st.get("android_version_code", "34"),
+        "android_version": st.get("android_version", "7.1"),
+        "android_version_code": st.get("android_version_code", "35"),
         "android_changelog": st.get("android_changelog", ""),
         "android_apk_ready": apk_path.exists(),
         "android_apk_size_kb": round(apk_path.stat().st_size / 1024, 1) if apk_path.exists() else 0,
-        "android_32bit_version": st.get("android_32bit_version", st.get("android_version", "7.0 (32-bit)")),
-        "android_32bit_version_code": st.get("android_32bit_version_code", "34"),
+        "android_32bit_version": st.get("android_32bit_version", st.get("android_version", "7.1 (32-bit)")),
+        "android_32bit_version_code": st.get("android_32bit_version_code", "35"),
         "android_32bit_apk_ready": apk_32_path.exists(),
         "android_32bit_apk_size_kb": round(apk_32_path.stat().st_size / 1024, 1) if apk_32_path.exists() else 0,
         "ios_version": st.get("ios_version", "7.0 (TrollStore / JB)"),
@@ -1866,10 +1866,10 @@ def admin_save_app_update(req: UpdateAppReleaseReq, actor: Dict[str, Any] = Depe
         fallback_name = "7.0 (TrollStore / JB)"
     elif plat in ("android_32bit", "android32", "32bit"):
         prefix = "android_32bit_"
-        fallback_name = "7.0 (32-bit)"
+        fallback_name = "7.1 (32-bit)"
     else:
         prefix = "android_"
-        fallback_name = "7.0"
+        fallback_name = "7.1"
     for k, v in {
         prefix + "version_code": str(max(1, req.version_code)),
         prefix + "version": req.version_name.strip() or fallback_name,
@@ -2122,7 +2122,7 @@ def support_chat(req: ChatReq, request: Request):
     try:
         st = get_settings(db)
         plans = db.fetchall("SELECT * FROM plans ORDER BY duration_hours ASC")
-        and_ver = st.get("android_version", "6.0 (Adaptive Pro)")
+        and_ver = st.get("android_version", "7.1")
         ios_ver = st.get("ios_version", "7.0 (TrollStore / JB)")
         support_contact = (st.get("support_contact") or "").strip()
         gemini_key = (st.get("gemini_api_key") or "").strip()

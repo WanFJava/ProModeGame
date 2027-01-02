@@ -368,7 +368,7 @@ function detectVisitorDevice() {
     if (bar && title && sub && cta) {
       bar.style.display = "flex";
       title.textContent = "Nhận diện thiết bị: Điện thoại Android";
-      sub.textContent = "Gợi ý tải Game Mode Pro v7.0 (bản 64-bit cho đa số máy, 32-bit cho máy RAM ≤ 3GB).";
+      sub.textContent = "Gợi ý tải Game Mode Pro v7.1 (bản 64-bit cho đa số máy, 32-bit cho máy RAM ≤ 3GB).";
       cta.textContent = "Tải Android 64-bit";
       cta.href = "/download/android";
     }
@@ -875,7 +875,7 @@ function switchOtaPlatform(plat) {
 function renderAdminOtaForm() {
   const s = adminCache.settings || {};
   const pre = activeOtaPlatform === "ios" ? "ios_" : (activeOtaPlatform === "android_32bit" ? "android_32bit_" : "android_");
-  const fallbackCode = activeOtaPlatform === "ios" ? "25" : "34";
+  const fallbackCode = activeOtaPlatform === "ios" ? "25" : "35";
   document.getElementById("admUpdCode").value = s[pre + "version_code"] || fallbackCode;
   document.getElementById("admUpdVer").value = s[pre + "version"] || "";
   document.getElementById("admUpdLog").value = s[pre + "changelog"] || "";
@@ -1137,7 +1137,7 @@ async function loadInit() {
   const info = await infoRes.json();
   const plans = await plansRes.json();
 
-  const shortAndVer = String(info.android_version || "7.0").split(" ")[0];
+  const shortAndVer = String(info.android_version || "7.1").split(" ")[0];
   const shortAnd32Ver = String(info.android_32bit_version || shortAndVer).split(" ")[0];
   const shortIosVer = String(info.ios_version || "7.0").split(" ")[0];
 
@@ -1165,7 +1165,7 @@ async function loadInit() {
     const verEl = document.getElementById("webUpdateBadgeVer");
     const logEl = document.getElementById("webUpdateChangelog");
     if (banner && verEl && logEl) {
-      verEl.textContent = "v" + shortAndVer + " (Code " + (info.android_version_code || "34") + ")";
+      verEl.textContent = "v" + shortAndVer + " (Code " + (info.android_version_code || "35") + ")";
       logEl.textContent = info.android_changelog;
       banner.style.display = "block";
     }
