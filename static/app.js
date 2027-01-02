@@ -875,7 +875,7 @@ function switchOtaPlatform(plat) {
 function renderAdminOtaForm() {
   const s = adminCache.settings || {};
   const pre = activeOtaPlatform === "ios" ? "ios_" : (activeOtaPlatform === "android_32bit" ? "android_32bit_" : "android_");
-  const fallbackCode = activeOtaPlatform === "ios" ? "24" : "34";
+  const fallbackCode = activeOtaPlatform === "ios" ? "25" : "34";
   document.getElementById("admUpdCode").value = s[pre + "version_code"] || fallbackCode;
   document.getElementById("admUpdVer").value = s[pre + "version"] || "";
   document.getElementById("admUpdLog").value = s[pre + "changelog"] || "";
@@ -1139,7 +1139,7 @@ async function loadInit() {
 
   const shortAndVer = String(info.android_version || "7.0").split(" ")[0];
   const shortAnd32Ver = String(info.android_32bit_version || shortAndVer).split(" ")[0];
-  const shortIosVer = String(info.ios_version || "5.6").split(" ")[0];
+  const shortIosVer = String(info.ios_version || "7.0").split(" ")[0];
 
   const navVer = document.getElementById("navVerBadge");
   if (navVer) navVer.textContent = "v" + shortAndVer;

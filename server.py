@@ -322,9 +322,9 @@ def init_db() -> None:
         "android_32bit_version_code": "34",
         "android_32bit_changelog": "v7.0 PRO (32-bit): Giao diện Sáng / Tối mới sắc nét, chọn Game mục tiêu & App giữ chạy ngầm tùy biến, bảng Cài đặt mở/thu gọn ngắn gọn, làm mới Thông báo ghép nối & giữ trọn bản vá ổn định ADB trên máy RAM thấp 32-bit!",
         "android_32bit_force_update": "0",
-        "ios_version": "5.6 (TrollStore / JB)",
-        "ios_version_code": "24",
-        "ios_changelog": "v5.6 PRO (iOS): Cảnh báo quá nhiệt theo thời gian thực hiển thị ngay trong trận đấu, căn chỉnh lại khung Thông báo nền tảng gọn đẹp, bổ sung Gói 1 Tuần (7 ngày) & ổn định FPS xuyên suốt trận!",
+        "ios_version": "7.0 (TrollStore / JB)",
+        "ios_version_code": "25",
+        "ios_changelog": "v7.0 PRO (iOS): Giao diện Sáng / Tối mới sắc nét, chọn Game mục tiêu & App giữ chạy ngầm tùy biến (tìm kiếm + icon thật), bảng Cài đặt mở/thu gọn gọn gàng, nâng cấp ưu tiên bộ nhớ chống văng game, tùy chọn Ổn định ping Wi-Fi (tạm tắt quét nền AirDrop) & đầy đủ DNS Gaming (1.1.1.1 / 8.8.8.8 / AdGuard)!",
         "ios_force_update": "0",
         "support_contact": "",
         "gemini_api_key": "",
@@ -358,7 +358,7 @@ def init_db() -> None:
         cur_ios_code = int(cur_ios["v"]) if cur_ios else 0
     except Exception:
         cur_ios_code = 0
-    if cur_ios_code < 24:
+    if cur_ios_code < 25:
         for k in ("ios_version", "ios_version_code", "ios_changelog"):
             db.execute("UPDATE settings SET v=? WHERE k=?", (default_settings[k], k))
 
@@ -824,8 +824,8 @@ def public_info():
         "android_32bit_version_code": st.get("android_32bit_version_code", "34"),
         "android_32bit_apk_ready": apk_32_path.exists(),
         "android_32bit_apk_size_kb": round(apk_32_path.stat().st_size / 1024, 1) if apk_32_path.exists() else 0,
-        "ios_version": st.get("ios_version", "5.6 (TrollStore / JB)"),
-        "ios_version_code": st.get("ios_version_code", "24"),
+        "ios_version": st.get("ios_version", "7.0 (TrollStore / JB)"),
+        "ios_version_code": st.get("ios_version_code", "25"),
         "ios_changelog": st.get("ios_changelog", ""),
         "ios_tipa_ready": ios_pkg.exists(),
         "ios_tipa_size_kb": round(ios_pkg.stat().st_size / 1024, 1) if ios_pkg.exists() else 0,
@@ -841,15 +841,15 @@ def check_app_update(platform: str = "android", abi: str = "64bit"):
     db.close()
     if platform == "ios":
         try:
-            vcode = int(st.get("ios_version_code", "20"))
+            vcode = int(st.get("ios_version_code", "25"))
         except ValueError:
-            vcode = 20
+            vcode = 25
         print(f"[APP_UPDATE] platform=ios -> vcode={vcode}", flush=True)
         return {
             "platform": "ios",
             "abi": "arm64",
             "version_code": vcode,
-            "version_name": st.get("ios_version", "5.0 (TrollStore / JB)"),
+            "version_name": st.get("ios_version", "7.0 (TrollStore / JB)"),
             "changelog": st.get("ios_changelog", "Cải thiện hiệu năng & sửa lỗi."),
             "force_update": st.get("ios_force_update", "0") == "1",
             "download_url": "/download/ios",
@@ -1863,7 +1863,7 @@ def admin_save_app_update(req: UpdateAppReleaseReq, actor: Dict[str, Any] = Depe
     plat = (req.platform or "android").strip().lower()
     if plat == "ios":
         prefix = "ios_"
-        fallback_name = "5.6 (TrollStore / JB)"
+        fallback_name = "7.0 (TrollStore / JB)"
     elif plat in ("android_32bit", "android32", "32bit"):
         prefix = "android_32bit_"
         fallback_name = "7.0 (32-bit)"
